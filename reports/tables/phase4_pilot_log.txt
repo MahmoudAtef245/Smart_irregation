@@ -1,0 +1,136 @@
+{'algo': 'linear', 'target': 'level', 'fs': 'F0', 'trial_s': 0.1265331506729126, 'refit_s': 0.04099392890930176}
+{'algo': 'linear', 'target': 'delta', 'fs': 'F0', 'trial_s': 0.08450210094451904, 'refit_s': 0.041998863220214844}
+{'algo': 'ridge', 'target': 'level', 'fs': 'F0', 'trial_s': 0.07476580142974854, 'refit_s': 0.04502701759338379}
+{'algo': 'ridge', 'target': 'delta', 'fs': 'F0', 'trial_s': 0.1457679271697998, 'refit_s': 0.03551340103149414}
+{'algo': 'lasso', 'target': 'level', 'fs': 'F0', 'trial_s': 0.08478772640228271, 'refit_s': 0.031999826431274414}
+{'algo': 'lasso', 'target': 'delta', 'fs': 'F0', 'trial_s': 0.0712590217590332, 'refit_s': 0.02801513671875}
+{'algo': 'poly_ridge', 'target': 'level', 'fs': 'F0', 'trial_s': 0.26251721382141113, 'refit_s': 0.08700060844421387}
+{'algo': 'poly_ridge', 'target': 'delta', 'fs': 'F0', 'trial_s': 0.2725489139556885, 'refit_s': 0.09655046463012695}
+{'algo': 'dtree', 'target': 'level', 'fs': 'F0', 'trial_s': 0.13318252563476562, 'refit_s': 0.0939779281616211}
+{'algo': 'dtree', 'target': 'delta', 'fs': 'F0', 'trial_s': 0.13717210292816162, 'refit_s': 0.07903766632080078}
+{'algo': 'rf', 'target': 'level', 'fs': 'F0', 'trial_s': 13.268096923828125, 'refit_s': 4.430955171585083}
+{'algo': 'rf', 'target': 'delta', 'fs': 'F0', 'trial_s': 12.385318517684937, 'refit_s': 4.5567946434021}
+{'algo': 'et', 'target': 'level', 'fs': 'F0', 'trial_s': 3.7231826782226562, 'refit_s': 0.8144493103027344}
+{'algo': 'et', 'target': 'delta', 'fs': 'F0', 'trial_s': 3.527710795402527, 'refit_s': 0.7755460739135742}
+{'algo': 'hgb', 'target': 'level', 'fs': 'F0', 'trial_s': 3.0063587427139282, 'refit_s': 0.34629344940185547}
+{'algo': 'hgb', 'target': 'delta', 'fs': 'F0', 'trial_s': 3.227816581726074, 'refit_s': 0.4127480983734131}
+{'algo': 'hgb_mono', 'target': 'level', 'fs': 'F0', 'trial_s': 3.8859684467315674, 'refit_s': 0.3720827102661133}
+{'algo': 'hgb_mono', 'target': 'delta', 'fs': 'F0', 'trial_s': 3.8789026737213135, 'refit_s': 0.9125587940216064}
+{'algo': 'xgb', 'target': 'level', 'fs': 'F0', 'trial_s': 5.215772390365601, 'refit_s': 1.9626646041870117}
+{'algo': 'xgb', 'target': 'delta', 'fs': 'F0', 'trial_s': 4.495383858680725, 'refit_s': 1.36081862449646}
+{'algo': 'xgb_mono', 'target': 'level', 'fs': 'F0', 'trial_s': 3.3961833715438843, 'refit_s': 1.457155466079712}
+{'algo': 'xgb_mono', 'target': 'delta', 'fs': 'F0', 'trial_s': 3.5980762243270874, 'refit_s': 1.3675634860992432}
+{'algo': 'lgbm', 'target': 'level', 'fs': 'F0', 'trial_s': 1.873579502105713, 'refit_s': 0.7900471687316895}
+{'algo': 'lgbm', 'target': 'delta', 'fs': 'F0', 'trial_s': 2.0482460260391235, 'refit_s': 0.6859278678894043}
+{'algo': 'lgbm_mono', 'target': 'level', 'fs': 'F0', 'trial_s': 2.4193038940429688, 'refit_s': 1.2750322818756104}
+{'algo': 'lgbm_mono', 'target': 'delta', 'fs': 'F0', 'trial_s': 2.6281347274780273, 'refit_s': 1.0871126651763916}
+{'algo': 'svr', 'target': 'level', 'fs': 'F0', 'trial_s': 9.158453702926636, 'refit_s': 8.318073272705078}
+{'algo': 'svr', 'target': 'delta', 'fs': 'F0', 'trial_s': 8.675981640815735, 'refit_s': 8.934444665908813}
+{'algo': 'knn', 'target': 'level', 'fs': 'F0', 'trial_s': 0.9161790609359741, 'refit_s': 0.33116865158081055}
+{'algo': 'knn', 'target': 'delta', 'fs': 'F0', 'trial_s': 0.9391970634460449, 'refit_s': 0.35454249382019043}
+{'algo': 'mlp_ts', 'target': 'level', 'fs': 'F0', 'trial_s': 7.874472379684448, 'refit_s': 2.374770402908325}
+{'algo': 'mlp_ts', 'target': 'delta', 'fs': 'F0', 'trial_s': 8.463404178619385, 'refit_s': 3.1057212352752686}
+{'algo': 'linear', 'target': 'level', 'fs': 'F1', 'trial_s': 0.1955028772354126, 'refit_s': 0.0820004940032959}
+{'algo': 'linear', 'target': 'delta', 'fs': 'F1', 'trial_s': 0.1700214147567749, 'refit_s': 0.10796427726745605}
+{'algo': 'ridge', 'target': 'level', 'fs': 'F1', 'trial_s': 0.2115023136138916, 'refit_s': 0.09901261329650879}
+{'algo': 'ridge', 'target': 'delta', 'fs': 'F1', 'trial_s': 0.12404429912567139, 'refit_s': 0.057965993881225586}
+{'algo': 'lasso', 'target': 'level', 'fs': 'F1', 'trial_s': 0.22801566123962402, 'refit_s': 0.20196986198425293}
+{'algo': 'lasso', 'target': 'delta', 'fs': 'F1', 'trial_s': 0.2682732343673706, 'refit_s': 0.06866216659545898}
+{'algo': 'poly_ridge', 'target': 'level', 'fs': 'F1', 'trial_s': 0.9950383901596069, 'refit_s': 0.40370702743530273}
+{'algo': 'poly_ridge', 'target': 'delta', 'fs': 'F1', 'trial_s': 0.9918986558914185, 'refit_s': 0.47896385192871094}
+{'algo': 'dtree', 'target': 'level', 'fs': 'F1', 'trial_s': 0.31268739700317383, 'refit_s': 0.15451574325561523}
+{'algo': 'dtree', 'target': 'delta', 'fs': 'F1', 'trial_s': 0.2998378276824951, 'refit_s': 0.17400002479553223}
+{'algo': 'rf', 'target': 'level', 'fs': 'F1', 'trial_s': 26.641952753067017, 'refit_s': 7.864598512649536}
+{'algo': 'rf', 'target': 'delta', 'fs': 'F1', 'trial_s': 29.04972541332245, 'refit_s': 8.670406818389893}
+{'algo': 'et', 'target': 'level', 'fs': 'F1', 'trial_s': 8.159226894378662, 'refit_s': 1.9956858158111572}
+{'algo': 'et', 'target': 'delta', 'fs': 'F1', 'trial_s': 7.638307452201843, 'refit_s': 1.9249582290649414}
+{'algo': 'hgb', 'target': 'level', 'fs': 'F1', 'trial_s': 4.009133815765381, 'refit_s': 0.44603705406188965}
+{'algo': 'hgb', 'target': 'delta', 'fs': 'F1', 'trial_s': 3.3357222080230713, 'refit_s': 0.47603869438171387}
+{'algo': 'hgb_mono', 'target': 'level', 'fs': 'F1', 'trial_s': 4.107752799987793, 'refit_s': 0.45151686668395996}
+{'algo': 'hgb_mono', 'target': 'delta', 'fs': 'F1', 'trial_s': 5.251336336135864, 'refit_s': 0.6230261325836182}
+{'algo': 'xgb', 'target': 'level', 'fs': 'F1', 'trial_s': 8.535961031913757, 'refit_s': 2.853985548019409}
+{'algo': 'xgb', 'target': 'delta', 'fs': 'F1', 'trial_s': 8.939063906669617, 'refit_s': 2.8596417903900146}
+{'algo': 'xgb_mono', 'target': 'level', 'fs': 'F1', 'trial_s': 8.735248923301697, 'refit_s': 3.1139607429504395}
+{'algo': 'xgb_mono', 'target': 'delta', 'fs': 'F1', 'trial_s': 7.982577681541443, 'refit_s': 2.384855270385742}
+{'algo': 'lgbm', 'target': 'level', 'fs': 'F1', 'trial_s': 4.5984787940979, 'refit_s': 1.7315797805786133}
+{'algo': 'lgbm', 'target': 'delta', 'fs': 'F1', 'trial_s': 4.475209593772888, 'refit_s': 1.7194690704345703}
+{'algo': 'lgbm_mono', 'target': 'level', 'fs': 'F1', 'trial_s': 6.384789347648621, 'refit_s': 2.3330023288726807}
+{'algo': 'lgbm_mono', 'target': 'delta', 'fs': 'F1', 'trial_s': 5.767628788948059, 'refit_s': 2.3897480964660645}
+{'algo': 'svr', 'target': 'level', 'fs': 'F1', 'trial_s': 7.897228956222534, 'refit_s': 6.839340448379517}
+{'algo': 'svr', 'target': 'delta', 'fs': 'F1', 'trial_s': 10.309357643127441, 'refit_s': 8.32688021659851}
+{'algo': 'knn', 'target': 'level', 'fs': 'F1', 'trial_s': 0.4670064449310303, 'refit_s': 0.1700439453125}
+{'algo': 'knn', 'target': 'delta', 'fs': 'F1', 'trial_s': 0.42377912998199463, 'refit_s': 0.19651389122009277}
+{'algo': 'mlp_ts', 'target': 'level', 'fs': 'F1', 'trial_s': 3.8912664651870728, 'refit_s': 1.5828492641448975}
+{'algo': 'mlp_ts', 'target': 'delta', 'fs': 'F1', 'trial_s': 5.984995722770691, 'refit_s': 1.5139946937561035}
+{'algo': 'hybrid', 'target': 'delta', 'fs': 'F0', 'trial_s': 0.31812095642089844, 'refit_s': 0.10903215408325195}
+{'algo': 'hybrid', 'target': 'delta', 'fs': 'F1', 'trial_s': 0.44163429737091064, 'refit_s': 0.16651630401611328}
+          algo target  fs  trial_s  refit_s  screen_cpu_s  final_cpu_s_per_seed
+0       linear  level  F0     0.13     0.04          3.11                  3.11
+1       linear  delta  F0     0.08     0.04          2.35                  2.35
+2        ridge  level  F0     0.07     0.05         14.72                 42.48
+3        ridge  delta  F0     0.15     0.04         27.72                 81.85
+4        lasso  level  F0     0.08     0.03         16.34                 47.82
+5        lasso  delta  F0     0.07     0.03         13.75                 40.21
+6   poly_ridge  level  F0     0.26     0.09         50.35                147.83
+7   poly_ridge  delta  F0     0.27     0.10         52.39                153.60
+8        dtree  level  F0     0.13     0.09         26.47                 75.92
+9        dtree  delta  F0     0.14     0.08         26.93                 77.87
+10          rf  level  F0    13.27     4.43       2310.16               5652.00
+11          rf  delta  F0    12.39     4.56       2312.50               5654.34
+12          et  level  F0     3.72     0.81        706.36               2088.84
+13          et  delta  F0     3.53     0.78        669.35               1979.24
+14         hgb  level  F0     3.01     0.35        564.58               1680.89
+15         hgb  delta  F0     3.23     0.41        606.93               1805.47
+16    hgb_mono  level  F0     3.89     0.37        728.37               2171.29
+17    hgb_mono  delta  F0     3.88     0.91        737.09               2177.39
+18         xgb  level  F0     5.22     1.96       1004.79               2941.49
+19         xgb  delta  F0     4.50     1.36        859.87               2529.08
+20    xgb_mono  level  F0     3.40     1.46        657.58               1918.64
+21    xgb_mono  delta  F0     3.60     1.37        693.40               2029.42
+22        lgbm  level  F0     1.87     0.79        362.51               1058.20
+23        lgbm  delta  F0     2.05     0.69        393.01               1153.55
+24   lgbm_mono  level  F0     2.42     1.28        472.83               1371.16
+25   lgbm_mono  delta  F0     2.63     1.09        508.12               1483.99
+26         svr  level  F0     9.16     8.32       1854.77               5255.45
+27         svr  delta  F0     8.68     8.93       1776.64               4998.17
+28         knn  level  F0     0.92     0.33        176.24                516.44
+29         knn  delta  F0     0.94     0.35        180.95                529.69
+30      mlp_ts  level  F0     7.87     2.37       1506.05               4429.96
+31      mlp_ts  delta  F0     8.46     3.11       1628.96               4771.55
+32      linear  level  F1     0.20     0.08          5.15                  5.15
+33      linear  delta  F1     0.17     0.11          5.16                  5.16
+34       ridge  level  F1     0.21     0.10         41.11                119.64
+35       ridge  delta  F1     0.12     0.06         24.11                 70.17
+36       lasso  level  F1     0.23     0.20         46.08                130.75
+37       lasso  delta  F1     0.27     0.07         51.08                150.70
+38  poly_ridge  level  F1     1.00     0.40        192.23                561.71
+39  poly_ridge  delta  F1     0.99     0.48        193.05                561.35
+40       dtree  level  F1     0.31     0.15         60.92                177.03
+41       dtree  delta  F1     0.30     0.17         58.90                170.23
+42          rf  level  F1    26.64     7.86       2373.91               5715.75
+43          rf  delta  F1    29.05     8.67       2388.87               5730.71
+44          et  level  F1     8.16     2.00       1551.88               4581.53
+45          et  delta  F1     7.64     1.92       1453.85               4290.08
+46         hgb  level  F1     4.01     0.45        752.61               2241.26
+47         hgb  delta  F1     3.34     0.48        628.14               1866.75
+48    hgb_mono  level  F1     4.11     0.45        771.02               2296.29
+49    hgb_mono  delta  F1     5.25     0.62        986.52               2936.42
+50         xgb  level  F1     8.54     2.85       1637.76               4807.29
+51         xgb  delta  F1     8.94     2.86       1712.70               5031.92
+52    xgb_mono  level  F1     8.74     3.11       1679.58               4923.12
+53    xgb_mono  delta  F1     7.98     2.38       1526.31               4490.36
+54        lgbm  level  F1     4.60     1.73        885.89               2593.38
+55        lgbm  delta  F1     4.48     1.72        862.78               2524.50
+56   lgbm_mono  level  F1     6.38     2.33       1228.70               3599.47
+57   lgbm_mono  delta  F1     5.77     2.39       1115.17               3256.79
+58         svr  level  F1     7.90     6.84       1593.16               4525.53
+59         svr  delta  F1    10.31     8.33       2068.61               5724.33
+60         knn  level  F1     0.47     0.17         89.86                263.27
+61         knn  delta  F1     0.42     0.20         82.33                239.68
+62      mlp_ts  level  F1     3.89     1.58        751.83               2196.72
+63      mlp_ts  delta  F1     5.98     1.51       1139.27               3361.59
+64      hybrid  delta  F0     0.32     0.11         61.09                179.21
+65      hybrid  delta  F1     0.44     0.17         85.08                249.07
+largest sector 4 (12676 rows), row scale 3.71
+screen: CPU 817 min -> wall ~156 min
+final L0 (top 5 x 5 seeds): wall ~150 min (median configs) to ~452 min (5 slowest configs); L1 about the same again

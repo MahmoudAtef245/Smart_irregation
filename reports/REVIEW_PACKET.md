@@ -45,6 +45,51 @@
 
 ---
 
+## Phase 4 preparation: stopped before the long run (2026-12-07)
+
+**Status.** The close-out notes are done. R-42 … R-47 and the Phase 4 design (D-39 … D-44) were committed in `5dc1d0f` before any Phase 4 code ran. The Phase 4 code, config, tests and a timing-only pilot are committed in the commit that adds this section. **No Phase 4 score has been computed**: no screening, no finals, nothing in `results.csv`. I stopped for two reasons, both required by your instructions:
+1. the dataset version labels differ (R-41 note);
+2. the run is far longer than 30 minutes (rule 9).
+
+### 1. Dataset version (R-41 note): the labels differ
+
+| | Our copy | Public record | Paper |
+|---|---|---|---|
+| Version | README says "Version: 1.0" | **Version 2** | not stated |
+| Date | "publication date 07/08/2026", which is the paper's *received* date | published 14 Sept 2026 | — |
+| DOI | placeholder | 10.17632/c837v6p8ph.2 | `10.17632/c837v6p8ph`, no version (data-availability statement, p. 16; dataset described in Sec. 4.1, pp. 7–8) |
+| Rows per sector (10-min grid) | 33,259 | 33,259 | not stated |
+| Irrigation/fertigation events | 789 | 789 | not stated |
+
+- **Reading.** Our copy's *content* matches the V2 description (row and event counts), but its *label* says 1.0, and its date suggests the files were prepared for submission. The two may be the same data with an old README, or V2 may contain corrections our copy lacks. I cannot tell without the V2 files.
+- **Why it matters.** If the paper's authors trained on an earlier V1 that differs from our files, this could explain part of the R-22 reproduction gaps (S3 MAE 5.231 vs 3.69; S2 0.765 vs 0.60).
+- **Not downloaded.** Per your instruction, nothing was downloaded.
+
+### 2. Time estimate (pilot, timing only)
+- **How it was measured.** The pilot ran on the largest sector (S4, 12,676 rows). For each of the 66 configurations it timed one outer fold: 2 random trials over the 3 inner folds, plus 1 refit. It then scaled the result to all sectors (×3.71 rows) and 5 outer folds, and assumed 7 parallel jobs at 75 % efficiency.
+- **Outputs.** `reports/tables/phase4_pilot_timing.csv` and `phase4_pilot_log.txt`. No score was printed or saved.
+
+| Stage | Work | Wall time (estimate) |
+|---|---|---|
+| Screen (D-41) | 66 configs × 5 sectors, seed 42, 10 trials, cap 120 s | **≈ 2.6 h** |
+| Final L0 | top 5 × 5 seeds × 5 sectors, 30 trials, cap 300 s | **≈ 2.5 h** (finalists of median cost) to **≈ 7.5 h** (the 5 slowest: RF, SVR) |
+| Final L1 (R-46) | same, purged CV | about the same as L0 |
+| **Total** | | **≈ 7.6 h to ≈ 17.7 h** |
+
+- **Which end of the range is likely.** The finalists decide where the total lands. Tree ensembles and SVR on F1 cost the most: RF takes 27–29 s per trial on S4.
+- **Uncertainty.** TPE may choose costlier settings than the random pilot trials, so treat the range as ±30 %.
+- **Cheaper option.** Halving the caps (screen 60 s, final 150 s) gives ≈ 2.1 h + 2 × (2.5 h to 3.9 h), a total of ≈ 7 h to ≈ 10 h. The cost is that slow models get fewer trials than the 30 set in R-44, which would be disclosed. This changes the budget, so it needs your approval.
+
+### What I need from you
+1. **Dataset version:** run Phase 4 on our copy as it is, with the version mismatch disclosed in the Phase 4 report? Or may I download the V2 files from the Mendeley record (DOI 10.17632/c837v6p8ph.2) into a new folder and compare them file by file before running?
+2. **Budget:** approve the long run (≈ 7.6 h to ≈ 17.7 h) as specified in D-41, or the cheaper caps?
+
+### Commands
+- Pilot: `python -m src.models.phase4 --config configs/phase4.yaml --stage pilot`.
+- After approval: `--stage screen`, `--stage final`, `--stage robust`, `--stage tables`.
+
+---
+
 ## Checkpoint 3 review fixes (R-35 … R-41), reporting only (2026-12-07)
 
 No retraining and no new test evaluation. Every new number comes from `data/processed/phase3_test_predictions.csv` or from train + validation rows. R-35 … R-41 and the new definitions D-35 … D-38 were committed (`4a84e2d`) **before** the new numbers were computed.

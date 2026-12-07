@@ -1,0 +1,15 @@
+# Phase 4: Track R comparison under the paper's protocol with nested CV (R-42 ... R-47; DECISIONS D-39 ... D-44).
+# Inherits Phase 1 (sectors, thresholds, cv, seeds, adamo_xgb, paper_table3) and Phase 2 (algorithms,
+# engineered settings, ffill_max_hours, n_jobs) through configs/phase2.yaml.
+base_config: configs/phase2.yaml
+
+phase4:
+  feature_sets: [F0, F1]          # D-41
+  published_flow_rate: 1.1        # L/min in every sector: the published volumes (D-39)
+  f1_lookback_hours: 26           # D-43: earliest time an F1 feature looks at (24-h lag + 2-h carry; 1-h-lagged 24-h means)
+  inner_folds: 3                  # R-43
+  screen_trials: 10               # R-44 / D-41
+  screen_timeout_s: 120           # D-40: cap per (configuration, sector, seed, outer fold) tuning
+  final_trials: 30
+  final_timeout_s: 300
+  top_k: 5
