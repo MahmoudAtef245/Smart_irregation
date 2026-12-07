@@ -133,26 +133,26 @@ Source: `data/processed/phase3_test_predictions.csv` (+ the Phase 1 Adamo test p
 
 ## Comparisons (difference x − y; moving-block bootstrap 95 % CI; Wilcoxon on per-sector MAEs, min attainable two-sided p with 5 sectors = 0.0625)
 
-| comparison | x | y | test_set | n_sectors | n_rows | MAE_x_mean | MAE_y_mean | MAE_diff | ci95_lo | ci95_hi | wilcoxon_W | wilcoxon_p | sectors_won_by_x | per_sector_diff | result |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R-29 (a): winner vs best Adamo | M1 | M4 | test | 5 | 2367 | 4.112 | 6.346 | -2.234 | -2.611 | -1.762 | 2 | 0.188 | 4 | S1 +0.254 / S2 -2.063 / S3 -8.842 / S4 -0.274 / S5 -0.245 | better |
-| R-29 (b): winner vs persistence | M1 | M5 | test | 5 | 2367 | 4.112 | 3.958 | 0.155 | -0.23 | 0.312 | 3 | 0.625 | 1 | S1 -1.665 / S2 +2.383 / S3 +0.000 / S4 +0.036 / S5 +0.019 | not distinguishable |
-| reference: winner vs Adamo reproduction (Phase 1 test run, trained on train + validation, A-22) | M1 | R0 | test | 5 | 2367 | 4.112 | 6.895 | -2.783 | -3.231 | -2.21 | 0 | 0.062 | 5 | S1 -0.707 / S2 -2.723 / S3 -10.149 / S4 -0.124 / S5 -0.213 | better |
-| model vs persistence | M2 | M5 | test | 5 | 2367 | 4.45 | 3.958 | 0.493 | 0.023 | 0.629 | 4 | 0.438 | 1 | S1 -1.471 / S2 +2.969 / S3 +0.909 / S4 +0.036 / S5 +0.019 | worse |
-| model vs persistence | M3 | M5 | test | 5 | 2367 | 4.338 | 3.958 | 0.381 | 0.023 | 0.566 | 7 | 1 | 2 | S1 -2.151 / S2 +4.017 / S3 +0.218 / S4 -0.286 / S5 +0.105 | worse |
-| model vs persistence | M4 | M5 | test | 5 | 2367 | 6.346 | 3.958 | 2.388 | 1.679 | 2.772 | 3 | 0.312 | 1 | S1 -1.920 / S2 +4.445 / S3 +8.842 / S4 +0.310 / S5 +0.264 | worse |
-| model vs persistence | M6 | M5 | test | 5 | 2367 | 4.22 | 3.958 | 0.262 | -0.182 | 0.459 | 7 | 1 | 3 | S1 -2.148 / S2 +3.421 / S3 +0.185 / S4 -0.143 / S5 -0.003 | not distinguishable |
-| model vs persistence | R0 | M5 | test | 5 | 2367 | 6.895 | 3.958 | 2.938 | 2.159 | 3.337 | 3 | 0.312 | 1 | S1 -0.958 / S2 +5.106 / S3 +10.149 / S4 +0.160 / S5 +0.232 | worse |
-| best Adamo vs reproduction | M4 | R0 | test | 5 | 2367 | 6.346 | 6.895 | -0.549 | -0.759 | -0.282 | 3 | 0.312 | 3 | S1 -0.961 / S2 -0.660 / S3 -1.306 / S4 +0.150 / S5 +0.032 | better |
-| R-29 (a): winner vs best Adamo | M1 | M4 | test_dry | 5 | 17300 | 9.219 | 26.07 | -16.85 | -18.44 | -15.88 | 0 | 0.062 | 5 | S1 -4.330 / S2 -10.636 / S3 -10.559 / S4 -18.712 / S5 -39.993 | better |
-| R-29 (b): winner vs persistence | M1 | M5 | test_dry | 5 | 17300 | 9.219 | 1.112 | 8.107 | 8.061 | 8.224 | 2 | 0.188 | 1 | S1 +22.344 / S2 +17.271 / S3 +0.934 / S4 +0.079 / S5 -0.092 | worse |
-| reference: winner vs Adamo reproduction (Phase 1 test run, trained on train + validation, A-22) | M1 | R0 | test_dry | 5 | 17300 | 9.219 | 25.53 | -16.31 | -17.93 | -15.34 | 0 | 0.062 | 5 | S1 -1.932 / S2 -11.675 / S3 -10.607 / S4 -18.105 / S5 -39.226 | better |
-| model vs persistence | M2 | M5 | test_dry | 5 | 17300 | 9.465 | 1.112 | 8.353 | 8.269 | 8.541 | 2 | 0.188 | 1 | S1 +20.420 / S2 +19.157 / S3 +2.202 / S4 +0.079 / S5 -0.092 | worse |
-| model vs persistence | M3 | M5 | test_dry | 5 | 17300 | 6.888 | 1.112 | 5.776 | 5.676 | 5.892 | 0 | 0.062 | 0 | S1 +10.109 / S2 +11.520 / S3 +0.120 / S4 +5.419 / S5 +1.714 | worse |
-| model vs persistence | M4 | M5 | test_dry | 5 | 17300 | 26.07 | 1.112 | 24.95 | 23.99 | 26.57 | 0 | 0.062 | 0 | S1 +26.674 / S2 +27.907 / S3 +11.493 / S4 +18.791 / S5 +39.901 | worse |
-| model vs persistence | M6 | M5 | test_dry | 5 | 17300 | 6.697 | 1.112 | 5.586 | 5.509 | 5.651 | 0 | 0.062 | 0 | S1 +15.124 / S2 +7.785 / S3 +1.495 / S4 +3.127 / S5 +0.398 | worse |
-| model vs persistence | R0 | M5 | test_dry | 5 | 17300 | 25.53 | 1.112 | 24.42 | 23.47 | 26.09 | 0 | 0.062 | 0 | S1 +24.276 / S2 +28.946 / S3 +11.541 / S4 +18.185 / S5 +39.133 | worse |
-| best Adamo vs reproduction | M4 | R0 | test_dry | 5 | 17300 | 26.07 | 25.53 | 0.537 | 0.355 | 0.703 | 5 | 0.625 | 2 | S1 +2.398 / S2 -1.039 / S3 -0.048 / S4 +0.606 / S5 +0.767 | worse |
+| comparison | x | y | test_set | n_sectors | n_rows | MAE_x_mean | MAE_y_mean | MAE_diff | ci95_lo | ci95_hi | wilcoxon_W | wilcoxon_p | sectors_won_by_x | per_sector_diff | result | pooled_rows_MAE_diff | pooled_rows_ci95_lo | pooled_rows_ci95_hi | pooled_rows_result |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R-29 (a): winner vs best Adamo | M1 | M4 | test | 5 | 2367 | 4.112 | 6.346 | -2.234 | -2.611 | -1.762 | 2 | 0.188 | 4 | S1 +0.254 / S2 -2.063 / S3 -8.842 / S4 -0.274 / S5 -0.245 | better | -0.793 | -1.066 | -0.488 | better |
+| R-29 (b): winner vs persistence | M1 | M5 | test | 5 | 2367 | 4.112 | 3.958 | 0.155 | -0.23 | 0.312 | 3 | 0.625 | 1 | S1 -1.665 / S2 +2.383 / S3 +0.000 / S4 +0.036 / S5 +0.019 | not distinguishable | 0.007 | -0.128 | 0.068 | not distinguishable |
+| reference: winner vs Adamo reproduction (Phase 1 test run, trained on train + validation, A-22) | M1 | R0 | test | 5 | 2367 | 4.112 | 6.895 | -2.783 | -3.231 | -2.21 | 0 | 0.062 | 5 | S1 -0.707 / S2 -2.723 / S3 -10.149 / S4 -0.124 / S5 -0.213 | better | -0.903 | -1.332 | -0.527 | better |
+| model vs persistence | M2 | M5 | test | 5 | 2367 | 4.45 | 3.958 | 0.493 | 0.023 | 0.629 | 4 | 0.438 | 1 | S1 -1.471 / S2 +2.969 / S3 +0.909 / S4 +0.036 / S5 +0.019 | worse | 0.103 | -0.059 | 0.156 | not distinguishable |
+| model vs persistence | M3 | M5 | test | 5 | 2367 | 4.338 | 3.958 | 0.381 | 0.023 | 0.566 | 7 | 1 | 2 | S1 -2.151 / S2 +4.017 / S3 +0.218 / S4 -0.286 / S5 +0.105 | worse | -0.034 | -0.248 | 0.123 | not distinguishable |
+| model vs persistence | M4 | M5 | test | 5 | 2367 | 6.346 | 3.958 | 2.388 | 1.679 | 2.772 | 3 | 0.312 | 1 | S1 -1.920 / S2 +4.445 / S3 +8.842 / S4 +0.310 / S5 +0.264 | worse | 0.801 | 0.425 | 1.062 | worse |
+| model vs persistence | M6 | M5 | test | 5 | 2367 | 4.22 | 3.958 | 0.262 | -0.182 | 0.459 | 7 | 1 | 3 | S1 -2.148 / S2 +3.421 / S3 +0.185 / S4 -0.143 / S5 -0.003 | not distinguishable | -0.051 | -0.233 | 0.073 | not distinguishable |
+| model vs persistence | R0 | M5 | test | 5 | 2367 | 6.895 | 3.958 | 2.938 | 2.159 | 3.337 | 3 | 0.312 | 1 | S1 -0.958 / S2 +5.106 / S3 +10.149 / S4 +0.160 / S5 +0.232 | worse | 0.91 | 0.478 | 1.32 | worse |
+| best Adamo vs reproduction | M4 | R0 | test | 5 | 2367 | 6.346 | 6.895 | -0.549 | -0.759 | -0.282 | 3 | 0.312 | 3 | S1 -0.961 / S2 -0.660 / S3 -1.306 / S4 +0.150 / S5 +0.032 | better | -0.109 | -0.305 | 0.015 | not distinguishable |
+| R-29 (a): winner vs best Adamo | M1 | M4 | test_dry | 5 | 17300 | 9.219 | 26.07 | -16.85 | -18.44 | -15.88 | 0 | 0.062 | 5 | S1 -4.330 / S2 -10.636 / S3 -10.559 / S4 -18.712 / S5 -39.993 | better | -12.12 | -12.85 | -11.71 | better |
+| R-29 (b): winner vs persistence | M1 | M5 | test_dry | 5 | 17300 | 9.219 | 1.112 | 8.107 | 8.061 | 8.224 | 2 | 0.188 | 1 | S1 +22.344 / S2 +17.271 / S3 +0.934 / S4 +0.079 / S5 -0.092 | worse | 14.93 | 14.84 | 15.15 | worse |
+| reference: winner vs Adamo reproduction (Phase 1 test run, trained on train + validation, A-22) | M1 | R0 | test_dry | 5 | 17300 | 9.219 | 25.53 | -16.31 | -17.93 | -15.34 | 0 | 0.062 | 5 | S1 -1.932 / S2 -11.675 / S3 -10.607 / S4 -18.105 / S5 -39.226 | better | -11.7 | -12.53 | -11.31 | better |
+| model vs persistence | M2 | M5 | test_dry | 5 | 17300 | 9.465 | 1.112 | 8.353 | 8.269 | 8.541 | 2 | 0.188 | 1 | S1 +20.420 / S2 +19.157 / S3 +2.202 / S4 +0.079 / S5 -0.092 | worse | 15.19 | 15.05 | 15.52 | worse |
+| model vs persistence | M3 | M5 | test_dry | 5 | 17300 | 6.888 | 1.112 | 5.776 | 5.676 | 5.892 | 0 | 0.062 | 0 | S1 +10.109 / S2 +11.520 / S3 +0.120 / S4 +5.419 / S5 +1.714 | worse | 9.407 | 9.308 | 9.52 | worse |
+| model vs persistence | M4 | M5 | test_dry | 5 | 17300 | 26.07 | 1.112 | 24.95 | 23.99 | 26.57 | 0 | 0.062 | 0 | S1 +26.674 / S2 +27.907 / S3 +11.493 / S4 +18.791 / S5 +39.901 | worse | 27.05 | 26.67 | 27.9 | worse |
+| model vs persistence | M6 | M5 | test_dry | 5 | 17300 | 6.697 | 1.112 | 5.586 | 5.509 | 5.651 | 0 | 0.062 | 0 | S1 +15.124 / S2 +7.785 / S3 +1.495 / S4 +3.127 / S5 +0.398 | worse | 8.81 | 8.69 | 8.911 | worse |
+| model vs persistence | R0 | M5 | test_dry | 5 | 17300 | 25.53 | 1.112 | 24.42 | 23.47 | 26.09 | 0 | 0.062 | 0 | S1 +24.276 / S2 +28.946 / S3 +11.541 / S4 +18.185 / S5 +39.133 | worse | 26.63 | 26.26 | 27.57 | worse |
+| best Adamo vs reproduction | M4 | R0 | test_dry | 5 | 17300 | 26.07 | 25.53 | 0.537 | 0.355 | 0.703 | 5 | 0.625 | 2 | S1 +2.398 / S2 -1.039 / S3 -0.048 / S4 +0.606 / S5 +0.767 | worse | 0.422 | 0.154 | 0.599 | worse |
 
 ## Comparison with the paper's Table 3 (p. 11) — indicative only (different target, split, cleaning)
 

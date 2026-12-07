@@ -2,6 +2,8 @@
 
 *FarmGuard-IS (Smart Irrigation), AquaGuard Egypt. Thesis chapter, ML component.*
 
+**Version.** Every number in this chapter refers to git tag **`v1.0-adamo-comparison`**: the code, configs, saved predictions and tables at that tag reproduce it.
+
 Every number in this chapter comes from `reports/results.csv`, `reports/test_log.csv` or a table generated from them in `reports/tables/` (the source table is named in square brackets). Numbers taken from the paper carry their page and table or figure. Mean absolute error (MAE) and root mean squared error (RMSE) are in % volumetric water content (% VWC).
 
 ---
@@ -15,12 +17,15 @@ This chapter asks two questions:
 1. **Can the paper's prediction results be reproduced from its published dataset?**
 2. **Under a fair, leak-free comparison, can another model predict the same target more accurately?**
 
-The project's rules (CLAUDE.md) and the reviewer's binding decisions R-01 … R-34 (`reports/DECISIONS.md`) fix the protocol. The most important rule: the "better than Adamo" claim must hold against **both** persistence ("moisture in 24 h = moisture now") **and** the best version of the paper's method we could build. Both must be shown on a test set that was used once.
+The project's rules (CLAUDE.md) and the reviewer's binding decisions R-01 … R-41 (`reports/DECISIONS.md`) fix the protocol. The most important rule: the "better than Adamo" claim must hold against **both** persistence ("moisture in 24 h = moisture now") **and** the best version of the paper's method we could build. Both must be shown on a test set that was used once.
 
-**Answer in one paragraph.**
+**Answer.**
+
+> Our best model is significantly more accurate than the strongest Adamo-type model (MAE −2.23 % VWC, 95 % CI [−2.61, −1.76], 4 of 5 sectors). It is not distinguishable from persistence (+0.16, CI [−0.23, +0.31]). The pre-set success criterion (beat both) is therefore not met.
+
+- These are in-season test results under the corrected protocol (true 24-h target, chronological split; §4–6).
 - The paper's Table 3 is reproduced approximately, under the paper's own protocol (§3).
-- Under the corrected protocol (true 24-h target, chronological split, §4–5), our winner beats the strongest Adamo-type model by 2.234 % VWC MAE on the test set, and the bootstrap confidence interval excludes zero.
-- **It is not distinguishable from persistence** (§6.3). The project's full "better than Adamo" condition (R-18) is therefore **not met**.
+- The main contribution is the corrected evaluation, not a new model. On the true 24-h target, the paper's method loses to "no change", and no learned model is significantly better than "no change" (§4, §6).
 - The models that predict best ignore the water input, so they cannot be used to decide irrigation (§7).
 
 ---
@@ -235,8 +240,19 @@ Each algorithm was run with two targets: the level y(t + 24 h), and the change �
 - **Statistics** (D-31, D-34):
   - *MAE difference* = the unweighted mean over sectors of the per-sector MAE differences.
   - *95 % CI*: moving-block bootstrap with 24-h time blocks, the same draws for both models, 2,000 resamples.
-  - *Wilcoxon signed-rank test* on the 5 per-sector MAEs. With 5 pairs its smallest attainable two-sided p is 0.0625, so significance rests on the CI.
+  - *Wilcoxon signed-rank test* on the 5 per-sector MAEs. With 5 sectors, the two-sided Wilcoxon signed-rank test cannot reach p < 0.05 (smallest possible p = 0.0625); it is reported for completeness, and the verdict rests on the block bootstrap.
   - *"Better"* = lower mean MAE **and** a CI entirely below 0.
+  - *How many blocks the bootstrap draws on* (D-35, R-36) [phase3_bootstrap_blocks]. Independent 24-h windows = the non-overlapping 24-h windows from the first test row that contain at least one row:
+
+| Sector | In-season test rows | Span (days) | Independent 24-h windows | Blocks per resample, mean (min–max) |
+|---|---|---|---|---|
+| S1 | 189 | 9.0 | 10 | 8.8 (6–13) |
+| S2 | 117 | 32.4 | 22 | 17.8 (12–25) |
+| S3 | 134 | 38.0 | 30 | 26.4 (19–35) |
+| S4 | 960 | 6.9 | 7 | 7.8 (7–11) |
+| S5 | 967 | 8.7 | 9 | 9.6 (9–13) |
+
+  The in-season test covers only 7–30 independent days per sector, 78 in total. The CIs are honest about the time dependence, but they rest on few independent days, especially in S4 and S5. The dry-down set has 45 / 63 / 1 / 20 / 10 windows.
 
 ---
 
@@ -325,7 +341,9 @@ The paper's values come from a shuffled CV on its own target. All of our test va
 - Wilcoxon p = 0.625;
 - lower MAE in 1 of 5 sectors.
 
-**Overall:** the project's "better than Adamo" condition (R-18) requires beating persistence as well, so **it is not met**. The winner beats every version of the paper's method we built, but it does no better than predicting "no change".
+**Verdict.** Our best model is significantly more accurate than the strongest Adamo-type model (MAE −2.23 % VWC, 95 % CI [−2.61, −1.76], 4 of 5 sectors). It is not distinguishable from persistence (+0.16, CI [−0.23, +0.31]). The pre-set success criterion (beat both) is therefore not met.
+
+With 5 sectors, the two-sided Wilcoxon signed-rank test cannot reach p < 0.05 (smallest possible p = 0.0625); it is reported for completeness, and the verdict rests on the block bootstrap.
 
 Other comparisons (difference x − y, 95 % CI):
 
@@ -368,6 +386,49 @@ On the dry-down test set every model is worse than persistence. M1 is +8.107 [+8
 | Persistence | 5.298 | 5.298 | 5.298 | 5.298 | 5.298 |
 
 The linear winner is flat after 40 % of the data. M4 improves with more data but stays far above persistence. More data of the same kind is unlikely to change the ranking.
+
+### 6.4 Sensitivity analysis: pooled-row weighting (R-38, D-36) [phase3_comparisons, pooled columns]
+
+**This is a sensitivity analysis, not the verdict.** The primary metric weights each sector equally (R-13, D-31). That choice was fixed before any run and is unchanged.
+
+Here every test row counts equally instead, so S4 and S5 carry 1,927 of the 2,367 in-season rows. The CIs come from the same block-bootstrap draws as the primary comparison (2,000 resamples).
+
+| Comparison (in-season test) | Pooled-row MAE difference | 95 % CI | Result | Primary result (§6.3) |
+|---|---|---|---|---|
+| M1 − M4 (winner vs best Adamo) | −0.793 | [−1.066, −0.488] | better | better |
+| M1 − M5 (winner vs persistence) | +0.007 | [−0.128, +0.068] | not distinguishable | not distinguishable |
+| M1 − R0 (reference) | −0.903 | [−1.332, −0.527] | better | better |
+| M2 − M5 | +0.103 | [−0.059, +0.156] | not distinguishable | worse |
+| M3 − M5 | −0.034 | [−0.248, +0.123] | not distinguishable | worse |
+| M4 − M5 | +0.801 | [+0.425, +1.062] | worse | worse |
+| M6 − M5 | −0.051 | [−0.233, +0.073] | not distinguishable | not distinguishable |
+| R0 − M5 | +0.910 | [+0.478, +1.320] | worse | worse |
+| M4 − R0 | −0.109 | [−0.305, +0.015] | not distinguishable | better |
+
+**The verdict does not change**, because equal sector weighting was fixed before the runs. Under pooled-row weighting the outcome is also the same: the winner is better than the best Adamo model and not distinguishable from persistence.
+
+Three secondary results change:
+- M2 and M3 move from "worse than persistence" to "not distinguishable".
+- M4's gain over the reproduction is no longer significant.
+
+On the dry-down set every model stays worse than persistence under both weightings.
+
+### 6.5 Proposal KPI (R-40, D-38) [phase3_kpi]
+
+The KPI is the FarmGuard-IS Stage 1 proposal target: **RMSE < 3 % VWC**. "Met" means the unweighted mean of the sector RMSEs is below 3; the pooled-row RMSE is shown beside it.
+
+| Model | Data type | Test set | Mean sector RMSE | Pooled-row RMSE | Sectors under 3 | KPI |
+|---|---|---|---|---|---|---|
+| M1 winner (lasso-delta-F0) | real, public greenhouse dataset | in-season | 5.954 | 5.137 | none | **not met** |
+| M5 persistence | real, public greenhouse dataset | in-season | 5.946 | 5.366 | none | **not met** |
+| M1 winner | real, public greenhouse dataset | dry-down | 9.652 | 17.433 | S3, S4 | not met |
+| M5 persistence | real, public greenhouse dataset | dry-down | 1.748 | 1.867 | S1, S2, S3, S4 | met |
+
+In season, neither the winner nor persistence meets the KPI, in any sector. Persistence does meet it on the flat dry-down, where moisture hardly changes. So, on this data, at a 24-h horizon:
+- the KPI says more about the period evaluated than about the model;
+- a model can only be credited with meeting it if it also beats persistence on the same rows.
+
+The KPI rows for every model are in `tables/phase3_kpi.csv`.
 
 ---
 
@@ -427,6 +488,17 @@ The MILP uses *f_s* to ask: "if I give this sector W litres, where will its mois
   - M3: 0.51 / 0 / 4.81 / 1.51 / 0.05 % VWC (S1–S5).
   - M6, pulse placed in the last hour: 6.15 / 2.27 / 7.32 / 3.00 / 8.07. The S5 value is not plausible, because no water effect is detectable in S5. It comes from hybrid v2's tuned scale applied to the pooled response shape.
   - M6, pulse in the first hour: near zero, as the measured lag response says.
+- **Water check after the Phase 3 refit** (R-39, D-37) [phase3_water_check_refit, phase3_m6_s5_cause].
+  - The check was repeated on every saved Phase 3 model (trained on train + validation), with the PDP averaged over its own training rows. No test row is read.
+  - Every pass and fail is unchanged except one: **M2 in S3 moves from fail to pass**, because the refit gave it a positive water weight there (rise 0.751 over the median episode).
+  - M2 still fails in S1 (rise 0.160 < 0.5) and S4, so it is still not decision-usable.
+  - Each model card shows both results.
+- **Plausibility flag** (R-39). In sectors with no detectable event effect, a response larger than the largest 95 % CI upper bound measured in any sector is "implausible". The bounds are 0.530 per L for the immediate effect, 0.199 for lag 0–12 h and 0.198 for lag 12–24 h; all three come from S3.
+  - **No pair is flagged.**
+  - M6 in S5 responds 0.083 % VWC per L with water spread over the 12–24 h window, and 0.336 per L for a last-hour pulse. Both are below those bounds.
+  - It is still about three times S5's own upper bound for the immediate effect (0.113), and S5's measured effect at lag 0–12 h is significantly *negative* ([−0.469, −0.039]). The rule compares with the most responsive sector (S3, a soilless pot), so it is lenient here.
+  - **Cause: unexplained.** On S5's training rows, the 24-h change is +0.167 % VWC on average when water is planned in the last 12 h and −0.242 when it is not. However, the least-squares slope of the 24-h change on M6's effective-water term is only 0.018 per weighted litre, against M6's a = 0.412. The training rows therefore do not explain the size of a.
+  - A possible reason, *not tested*: a was tuned jointly with g on small S5 water volumes (median episode 6.4 L), where the inner-CV accuracy hardly depends on a.
 - **No model in this study is both more accurate than persistence and physically usable for deciding water.** M3 is the best compromise found: it passes in every checkable sector and is 0.381 % VWC worse than persistence on the in-season test.
 
 ---
@@ -459,7 +531,7 @@ Source: [phase3_error_analysis; figures `phase3_timeseries.png`, `phase3_residua
   - The confusion matrices (`phase3_confusion.png`) show predictions shifted from the dry classes towards "Optimal". The rare "Danger" class (a handful of test rows) is never predicted by the learned models.
 - **Ranking depends on how sectors are weighted.**
   - On the pooled-sample MAE, which is dominated by S4 and S5 (1,927 of 2,367 rows), M6 (2.994) and M3 (3.011) are ahead of persistence (3.045) and M1 (3.052).
-  - The primary metric is the unweighted sector mean (R-13, fixed before the runs), so this does not change the verdict. It does show that the learned models help most where data is plentiful.
+  - With confidence intervals (§6.4) none of these differences is distinguishable from zero. The learned models help most where data is plentiful, but not significantly.
 - **Dry-down.** Persistence is almost exact on the flat tail (mean MAE 1.112). The learned models predict a recovery towards in-season levels that never comes:
   - M1: S1 22.61, S2 17.46;
   - M4: S5 44.29.

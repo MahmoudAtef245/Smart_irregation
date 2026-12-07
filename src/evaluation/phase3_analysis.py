@@ -127,6 +127,7 @@ def compare(sm: pd.DataFrame, x: str, y: str, test_set: str, hours: float, B: in
     m = a.merge(b, on=["sector", "ts"], suffixes=("_x", "_y")).sort_values(["sector", "ts"])
     sectors = sorted(m["sector"].unique())
     boot = np.zeros(B)
+    boot_sum = np.zeros(B)                      # D-36: pooled-row sensitivity, same block draws
     mae_x, mae_y = [], []
     for s in sectors:
         d = m[m["sector"] == s]
@@ -135,7 +136,11 @@ def compare(sm: pd.DataFrame, x: str, y: str, test_set: str, hours: float, B: in
         mae_y.append(dy.mean())
         idx = block_indices(d["ts"].to_numpy(), hours, B, rng)
         boot += (dx[idx] - dy[idx]).mean(axis=1)
+        boot_sum += (dx[idx] - dy[idx]).sum(axis=1)
     boot /= len(sectors)
+    boot_pooled = boot_sum / len(m)
+    pdiff = float(m["ae_x"].mean() - m["ae_y"].mean())
+    plo, phi = np.percentile(boot_pooled, [2.5, 97.5])
     diff = float(np.mean(mae_x) - np.mean(mae_y))
     lo, hi = np.percentile(boot, [2.5, 97.5])
     mx, my = np.array(mae_x), np.array(mae_y)
@@ -150,7 +155,9 @@ def compare(sm: pd.DataFrame, x: str, y: str, test_set: str, hours: float, B: in
             "MAE_x_mean": float(np.mean(mae_x)), "MAE_y_mean": float(np.mean(mae_y)), "MAE_diff": diff,
             "ci95_lo": float(lo), "ci95_hi": float(hi), "wilcoxon_W": ws, "wilcoxon_p": wp,
             "sectors_won_by_x": won, "per_sector_diff": " / ".join(f"S{s} {u - v:+.3f}" for s, u, v in zip(sectors, mae_x, mae_y)),
-            "result": verdict}
+            "result": verdict,
+            "pooled_rows_MAE_diff": pdiff, "pooled_rows_ci95_lo": float(plo), "pooled_rows_ci95_hi": float(phi),
+            "pooled_rows_result": "better" if phi < 0 else "worse" if plo > 0 else "not distinguishable"}
 
 
 def comparisons(cfg: dict, sm: pd.DataFrame) -> pd.DataFrame:
@@ -537,6 +544,49 @@ def error_analysis(cfg: dict, sm: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def block_counts(cfg: dict, sm: pd.DataFrame) -> pd.DataFrame:
+    """D-35: per sector and test set, independent 24-h windows and the blocks drawn per bootstrap resample."""
+    hours, B = cfg["bootstrap"]["block_hours"], cfg["bootstrap"]["n_boot"]
+    one = sm[sm["model_id"] == cfg["persistence_id"]]
+    rows = []
+    for (s, ts_), g in one.groupby(["sector", "test_set"]):
+        t = np.sort(g["ts"].to_numpy().astype("datetime64[ns]"))
+        n = len(t)
+        win = np.unique(((t - t[0]) // np.timedelta64(int(hours * 3600), "s")).astype(np.int64))
+        ti = t.astype(np.int64)
+        ends = np.searchsorted(ti, ti + int(hours * 3600e9), side="left")
+        rng = np.random.default_rng(cfg["seed"])
+        counts = np.empty(B, dtype=np.int64)
+        for b in range(B):
+            k, total = 0, 0
+            while total < n:
+                i = int(rng.integers(0, n))
+                total += ends[i] - i
+                k += 1
+            counts[b] = k
+        rows.append({"sector": s, "test_set": ts_, "n_rows": n,
+                     "span_days": float((t[-1] - t[0]) / np.timedelta64(1, "D")),
+                     "independent_24h_windows": len(win), "blocks_per_resample_mean": float(counts.mean()),
+                     "blocks_per_resample_min": int(counts.min()), "blocks_per_resample_max": int(counts.max()),
+                     "rows_per_block_mean": float(np.mean(ends - np.arange(n)))})
+    return pd.DataFrame(rows)
+
+
+def kpi_table(cfg: dict, mt: pd.DataFrame, p: pd.DataFrame) -> pd.DataFrame:
+    """D-38: proposal KPI RMSE < threshold (% VWC): unweighted mean of sector RMSEs (decides met), pooled-row RMSE (per seed, then mean over seeds, as for the sector metrics)."""
+    k = cfg["kpi"]
+    rows = []
+    for (mid, mname, ts_), g in mt.groupby(["model_id", "model", "test_set"]):
+        r = p[(p["model_id"] == mid) & (p["test_set"] == ts_)]
+        pooled = float(r.groupby("seed").apply(lambda q: np.sqrt(np.mean((q["y_pred"] - q["y_true"]) ** 2))).mean())
+        mean_rmse = float(g["RMSE"].mean())
+        rows.append({"kpi": k["name"], "data_type": k["data_type"], "model_id": mid, "model": mname, "test_set": ts_,
+                     "RMSE_unweighted_sector_mean": mean_rmse, "RMSE_pooled_rows": pooled,
+                     "sectors_below_threshold": ", ".join(f"S{s}" for s in g.loc[g["RMSE"] < k["rmse_max"], "sector"]) or "none",
+                     "threshold": k["rmse_max"], "met": "met" if mean_rmse < k["rmse_max"] else "not met"})
+    return pd.DataFrame(rows)
+
+
 def level_by_split(cfg: dict) -> pd.DataFrame:
     """Mean and median current moisture per sector and split (data only, no model): shows level shifts between the
     training period and the test period that explain mean-reversion bias."""
@@ -569,6 +619,8 @@ def analyse(cfg: dict, rehearsal: bool) -> None:
     if not rehearsal:
         error_analysis(cfg, sm).to_csv(T / "phase3_error_analysis.csv", index=False)
         level_by_split(cfg).to_csv(T / "phase3_level_by_split.csv", index=False)
+        block_counts(cfg, sm).to_csv(T / "phase3_bootstrap_blocks.csv", index=False)
+        kpi_table(cfg, mt, p).to_csv(T / "phase3_kpi.csv", index=False)
     pt = paper_table(cfg, mt, main_set, names)
     pt.to_csv(T / "phase3_vs_paper.csv", index=False)
     sentences = verdict_sentences(cfg, cmp, names, main_set)

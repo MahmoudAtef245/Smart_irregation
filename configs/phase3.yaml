@@ -30,3 +30,4 @@ bootstrap: {block_hours: 24, n_boot: 2000}   # D-31 as amended before the test r
 learning_curve_fractions: [0.2, 0.4, 0.6, 0.8, 1.0]
 borderline_rel: 0.10           # D-32
 borderline_slope_abs: 1.0e-4
+kpi: {name: "FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC", rmse_max: 3.0, data_type: "real, public greenhouse dataset"}   # R-40, D-38

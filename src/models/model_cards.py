@@ -40,11 +40,12 @@ TEXT = {
         "intended": "The same forecast using only inputs an AquaGuard node can supply (F2: moisture, air temperature, "
                     "humidity, rain, pressure and wind forecasts, radiation, soil temperature, clock, controller water "
                     "and past-only engineered features). Best deployable model on validation (D-21).",
-        "out": "**Deciding irrigation amounts**: it fails the water check in S1, S3 and S4 (validation). Open fields, "
-               "other crops or probes without retraining; the dry-down period.",
+        "out": "**Deciding irrigation amounts**: it fails the water check in S1, S3 and S4 on the training-split fit, "
+               "and in S1 and S4 after the refit (S3 passes after the refit; table below). Open fields, other crops "
+               "or probes without retraining; the dry-down period.",
         "what": "A lasso on Δ with the deployable F2 inputs. In S4 and S5 all coefficients are zero (persistence plus "
-                "drift). The refit on train + validation gives S3 a positive weight on the planned water; the water "
-                "check was done on the training-split fit (D-27).",
+                "drift). The refit on train + validation gives S1 and S3 a positive weight on the planned water; both "
+                "water checks are shown below (Phase 2 fit, D-27; post-refit, D-37).",
     },
     "M3": {
         "intended": "A 24-h moisture forecast whose response to the planned water is positive and of a plausible size "
@@ -70,7 +71,10 @@ TEXT = {
     "M6": {
         "intended": "**Reported, no role (R-31).** Shows the physics-guided approach on test data: y(t) + a · Σ_k wh_k · "
                     "exp(−(23.5 − k)/T) + g(other inputs), with the response shape T measured from irrigation events.",
-        "out": "It holds no selection role and cannot replace one (R-31). Not better than persistence. Dry-down period.",
+        "out": "It holds no selection role and cannot replace one (R-31). Not better than persistence. Dry-down period. "
+               "Decisions in S5: its water scale there (a = 0.412, the largest of all sectors) gives a response that "
+               "S5's own irrigation events do not show; the R-39 cause analysis on the training rows leaves it "
+               "unexplained (`reports/tables/phase3_m6_s5_cause.csv`).",
         "what": "Hybrid v2 (D-24): a and g tuned on the training inner folds; T from the training-period response curve.",
     },
 }
@@ -92,7 +96,19 @@ def coef_table(name: str, sectors: list[int]) -> pd.DataFrame | None:
     return pd.DataFrame(rows)
 
 
-def card(cfg: dict, m: dict, test: pd.DataFrame, val: pd.DataFrame, ws: pd.DataFrame, tl: pd.DataFrame) -> str:
+def water_summary(w: pd.DataFrame, col: str) -> str:
+    """'pass: S1, S3; fail: …' over (sector, input) pairs, sectors listed with the input when a model has two."""
+    two = w["input"].nunique() > 1
+    parts = []
+    for st in ("pass", "borderline (pass)", "borderline (fail)", "fail", "cannot be checked"):
+        d = w[w[col] == st]
+        if len(d):
+            parts.append(f"{st}: " + ", ".join(f"S{r.sector}" + (f" ({r.input})" if two else "") for r in d.itertuples()))
+    return "; ".join(parts)
+
+
+def card(cfg: dict, m: dict, test: pd.DataFrame, val: pd.DataFrame, ws: pd.DataFrame, tl: pd.DataFrame,
+         wr: pd.DataFrame, kpi: pd.DataFrame) -> str:
     S = cfg["sectors"]
     t = TEXT[m["id"]]
     tm = test[test["model_id"] == m["id"]]
@@ -104,10 +120,18 @@ def card(cfg: dict, m: dict, test: pd.DataFrame, val: pd.DataFrame, ws: pd.DataF
     v = val[(val["model"] == algo) & (val["target_type"] == m["target"]) & (val["feature_set"] == m["fs"])
             & (val["variant"] == "A_per_sector")]
     vv = v.set_index("sector")[["MAE_mean", "MAE_std", "skill"]].round(3).reset_index() if len(v) else None
-    w = ws[ws["model_id"] == m["id"]]
-    wtab = w.assign(input=w["input"].str.replace("water_vol_", "", regex=False))[
-        ["sector", "input", "status", "pdp_slope_per_L", "pdp_rise_median_episode", "threshold_vwc", "measured_ci95"]].round(4)
-    wtab[["pdp_slope_per_L", "pdp_rise_median_episode"]] = wtab[["pdp_slope_per_L", "pdp_rise_median_episode"]] + 0.0
+    w = ws[ws["model_id"] == m["id"]].rename(columns={"status": "status_phase2", "pdp_slope_per_L": "slope_phase2",
+                                                      "pdp_rise_median_episode": "rise_phase2"})
+    r = wr[wr["model_id"] == m["id"]][["sector", "input", "status_post_refit", "pdp_slope_per_L", "pdp_rise_median_episode",
+                                       "response_window_per_L", "response_pulse_per_L", "plausibility"]].rename(
+        columns={"pdp_slope_per_L": "slope_refit", "pdp_rise_median_episode": "rise_refit"})
+    w = w.merge(r, on=["sector", "input"], how="outer")
+    w["input"] = w["input"].str.replace("water_vol_", "", regex=False)
+    num = ["slope_phase2", "rise_phase2", "slope_refit", "rise_refit", "response_window_per_L", "response_pulse_per_L"]
+    wtab = w[["sector", "input", "status_phase2", "status_post_refit", "threshold_vwc", "measured_ci95"] + num
+             + ["plausibility"]].round(4)
+    wtab[num] = wtab[num] + 0.0
+    k = kpi[(kpi["model_id"] == m["id"])].set_index("test_set")
     rows = tl[(tl["phase_tag"] == cfg["phase3_tag"]) & (tl["model_id"] == m["id"]) & (tl["test_set"] == "test")]
     trows = rows.groupby("sector")["train_rows"].first().astype(int).to_dict()
     ov = test[(test["model_id"] == m["id"]) & (test["test_set"] == "test")]["MAE"].mean()
@@ -135,16 +159,29 @@ def card(cfg: dict, m: dict, test: pd.DataFrame, val: pd.DataFrame, ws: pd.DataF
            "(phase_tag `phase3`, `reports/test_log.csv`).", "",
            "## Metrics\n",
            f"**In-season test** (unweighted mean MAE over sectors {ov:.3f} % VWC; persistence {ovp:.3f}) "
-           "[phase3_metrics_by_sector]:\n", df_to_markdown(ti), ""]
+           "[phase3_metrics_by_sector]:\n", df_to_markdown(ti), "",
+           f"**Proposal KPI** ({k.loc['test', 'kpi']}; data: {k.loc['test', 'data_type']}) [phase3_kpi]: in-season "
+           f"test **{k.loc['test', 'met']}** (unweighted mean sector RMSE {k.loc['test', 'RMSE_unweighted_sector_mean']:.3f}; "
+           f"pooled rows {k.loc['test', 'RMSE_pooled_rows']:.3f}; sectors under 3: {k.loc['test', 'sectors_below_threshold']}). "
+           f"Dry-down: {k.loc['test_dry', 'met']} ({k.loc['test_dry', 'RMSE_unweighted_sector_mean']:.3f}).", ""]
     if vv is not None:
         out += ["**Validation** (Phase 2; skill = 1 − MAE / MAE persistence) [phase2_stageABC_sector_metrics]:\n",
                 df_to_markdown(vv), ""]
     out += ["**Dry-down test** (robustness only):\n", df_to_markdown(td), ""]
     if ct is not None:
         out += ["## Coefficients of the saved models\n", df_to_markdown(ct), ""]
-    out += ["## Water check (R-25, D-27; borderline per D-32) [phase3_water_status]\n",
-            "Validation-period check of the training-split fit. *cannot be checked* = no significant measured effect "
-            "at that lag in that sector.\n", df_to_markdown(wtab) if len(wtab) else "Not checked.", "",
+    out += ["## Water check (R-25, D-27; borderline per D-32; post-refit and plausibility per R-39, D-37) "
+            "[phase3_water_status, phase3_water_check_refit]\n",
+            "Two checks of the same rule. *Phase 2*: the training-split fit, PDP over validation rows. *Post-refit*: the "
+            "saved Phase 3 model (train + validation), PDP over its own training rows; no test rows are read. "
+            "*cannot be checked* = no significant positive measured effect at that lag in that sector. Response per "
+            "litre: *window* = PDP rise to the median episode / its litres; *pulse* = the median-episode litres added "
+            "to the most responsive input. *implausible* (R-39) = a non-checkable pair whose response exceeds the "
+            "largest 95 % CI upper bound measured in any sector at that lag.\n",
+            f"- **Phase 2:** {water_summary(w, 'status_phase2')}.",
+            f"- **Post-refit:** {water_summary(w, 'status_post_refit')}.",
+            f"- **Implausible pairs:** {', '.join(f'S{q.sector} ({q.input})' for q in w[w['plausibility'] == 'implausible'].itertuples()) or 'none'}.\n",
+            df_to_markdown(wtab) if len(wtab) else "Not checked.", "",
             "## Limitations\n",
             "- One greenhouse, one season (2025), five sectors with very different data volumes (S3: 396 training rows).\n"
             "- Greenhouse data in Apulia, Italy: not validated for open fields in Egypt, other soils, crops or probes.\n"
@@ -181,10 +218,12 @@ def main(argv: list[str] | None = None) -> None:
     test = pd.read_csv(T / "phase3_metrics_by_sector.csv")
     val = pd.read_csv(T / "phase2_stageABC_sector_metrics.csv")
     ws = pd.read_csv(T / "phase3_water_status.csv")
+    wr = pd.read_csv(T / "phase3_water_check_refit.csv")
+    kpi = pd.read_csv(T / "phase3_kpi.csv")
     tl = pd.read_csv(cfg["paths"]["test_log_csv"])
     for m in cfg["phase3_models"]:
         p = cfg["paths"]["models_dir"] / f"{m['name']}-v1.0" / "model_card.md"
-        p.write_text(card(cfg, m, test, val, ws, tl), encoding="utf-8")
+        p.write_text(card(cfg, m, test, val, ws, tl, wr, kpi), encoding="utf-8")
         print("wrote", p)
 
 

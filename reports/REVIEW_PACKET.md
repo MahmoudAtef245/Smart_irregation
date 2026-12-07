@@ -1,5 +1,114 @@
 # REVIEW PACKET
 
+## One-page summary (final, tag `v1.0-adamo-comparison`)
+
+**Project.** FarmGuard-IS (AquaGuard Egypt), ML component. The task was to reproduce, and then try to beat under a fair comparison, the 24-h soil-moisture model of Adamo et al. (2026), *Smart Agricultural Technology* 15, 102558, on the paper's own public greenhouse dataset (5 sectors, 2025).
+
+**Verdict (R-37).** Our best model is significantly more accurate than the strongest Adamo-type model (MAE −2.23 % VWC, 95 % CI [−2.61, −1.76], 4 of 5 sectors). It is not distinguishable from persistence (+0.16, CI [−0.23, +0.31]). The pre-set success criterion (beat both) is therefore not met.
+
+**What the work contributes.**
+1. **An approximate reproduction of Table 3** under the paper's protocol. R² is within 8 % in 4 of 5 sectors. 19 of the 20 paper values fall within our range of fold scores.
+2. **A corrected evaluation** (Track M): the true 24-h target, fault-cleaned data and a chronological split with 24-h gaps. The ladder shows why the published accuracy does not carry over: pooled MAE for Adamo vs persistence goes from 1.516 vs 3.349 (L0) to 3.863 vs 3.030 (L3, validation).
+3. **A fair, staged comparison** of 61 configurations, selected on validation only, followed by one guarded test run.
+4. **A measured water-response finding.** Water planned for the first 12 h of the 24-h window has no detectable effect on moisture at t + 24 h. Only the last 12 h matter, with decay times of 0.8–6.4 h.
+
+**Key numbers** (in-season test, MAE in % VWC, unweighted mean over the 5 sectors):
+
+| Model | MAE | − persistence, 95 % CI |
+|---|---|---|
+| M1 lasso-Δ F0 (winner, best MILP-embeddable) | 4.112 | +0.155 [−0.230, +0.312], not distinguishable |
+| M2 lasso-Δ F2 (best deployable) | 4.450 | +0.493 [+0.023, +0.629], worse |
+| M3 LightGBM-mono-Δ (best decision-usable) | 4.338 | +0.381 [+0.023, +0.566], worse |
+| M4 Adamo-type XGBoost, tuned, with water timing (best Adamo) | 6.346 | +2.388 [+1.679, +2.772], worse |
+| M5 persistence | 3.958 | — |
+| M6 hybrid v2 (reported, no role) | 4.220 | +0.262 [−0.182, +0.459], not distinguishable |
+| R0 Adamo reproduction (Phase 1 test) | 6.895 | +2.938 [+2.159, +3.337], worse |
+
+- Wilcoxon: with 5 sectors the smallest possible p is 0.0625, so the verdict rests on the 24-h block bootstrap. That bootstrap draws on 78 independent test days in total, 7–30 per sector.
+- Pooled-row weighting (sensitivity analysis): same verdict. Winner − best Adamo = −0.793 [−1.066, −0.488]; winner − persistence = +0.007 [−0.128, +0.068].
+- Dry-down test: persistence beats every model.
+
+**What can and cannot be claimed.**
+- *Can:* the paper's method loses to "no change" on the true 24-h target, and our winner beats the paper's method by a clear margin. That margin comes from persistence, which the winner essentially is.
+- *Cannot:* that any model beats persistence, or that any accurate model can decide irrigation. The accurate models (M1, M2) ignore water. The water-usable ones (M3, M6) are not more accurate than persistence.
+- *KPI* (proposal: RMSE < 3 % VWC; real, public greenhouse dataset): **not met** by the winner (5.954) or by persistence (5.946) in season. Persistence meets it only on the flat dry-down (1.748).
+
+**Integrity.**
+- Rules were committed before the runs they govern: Stage C in `b30ffcd`; Phase 3 in `c1afa05` and `657adc2`. The single test run is `454ef8a`.
+- `test_log.csv` holds 152 rows (12 `phase1_adamo` and 140 `phase3`); no test evaluation was added at Checkpoint 3 or after it.
+- Every number reproduces from tag `v1.0-adamo-comparison` with `python -m src.run_phase3` (README).
+
+**Housekeeping.**
+- The paper PDF was never tracked. The dataset is CC BY 4.0, and attribution is in `data/README.md`; its authors and DOI are still placeholders in our copy.
+- **Nothing has been pushed** (waiting for "push approved").
+- No new modelling phase without approval.
+
+---
+
+## Checkpoint 3 review fixes (R-35 … R-41), reporting only (2026-12-07)
+
+No retraining and no new test evaluation. Every new number comes from `data/processed/phase3_test_predictions.csv` or from train + validation rows. R-35 … R-41 and the new definitions D-35 … D-38 were committed (`4a84e2d`) **before** the new numbers were computed.
+
+### What I did
+- **R-35:** the correction note under R-30 is kept. The reference label stays "trained on train + validation, A-22".
+- **R-36:**
+  - Added the Wilcoxon sentence to REPORT §5 and §6.3, and to DEFENSE_NOTES Q6.
+  - Added the block counts (D-35) [phase3_bootstrap_blocks]. Independent 24-h windows in the in-season test: S1 10, S2 22, S3 30, S4 7, S5 9. Blocks drawn per resample, mean: 8.8 / 17.8 / 26.4 / 7.8 / 9.6.
+- **R-37:** the three verdict sentences replace the old headline in REPORT §1 and §6.3, in this packet and in DEFENSE_NOTES. New defence Q7, "Your model beats Adamo only because persistence does?", is answered: yes; the contribution is the corrected evaluation.
+- **R-38:** added the pooled-row weighting to `compare` (D-36). It uses the same block draws, and the original columns are unchanged (checked with `DataFrame.equals`). It is reported in REPORT §6.4 as a labelled sensitivity analysis.
+  - The verdict is unchanged.
+  - M2 and M3 move from "worse than persistence" to "not distinguishable".
+  - M4's gain over R0 loses significance.
+- **R-39:** `src/evaluation/water_check_refit.py` (D-37) checks the saved Phase 3 models. It reads train / gap / validation rows only; a new test, `test_refit_water_check_reads_no_test_rows`, enforces this.
+  - The only status change is **M2 in S3, fail → pass** (rise 0.751). M2 still fails in S1 (0.160) and S4.
+  - **No pair is flagged "implausible."** For M6 in S5 the response is 0.083 per L (window) and 0.336 per L (last-hour pulse), below the largest measured bounds of 0.199 and 0.530. Both bounds are S3's.
+  - The cause of M6's S5 response is **"unexplained"**. The training-row slope is 0.018 per weighted litre, against a = 0.412 [phase3_m6_s5_cause].
+  - Model cards now show the Phase 2 and post-refit results side by side, with a per-sector summary.
+- **R-40:** KPI table (D-38) [phase3_kpi]. In season, neither the winner nor persistence meets RMSE < 3 % VWC; REPORT §6.5 and the model cards say so.
+- **R-41:**
+  - Wrote `data/README.md`: title, licence link, Open-Meteo/ERA5 credit, and the list of our changes.
+  - **Authors and DOI are not stated in our copy** (placeholders), so the file says so instead of inventing them.
+  - Corrected R-34 and README.md: **our copy of the dataset has no `LICENSE.txt`** (nor `CITATION.cff` or `file_manifest.csv`), although its README lists them. The licence comes from the README text only.
+  - Tagged the final commit `v1.0-adamo-comparison`; REPORT.md cites the tag at the top.
+
+### Git history check (R-41)
+- `git log --all -- p2irre.pdf`: **empty**. The paper was never committed; it is in `.gitignore`.
+- No PDF other than our own figures (`reports/figures/*.pdf`) has ever been in the history.
+- The original dataset folder was never committed (0 history entries; `.gitignore`).
+- Tracked files (`git ls-files`, before this commit: 297) fall into these groups:
+  - our code, configs, tests and reports;
+  - our models;
+  - derived data in `data/processed` and `data/splits` (CC BY 4.0 derivatives, attributed in `data/README.md`).
+- The reports quote numbers and short passages from the paper, with page references. No figure, table image or text block from the paper is copied.
+- **No non-CC third-party file is tracked.**
+- The remote `origin` exists; **nothing has been pushed**.
+
+### Commands
+```
+.\.venv\Scripts\python.exe -m src.evaluation.phase3_analysis --config configs/phase3.yaml --stage analyse
+.\.venv\Scripts\python.exe -m src.evaluation.water_check_refit --config configs/phase3.yaml
+.\.venv\Scripts\python.exe -m src.models.model_cards --config configs/phase3.yaml
+```
+`python -m src.run_phase3` runs all of them; the test run itself is skipped by the guard. Tests: `python -m pytest tests`, 25 passed.
+
+### New tables
+- `phase3_bootstrap_blocks.csv`
+- `phase3_kpi.csv`
+- `phase3_water_check_refit.csv`
+- `phase3_m6_s5_cause.csv`
+- `phase3_level_by_split.csv` (Checkpoint 3)
+- pooled-row columns in `phase3_comparisons.csv`
+
+### Open questions for the reviewer
+1. **R-39 flag vs expectation.** R-39 said the flag "applies to M6 in S5". Under the rule as written, M6 in S5 is **not** flagged, because the cap is the most responsive sector (S3, a soilless pot). Its 0.336 per L pulse response is about three times S5's own upper bound (0.113), and S5's lag 0–12 h effect is significantly negative. I applied the rule literally and reported this.
+   - Should the flag instead compare with **the sector's own** upper bound? That would be a reporting change only.
+2. **Dataset credit.** Before any public push, the author list and DOI must come from the published Mendeley Data record. Do you have them, or should the credit line cite the paper only?
+
+### Plan
+None. Waiting for "push approved" or further instructions.
+
+---
+
 ## Checkpoint 3: final evaluation, one test run (2026-12-07)
 
 Full write-up: **[reports/REPORT.md](REPORT.md)**, the thesis chapter with the 10 sections of R-33.
@@ -18,7 +127,7 @@ Every test number comes from `data/processed/phase3_test_predictions.csv`, saved
   - MAE difference +0.155 % VWC, 95 % CI [−0.230, +0.312];
   - Wilcoxon p = 0.625;
   - lower MAE in 1 of 5 sectors.
-- **The "better than Adamo" condition of R-18 is therefore not met.** It requires beating persistence too.
+- **Verdict (R-37 wording):** Our best model is significantly more accurate than the strongest Adamo-type model (MAE −2.23 % VWC, 95 % CI [−2.61, −1.76], 4 of 5 sectors). It is not distinguishable from persistence (+0.16, CI [−0.23, +0.31]). The pre-set success criterion (beat both) is therefore not met.
 
 ### What I did
 - **Recorded R-30 … R-34** in DECISIONS.md and CLAUDE.md.

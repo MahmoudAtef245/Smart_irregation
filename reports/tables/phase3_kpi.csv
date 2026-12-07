@@ -1,0 +1,15 @@
+kpi,data_type,model_id,model,test_set,RMSE_unweighted_sector_mean,RMSE_pooled_rows,sectors_below_threshold,threshold,met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M1,lasso-delta-F0,test,5.954470583155298,5.136634299334889,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M1,lasso-delta-F0,test_dry,9.65160589869853,17.433102125063694,"S3, S4",3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M2,lasso-delta-F2,test,6.231694115760165,5.238345999737628,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M2,lasso-delta-F2,test_dry,9.921972245361902,17.65027919226835,"S3, S4",3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M3,lgbm-mono-delta-F0,test,6.101760260661483,5.001668514323157,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M3,lgbm-mono-delta-F0,test_dry,7.384756482331997,10.601706817339368,S3,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M4,adamo-type-xgb-timing,test,8.035545823624076,5.997176267619688,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M4,adamo-type-xgb-timing,test_dry,26.412033545622506,28.47943270140887,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M5,persistence,test,5.946237907208249,5.365516018630137,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M5,persistence,test_dry,1.7479099345273525,1.8672566505019954,"S1, S2, S3, S4",3.0,met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M6,hybrid-v2,test,5.942508695032147,4.965078738127434,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",M6,hybrid-v2,test_dry,7.250660789706302,10.872863964737723,S3,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",R0,adamo-reproduction,test,8.803585674598958,6.441029704694308,none,3.0,not met
+FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC,"real, public greenhouse dataset",R0,adamo-reproduction,test_dry,26.147620797373065,28.474392401708023,none,3.0,not met

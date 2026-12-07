@@ -1,0 +1,2 @@
+model,sector,train_rows,mean_24h_change_with_late_water,n_with_late_water,mean_24h_change_without_late_water,n_without_late_water,ols_slope_change_on_effective_water,model_a,model_T_hours,cause
+hybrid-v2,5,5361,0.16700819672131148,1952,-0.24185978292754473,3409,0.017808046855510615,0.41201538908147006,2.4554656161360247,unexplained

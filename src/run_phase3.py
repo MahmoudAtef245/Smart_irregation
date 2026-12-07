@@ -1,7 +1,8 @@
-"""Run Phase 3 end to end (R-28 ... R-33; DECISIONS D-30 ... D-34).
+"""Run Phase 3 end to end (R-28 ... R-39; DECISIONS D-30 ... D-38).
 
 Steps: the single guarded test run (refused if phase_tag 'phase3' is already in reports/test_log.csv) ->
-analysis from the saved prediction files -> learning curve on the validation split -> model cards.
+analysis from the saved prediction files -> learning curve on the validation split -> post-refit water check
+(R-39, train + validation rows only) -> model cards.
 After the one test run exists, re-running this command skips the run (the guard) and regenerates
 every table, figure and card from the saved files.
 
@@ -13,7 +14,7 @@ from __future__ import annotations
 
 import argparse
 
-from src.evaluation import phase3_analysis
+from src.evaluation import phase3_analysis, water_check_refit
 from src.evaluation.runlog import test_already_logged
 from src.models import model_cards, phase3
 from src.utils import load_config
@@ -32,6 +33,7 @@ def main(argv: list[str] | None = None) -> None:
         phase3.main(c)
     phase3_analysis.main(c + ["--stage", "analyse"])
     phase3_analysis.main(c + ["--stage", "learning"])
+    water_check_refit.main(c)
     model_cards.main(c)
 
 

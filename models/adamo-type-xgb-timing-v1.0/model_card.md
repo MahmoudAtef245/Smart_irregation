@@ -42,6 +42,8 @@ In-season test set (option-C split, last 15 % of each sector's season after a 24
 | 4 | 3.155 | 0.095 | 4.61 | 0.208 | 4.255 | 13.9 | 1.636 | 0.511 | 0.778 | 960 |
 | 5 | 2.403 | 0.017 | 4.215 | 0.499 | 3.918 | 22.75 | 1.153 | 0.708 | 0.762 | 967 |
 
+**Proposal KPI** (FarmGuard-IS Stage 1 proposal: RMSE < 3 % VWC; data: real, public greenhouse dataset) [phase3_kpi]: in-season test **not met** (unweighted mean sector RMSE 8.036; pooled rows 5.997; sectors under 3: none). Dry-down: not met (26.412).
+
 **Validation** (Phase 2; skill = 1 − MAE / MAE persistence) [phase2_stageABC_sector_metrics]:
 
 | sector | MAE_mean | MAE_std | skill |
@@ -62,22 +64,26 @@ In-season test set (option-C split, last 15 % of each sector's season after a 24
 | 4 | 19.51 | 20.14 | 19.51 | 2623 |
 | 5 | 44.29 | 45.15 | 44.29 | 1316 |
 
-## Water check (R-25, D-27; borderline per D-32) [phase3_water_status]
+## Water check (R-25, D-27; borderline per D-32; post-refit and plausibility per R-39, D-37) [phase3_water_status, phase3_water_check_refit]
 
-Validation-period check of the training-split fit. *cannot be checked* = no significant measured effect at that lag in that sector.
+Two checks of the same rule. *Phase 2*: the training-split fit, PDP over validation rows. *Post-refit*: the saved Phase 3 model (train + validation), PDP over its own training rows; no test rows are read. *cannot be checked* = no significant positive measured effect at that lag in that sector. Response per litre: *window* = PDP rise to the median episode / its litres; *pulse* = the median-episode litres added to the most responsive input. *implausible* (R-39) = a non-checkable pair whose response exceeds the largest 95 % CI upper bound measured in any sector at that lag.
 
-| sector | input | status | pdp_slope_per_L | pdp_rise_median_episode | threshold_vwc | measured_ci95 |
-|---|---|---|---|---|---|---|
-| 1 | 0_12h | cannot be checked | 0.0012 | 0.1512 |  | [-0.012, 0.021] |
-| 1 | 12_24h | fail | 0.0001 | 0.0858 | 0.5 | [0.014, 0.091] |
-| 2 | 0_12h | cannot be checked | 0.0003 | 0.1171 |  | [0.000, 0.017] |
-| 2 | 12_24h | pass | 0.0047 | 1.516 | 0.326 | [0.005, 0.057] |
-| 3 | 0_12h | cannot be checked | 0.0157 | 0.7495 |  | [-0.020, 0.198] |
-| 3 | 12_24h | pass | 0.0146 | 0.6564 | 0.5 | [0.004, 0.199] |
-| 4 | 0_12h | cannot be checked | 0.0033 | 0.1896 |  | [-0.057, 0.023] |
-| 4 | 12_24h | pass | 0.0075 | 1.76 | 0.3265 | [0.006, 0.071] |
-| 5 | 0_12h | cannot be checked | 0.0038 | 0.0441 |  | [-0.206, 0.000] |
-| 5 | 12_24h | cannot be checked | 0.0357 | 0.3671 |  | [-0.469, -0.039] |
+- **Phase 2:** pass: S2 (12_24h), S3 (12_24h), S4 (12_24h); fail: S1 (12_24h); cannot be checked: S1 (0_12h), S2 (0_12h), S3 (0_12h), S4 (0_12h), S5 (0_12h), S5 (12_24h).
+- **Post-refit:** pass: S2 (12_24h), S3 (12_24h), S4 (12_24h); fail: S1 (12_24h); cannot be checked: S1 (0_12h), S2 (0_12h), S3 (0_12h), S4 (0_12h), S5 (0_12h), S5 (12_24h).
+- **Implausible pairs:** none.
+
+| sector | input | status_phase2 | status_post_refit | threshold_vwc | measured_ci95 | slope_phase2 | rise_phase2 | slope_refit | rise_refit | response_window_per_L | response_pulse_per_L | plausibility |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0_12h | cannot be checked | cannot be checked |  | [-0.012, 0.021] | 0.0012 | 0.1512 | 0.0017 | 0.1394 | 0.0021 |  | within measured range |
+| 1 | 12_24h | fail | fail | 0.5 | [0.014, 0.091] | 0.0001 | 0.0858 | 0.0007 | 0.2339 | 0.0036 | 0.0023 | n/a (checkable) |
+| 2 | 0_12h | cannot be checked | cannot be checked |  | [0.000, 0.017] | 0.0003 | 0.1171 | 0.0006 | 0.0753 | 0.0016 |  | within measured range |
+| 2 | 12_24h | pass | pass | 0.326 | [0.005, 0.057] | 0.0047 | 1.516 | 0.0018 | 1.094 | 0.024 | 0.0139 | n/a (checkable) |
+| 3 | 0_12h | cannot be checked | cannot be checked |  | [-0.020, 0.198] | 0.0157 | 0.7495 | 0.0088 | 1.637 | 0.0647 |  | within measured range |
+| 3 | 12_24h | pass | pass | 0.5 | [0.004, 0.199] | 0.0146 | 0.6564 | 0.0632 | 2.406 | 0.0951 | 0.0677 | n/a (checkable) |
+| 4 | 0_12h | cannot be checked | cannot be checked |  | [-0.057, 0.023] | 0.0033 | 0.1896 | 0.002 | 0.2201 | 0.0087 |  | within measured range |
+| 4 | 12_24h | pass | pass | 0.3265 | [0.006, 0.071] | 0.0075 | 1.76 | 0.0097 | 1.695 | 0.067 | 0.0365 | n/a (checkable) |
+| 5 | 0_12h | cannot be checked | cannot be checked |  | [-0.206, 0.000] | 0.0038 | 0.0441 | 0.0035 | 0 | 0 |  | within measured range |
+| 5 | 12_24h | cannot be checked | cannot be checked |  | [-0.469, -0.039] | 0.0357 | 0.3671 | 0.0341 | 0.4235 | 0.0662 | 0.0442 | within measured range |
 
 ## Limitations
 

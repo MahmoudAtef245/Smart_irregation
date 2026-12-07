@@ -1,0 +1,51 @@
+# Data in this folder: source, licence and changes
+
+The files in `data/processed/`, `data/splits/` and (untracked) `data/interim/` are **derived** from a third-party dataset. They are redistributed under that dataset's licence, with the attribution below (CC BY 4.0, section 3(a)). The original dataset is **not** included in this repository.
+
+## Source dataset
+
+| Item | Value |
+|---|---|
+| Title | *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)* |
+| Version | 1.0 (dataset README, date of publication 07/08/2026) |
+| Publisher | Mendeley Data |
+| Authors | **Not stated in our copy.** The dataset README's "Contributors" and "How to cite" fields read "[TO BE COMPLETED]". |
+| DOI or link | **Not stated in our copy.** The README's DOI field reads "[assigned by Mendeley Data on publication]". |
+| Associated publication | Adamo, Colizzi, Dimauro, Guerriero, Lomonte, "Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions", *Smart Agricultural Technology* 15 (2026) 102558. |
+| Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>, as stated in the dataset README §9 |
+
+**Third-party weather data inside the dataset.** The weather columns come from the Open-Meteo Historical Weather API, which is licensed CC BY 4.0 (<https://open-meteo.com/>). Open-Meteo's data are based on ERA5 reanalysis by ECMWF / the Copernicus Climate Change Service. This credit is passed on as the dataset README asks (§9).
+
+**Gaps in our copy.** The dataset README (§4) lists `LICENSE.txt`, `CITATION.cff` and `file_manifest.csv`, but none of these files is in the copy we received. The licence above is therefore taken from the README text only.
+
+**Before any public release:**
+- complete the author list and DOI from the published Mendeley Data record;
+- confirm that the record still states CC BY 4.0.
+
+## What we changed (CC BY 4.0, section 3(a)(1)(B): indicate modifications)
+
+None of the original files was modified. Every file here was produced by the scripts in `src/`. The changes relative to the dataset are:
+
+1. **Fault rule** (`src/data/faults.py`; DECISIONS D-11, R-04). Moisture readings are removed as sensor artefacts in this order:
+   - out-of-range values;
+   - values ≤ 0;
+   - values below the floor;
+   - spikes;
+   - isolated drops;
+   - flatline tails.
+2. **New target.** The moisture reading exactly 24 h (clock time) after each 10-min decision time, replacing the dataset's 24-h row-window mean (R-01).
+3. **Corrected units and codes.**
+   - The Sector-5 valve flow rate is set to 0.4 L/min, which changes the litres computed for S5.
+   - pH and EC error codes are set to missing (R-01).
+4. **Built from the merged layer.** Track M is built from the dataset's `02_processed_data/merged/` files, not from its `preprocessed/` files (D-09).
+5. **New columns.**
+   - Engineered features from past values only (`trackM_eng_sector*.csv`; D-20).
+   - Planned water split by time window and by hour (`trackM_wtime_sector*.csv`; D-22).
+6. **Split labels** (`data/splits/`): a chronological train / validation / test / dry-down split per sector, with 24-h gaps (R-03).
+7. **Model outputs.** Predictions and analysis outputs of this project: `phase1_adamo_test_predictions.csv` and `phase3_*.csv`.
+
+Reports and figures in `reports/` are our own work. They quote numbers and short passages from the associated publication, always with page and table or figure. The paper itself (`p2irre.pdf`) is not in this repository and has never been committed.
+
+## Suggested credit line
+
+> Derived from: [authors, to be completed], *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)*, v1.0, Mendeley Data, [DOI], CC BY 4.0. Weather data: Open-Meteo (CC BY 4.0), ERA5 / Copernicus Climate Change Service. Modified by the FarmGuard-IS project (AquaGuard Egypt): see `data/README.md`.
