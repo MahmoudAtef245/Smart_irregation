@@ -20,7 +20,7 @@ Inputs, which are read-only and not in git, must sit in the project root:
 | 0: paper + data audit | `.\.venv\Scripts\python.exe -m src.data.audit --config configs/audit.yaml` | `reports/tables/00_*`, `reports/figures/00_*`, `data/interim/authors_rerun/` |
 | 1: reproduce Adamo (ladder L0–L3) | `.\.venv\Scripts\python.exe -m src.run_phase1 --config configs/phase1.yaml` (about 3 min) | `data/processed/trackM_*`, `data/splits/`, `reports/results.csv`, `reports/tables/phase1_*`, `reports/figures/phase1_*` |
 | 1: one-time test of Adamo | `.\.venv\Scripts\python.exe -m src.models.ladder --config configs/phase1.yaml --stage test` | `reports/test_log.csv`. **Already run on 2026-12-07; refuses a second run (rule 2)** |
-| 2: compare algorithms | *(added at Checkpoint 2)* | |
+| 2: compare algorithms | `.\.venv\Scripts\python.exe -m src.run_phase2 --config configs/phase2.yaml` (Stage A about 10 min, Stage B estimate printed before it starts) | `reports/tables/phase2_*`, `reports/figures/phase2_*`, `data/processed/trackM_eng_*`, rows `p2A-*` / `p2B-*` in `reports/results.csv` |
 | 3: final evaluation | *(added at Checkpoint 3)* | |
 
 Tests: `.\.venv\Scripts\python.exe -m pytest tests`. They cover the 24-h target builder, the split (order, 24-h gaps, pooled exclusion, purging) and no future data in the features.

@@ -1,0 +1,41 @@
+model,feature_set,sector,params,intercept,n_nonzero,n_features,coef_water_vol_to_24h,top_coefficients
+lasso,F0,1,{'alpha': 0.539640849167414},0.7591715976331358,6,15,0.0,soil_moisture -6.532; soil_temperature_7-18cm +0.154; weather_radiation +0.151; ec -0.096; soil_temperature_0-7cm +0.067
+lasso,F0,2,{'alpha': 1.9419184712463973},-0.6796331435800124,1,15,0.0,soil_moisture -5.037
+lasso,F0,3,{'alpha': 5.669849511478847},-0.4044943820224719,0,15,0.0,
+lasso,F0,4,{'alpha': 5.669849511478847},0.045286932472920025,0,15,0.0,
+lasso,F0,5,{'alpha': 5.669849511478847},-0.058213716108452954,0,15,0.0,
+lasso,F1,1,{'alpha': 0.8144042550231916},0.7591715976331357,4,36,0.0,soil_moisture -5.665; sm_diff_1h -0.714; sm_diff_24h -0.276; sm_mean_6h +0.134
+lasso,F1,2,{'alpha': 1.9217421301614293},-0.6796331435800124,2,36,0.0,soil_moisture -5.035; sm_diff_1h -0.041
+lasso,F1,3,{'alpha': 2.1423021757741068},-0.4044943820224719,3,36,0.0,sm_diff_24h -0.152; soil_moisture -0.101; soil_temperature_0-7cm -0.100
+lasso,F1,4,{'alpha': 4.717197399177793},0.045286932472920025,0,36,0.0,
+lasso,F1,5,{'alpha': 4.554054628743353},-0.058213716108452954,0,36,0.0,
+lasso,F2,1,{'alpha': 0.1695439134883414},0.7591715976331342,16,33,0.316046805908927,soil_moisture -7.407; radiation_mean_24h -1.584; doy_sin -1.431; sm_mean_6h +1.096; weather_radiation +0.507
+lasso,F2,2,{'alpha': 0.525410652177373},-0.6796331435800123,9,33,0.0,soil_moisture -5.690; sm_diff_1h -0.837; hour_cos -0.772; sm_diff_24h -0.498; sm_diff_6h -0.456
+lasso,F2,3,{'alpha': 2.1423021757741068},-0.4044943820224719,2,33,0.0,sm_diff_24h -0.150; soil_moisture -0.074
+lasso,F2,4,{'alpha': 4.717197399177793},0.045286932472920025,0,33,0.0,
+lasso,F2,5,{'alpha': 4.554054628743353},-0.058213716108452954,0,33,0.0,
+lasso,F2+EC,1,{'alpha': 0.1638334906753463},0.7591715976331342,15,34,0.3284616440356738,soil_moisture -7.435; radiation_mean_24h -1.607; doy_sin -1.440; sm_mean_6h +1.106; weather_radiation +0.551
+lasso,F2+EC,2,{'alpha': 0.505435004318856},-0.6796331435800123,9,34,0.0,soil_moisture -5.678; sm_diff_1h -0.855; hour_cos -0.796; sm_diff_24h -0.518; sm_diff_6h -0.478
+lasso,F2+EC,3,{'alpha': 2.1423021757741068},-0.4044943820224719,2,34,0.0,sm_diff_24h -0.150; soil_moisture -0.074
+lasso,F2+EC,4,{'alpha': 4.717197399177793},0.045286932472920025,0,34,0.0,
+lasso,F2+EC,5,{'alpha': 4.554054628743353},-0.058213716108452954,0,34,0.0,
+ridge,F0,1,{'alpha': 56.75243077335926},0.7591715976331314,15,15,0.44709954093852855,soil_moisture -6.626; weather_humidity +1.142; weather_radiation +0.980; soil_temperature_0-7cm +0.768; ec -0.708
+ridge,F0,2,{'alpha': 506.1576888752306},-0.6796331435800109,15,15,0.14156070314069924,soil_moisture -3.316; ec -0.836; weather_radiation +0.410; day_period +0.327; ph +0.295
+ridge,F0,3,{'alpha': 879.4080529754356},-0.4044943820224818,15,15,0.1581234282120634,soil_moisture -0.608; water_vol_past_4h -0.419; soil_temperature_0-7cm -0.384; soil_temperature_7-18cm -0.330; weather_temp -0.262
+ridge,F0,4,{'alpha': 879.4080529754356},0.0452869324729212,15,15,0.3261424455980002,soil_moisture -3.014; soil_temperature_7-18cm -1.002; weather_radiation +0.562; weather_wind_speed +0.497; day_period -0.394
+ridge,F0,5,{'alpha': 879.4080529754356},-0.058213716108452836,15,15,0.2543482130780358,soil_moisture -3.196; day_period -1.023; quarter -0.786; soil_temperature_7-18cm -0.729; weather_radiation +0.669
+ridge,F1,1,{'alpha': 165.4750464982983},0.7591715976331386,36,36,0.4357511035971691,soil_moisture -3.912; sm_diff_1h -1.740; sm_diff_24h -1.475; radiation_mean_24h -1.153; sm_diff_6h -0.755
+ridge,F1,2,{'alpha': 663.7075713450515},-0.679633143580012,36,36,0.14977942693379243,soil_moisture -1.950; sm_diff_1h -1.274; sm_diff_24h -1.141; sm_diff_6h -0.906; ec -0.608
+ridge,F1,3,{'alpha': 993.7829497361092},-0.40449438202248195,36,36,0.15162669277266075,sm_diff_24h -0.481; water_vol_past_4h -0.378; sm_diff_6h -0.347; soil_temperature_0-7cm -0.339; soil_moisture -0.335
+ridge,F1,4,{'alpha': 993.7829497361092},0.045286932472921544,36,36,0.3330827045330901,soil_moisture -1.530; sm_diff_1h -0.854; sm_diff_24h -0.745; hour_sin -0.587; hour_cos -0.586
+ridge,F1,5,{'alpha': 23.91064655541645},-0.05821371610845395,36,36,0.15815573868632332,soil_moisture -5.459; doy_cos -1.768; hour_cos -1.701; quarter -1.269; doy_sin +1.229
+ridge,F2,1,{'alpha': 24.658329458549105},0.7591715976331334,33,33,0.5894177257797366,soil_moisture -6.425; radiation_mean_24h -1.830; doy_sin -1.809; soil_temperature_7-18cm +1.581; sm_diff_1h -1.529
+ridge,F2,2,{'alpha': 150.12374580731208},-0.6796331435800108,33,33,0.27857257871958835,soil_moisture -3.417; sm_diff_1h -1.867; sm_diff_24h -1.486; sm_diff_6h -1.344; hour_cos -0.951
+ridge,F2,3,{'alpha': 993.7829497361092},-0.4044943820224826,33,33,0.15232661609205092,sm_diff_24h -0.478; water_vol_past_4h -0.392; sm_diff_6h -0.339; soil_moisture -0.335; rain_mean_24h -0.334
+ridge,F2,4,{'alpha': 993.7829497361092},0.04528693247292114,33,33,0.35620686577211685,soil_moisture -1.533; sm_diff_1h -0.864; sm_diff_24h -0.758; hour_cos -0.591; hour_sin -0.560
+ridge,F2,5,{'alpha': 18.09418937708377},-0.05821371610845359,33,33,0.1150555009406133,soil_moisture -5.669; hour_cos -1.729; doy_cos -1.647; quarter -1.371; day_period -1.017
+ridge,F2+EC,1,{'alpha': 68.32341449352033},0.7591715976331365,34,34,0.5258675343201779,soil_moisture -4.980; sm_diff_1h -1.722; radiation_mean_24h -1.521; sm_diff_24h -1.238; doy_sin -1.183
+ridge,F2+EC,2,{'alpha': 232.57511058495592},-0.6796331435800114,34,34,0.22796162879742682,soil_moisture -2.864; sm_diff_1h -1.695; sm_diff_24h -1.411; sm_diff_6h -1.234; hour_cos -0.759
+ridge,F2+EC,3,{'alpha': 993.7829497361092},-0.40449438202248267,34,34,0.1512950082370346,sm_diff_24h -0.477; water_vol_past_4h -0.392; sm_diff_6h -0.341; rain_mean_24h -0.336; soil_moisture -0.330
+ridge,F2+EC,4,{'alpha': 993.7829497361092},0.04528693247292113,34,34,0.3685089301869103,soil_moisture -1.523; sm_diff_1h -0.853; sm_diff_24h -0.748; hour_cos -0.593; hour_sin -0.571
+ridge,F2+EC,5,{'alpha': 18.09418937708377},-0.058213716108453765,34,34,0.13747217285393565,soil_moisture -5.543; hour_cos -1.736; doy_cos -1.622; quarter -1.218; doy_sin +1.121

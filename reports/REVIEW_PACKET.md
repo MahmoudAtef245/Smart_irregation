@@ -1,5 +1,150 @@
 # REVIEW PACKET
 
+## Checkpoint 2: algorithm comparison on Track M, validation only (2026-12-07)
+
+Full write-up: **[reports/PHASE2_REPORT.md](PHASE2_REPORT.md)**. Every number below is copied from `reports/tables/phase2_*`, which are generated from `reports/results.csv` (535 rows `P2-A`, 80 rows `P2-B`). **The test set was not touched:** `test_log.csv` still holds only the 12 Phase-1 Adamo rows.
+
+### Answers to R-23
+- **Monotone constraint: specified by the paper, not added by us.**
+  - p. 10, §4.4.1: "Crucially, for the XGBoost model, we enforced monotonic constraints on `water_vol_to_T̄`, the empirical proxy of the decidable variable w_s. This ensures that increasing w_s strictly non-decreases the predicted soil moisture."
+  - So no new assumption is needed, and the reproduction keeps it.
+  - The unconstrained XGBoost is already reported as a diagnostic in the Phase-1 water PDP (`phase1_water_pdp.*`).
+- **Second test run: a deliberate guard check, not a retry.**
+  - The single command that ran the test (`... --stage test > data/interim/test_log_run.txt`) was followed, in the same shell line, by a second call labelled `--- guard check (must refuse):`. Its only purpose was to prove that the guard refuses.
+  - The guard is the first statement of `run_test`, before any data is read. The call exited with "Refusing: a 'phase1_adamo' test evaluation is already in …test_log.csv".
+  - `test_log.csv`: **12 rows, all `phase_tag = phase1_adamo`, `model = adamo_xgb`, one timestamp (2026-12-07T15:23:23)**. 6 rows are in-season test (5 sectors + all) and 6 are dry-down.
+  - In future I will test the guard on a temporary copy of the log rather than the real one.
+- **Persistence's in-season R², next to Adamo's** [phase1_r2_season], now also in PHASE1_REPORT §5:
+
+| Level | Model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|---|
+| L0 (published target) | Adamo | 0.111 | 0.501 | 0.575 | 0.480 | 0.548 |
+| L0 | persistence | −3.008 | −0.687 | −1.317 | −0.572 | −1.365 |
+| L2 (true 24-h target) | Adamo | −0.147 | 0.073 | 0.695 | 0.340 | 0.562 |
+| L2 | persistence | −0.543 | −0.292 | 0.717 | 0.234 | 0.438 |
+
+  At L2, persistence still wins on MAE while Adamo has the higher in-season R² in S1, S2, S4 and S5: persistence is exact on the many unchanged rows, while Adamo makes fewer large errors.
+- **R-22 done.** `phase1_reproduction.md` now compares each Table-3 value with the mean ± std of the 5 seed-level CV means (fold-averaged), and the result is called an *approximate reproduction*.
+  - Gaps above 10 %: MAE in S1 (−30.3 %), S2 (+27.4 %), S3 (+41.8 %) and S4 (−14.8 %); R² in S3 (−21.6 %); F1 in S3 (−11.6 %) and S4 (−21.1 %).
+  - Secondary note: 19 of 20 paper values lie inside our fold range.
+
+### What was done
+- Recorded R-12 … R-23 in DECISIONS.md and updated CLAUDE.md: rule 13, the R-16 / R-19 / R-21 candidates, the R-13 / R-14 / R-15 / R-17 tuning and selection rules, R-20 / R-12, and the R-18 verdict rule.
+- **Fixed every Phase-2 rule before any Phase-2 result:**
+  - D-14: metric and selection;
+  - D-15: inner CV;
+  - D-16: water-effect windows, chosen from the event-response figure before computing;
+  - D-17: water-response column and flag;
+  - D-18: hybrid;
+  - D-19: missing values;
+  - D-20: F1 / F2 engineered features.
+  
+  The conservative fixed hyperparameters (R-14) were written in `configs/phase2.yaml` before the low-data check.
+- **R-14 low-data check:** every sector has at least 51 distinct training days (S3: 51), so all are tuned and all count in the score.
+- **R-20:** event-aligned response figure and the per-sector water-effect estimate with bootstrap CI.
+- **Stage A** (33 configurations × 5 sectors + persistence + Adamo; 20 trials). The pilot estimated 7.8 min; it ran in 9.6 min.
+- **Stage B** (top 4 × {F1, F2, F2+EC} per sector + pooled F1; 50 trials). Estimated 12–15 min; it ran in 4.9 min.
+- Water response of the finalists, the three selections (D-21), and the coefficient inspection of the linear winners.
+- **Tests: 17 pass.** The new tests check that the engineered features use no future values, that the inner folds keep the 24-h gap, and that Phase 2 never loads test rows.
+
+### Commands to reproduce
+```powershell
+.\.venv\Scripts\python.exe -m src.run_phase2 --config configs/phase2.yaml   # all of Phase 2 (~15 min; cached tasks resume)
+.\.venv\Scripts\python.exe -m src.models.phase2 --config configs/phase2.yaml --stage tables   # rebuild tables from the cache/logs
+.\.venv\Scripts\python.exe -m src.evaluation.inspect_linear --config configs/phase2.yaml
+.\.venv\Scripts\python.exe -m pytest tests
+```
+
+### Key tables
+
+**R-20 water effect** (train + validation episodes; % VWC per litre, median and bootstrap 95 % CI) [phase2_water_effect]:
+
+| Sector | Median effect | 95 % CI | Episodes used |
+|---|---|---|---|
+| S1 | 0.080 | [0.029, 0.276] | 27 |
+| S2 | 0.058 | [−0.012, 0.342] | 22 |
+| S3 | 0.223 | [0.119, 0.530] | 19 |
+| S4 | 0.070 | [0.023, 0.160] | 69 |
+| S5 | −0.008 | [−0.205, 0.113] | 49 |
+
+Training-period values, used for the hybrid's a: 0.079, 0.091, 0.179, 0.097 and −0.045 (clipped to 0).
+
+**Comparison, top of the table** [phase2_comparison]. Validation MAE in % VWC. Score = mean skill vs persistence (R-13):
+
+| Rank | Configuration | Score | Sectors > 0 | MAE S1 / S2 / S3 / S4 / S5 | MILP | Deployable | Water response |
+|---|---|---|---|---|---|---|---|
+| 1 | lasso, Δ, F0, per-sector | **0.037** | 2 | 7.294 / 4.821 / 9.294 / 1.722 / 2.168 | yes | no | flat in S1–S5 |
+| 2 | lasso, Δ, F1, per-sector | 0.035 | 2 | 7.305 / 4.819 / 9.379 / 1.722 / 2.168 | yes | no | flat in S1–S5 |
+| 3 | lasso, Δ, F1, pooled | 0.024 | 4 | 7.341 / 5.105 / 11.032 / 1.586 / 1.947 | yes | no | flat in S1–S5 |
+| 4 | ridge, Δ, F0, per-sector | 0.008 | 3 | 7.696 / 5.370 / 9.691 / 1.784 / 1.986 | yes | no | flat in S1–S5 |
+| 5 | lasso, Δ, F2, per-sector | 0.004 | 1 | 7.379 / 5.634 / 9.353 / 1.722 / 2.168 | yes | **yes** | flat in S1–S5 |
+| 6 | lasso, Δ, F2+EC, per-sector | 0.001 | 1 | 7.374 / 5.729 / 9.353 / 1.722 / 2.168 | yes | with EC probe | flat in S1–S5 |
+| 7 | persistence | 0 | 0 | 7.803 / 5.583 / 9.240 / 1.715 / 2.151 | yes | yes | flat (by construction) |
+| 8 | kNN, Δ, F2+EC, per-sector | −0.000 | 4 | 7.289 / 5.334 / 9.055 / 1.620 / 2.551 | no | with EC probe | flat in S1–S5 |
+| 12 | XGBoost, Δ, F0 (best tree) | −0.037 | 2 | 7.049 / 6.272 / 10.599 / 1.799 / 2.067 | yes | no | not checked (not a finalist) |
+| 43 | XGBoost monotone, level, F0 tuned = **best Adamo (R-18)** | −0.270 | 2 | 7.212 / 6.634 / 15.738 / 2.652 / 2.122 | yes | no | flat in S1, S5 |
+| 47 | Adamo reproduction | −0.290 | 1 | 7.014 / 7.416 / 15.850 / 2.282 / 2.536 | yes | no | flat in S1, S3, S5 |
+
+The full table has 51 configurations; it also gives RMSE, R², F1, Accuracy, max error, bias, fit time and inference time per sample.
+
+**Three selections (D-21):**
+
+| Role | Configuration |
+|---|---|
+| Overall winner | lasso, Δ, F0, per-sector |
+| Best MILP-embeddable | the same model (runner-up: lasso, Δ, F1) |
+| Best deployable | lasso, Δ, F2, per-sector |
+
+**All three are "not usable for irrigation decisions"**: their coefficient on planned water is 0 [phase2_linear_coefficients]. In S3, S4 and S5 the winner is persistence plus a constant drift: every lasso coefficient is 0 at α = 5.67.
+
+### New figures
+- `phase2_event_response_explore.png/.pdf`: event-aligned moisture response, training period (basis of D-16).
+- `phase2_stageA_score_bar`, `phase2_score_bar` (.png/.pdf): selection score with seed error bars, coloured by MILP-embeddability. The MLP-level bar is clipped at −0.7 and labelled with its value.
+- `phase2_stageA_heatmap`, `phase2_heatmap` (.png/.pdf): validation MAE (numbers) and skill vs persistence (diverging colour), configuration × sector.
+
+### Deviations and new assumptions since Checkpoint 1
+- D-14 … D-21 (above).
+- F2 now includes the engineered past-only features, all node-measurable (D-20). The Phase-1 F2 had none.
+- The hybrid follows R-21 literally: a is the immediate per-litre rise, fixed and not tuned (D-18).
+
+### What looks suspicious (and what was checked)
+1. **The winner is barely better than persistence (+3.7 % mean skill, positive in only 2 sectors) and has no water response.**
+   - Checked: the coefficients show the lasso keeps only `soil_moisture`, a few weather terms and the intercept; there is no bug.
+   - Persistence's validation MAE equals the Phase-1 L3 values (7.803 / 5.583 / 9.240 / 1.715 / 2.151), so the pipelines agree.
+2. **Linear-level and linear-Δ give identical results.** This is expected: OLS with y(t) as an input absorbs the Δ shift. It is a check that the Δ wrapper is correct.
+3. **MLP-level diverged in S1 (MAE 84.3).** The pipeline does not standardise the target (Q4).
+4. **The hybrid is worse than persistence in S1 and S2** (11.2 and 16.8 vs 7.8 and 5.6). a·W uses the immediate per-episode rise over a whole day's volume, so it overshoots. This was predicted in D-18 before the run.
+5. **Every water response is flat or small.** The two Adamo versions respond the most, and they are the least accurate tree models.
+
+### Open questions for the reviewer
+- **Q1. Phase 3 with water-flat models?** Under the rules, the three selections are all "not usable for irrigation decisions".
+  - Options:
+    - (a) take them to Phase 3 as selected, and report the flag;
+    - (b) also carry to Phase 3 the best MILP-embeddable model with a non-flat response in most sectors (`xgb_mono | level | F0` = best Adamo, flagged only in S1 and S5), so the thesis has a decision-usable model, even though it is worse than persistence on MAE;
+    - (c) first run Q2.
+  - We recommend **(c), then (a) + (b)**.
+- **Q2. Split the decision variable by timing.** `water_vol_to_24h` totals the planned water over 24 h, but the event curves show the effect fading within about 12 h.
+  - Proposal: replace it by planned litres in (τ, τ + 12 h] and (τ + 12 h, τ + 24 h]. Both are still the planned decision (R-09), both still enter the MILP linearly, and the monotone constraint can apply to each.
+  - Run as a labelled Stage C on the top configurations plus monotone trees, same budget.
+  - This changes the input definition, so we need your approval.
+- **Q3. Hybrid a.** Keep the literal R-21 design, which fails, or allow a = λ × event estimate with λ ∈ [0, 1] tuned in the inner CV (still a ≥ 0 and physically signed)?
+- **Q4. MLP target scaling.** Re-run the MLP rows with a standardised target (TransformedTargetRegressor), labelled as a re-run, with both rows kept? It does not change the Stage-B finalists: MLP-Δ scored −0.187 and MLP-level −2.622.
+- **Q5. Trees in Stage B.** The F0 screen sent no tree ensemble to Stage B, so trees never saw the moisture-history features (F1). Add the best MILP tree (XGBoost-Δ, −0.037) as a fifth Stage-B finalist, or keep R-17 as is?
+
+### Plan for Phase 3 (after your answers)
+1. Retrain the selected models (and any added by Q1 / Q2) on train + validation, and evaluate each **once** on the in-season test, logged to test_log.csv. Persistence, the Adamo reproduction and the R-18 best Adamo are evaluated alongside.
+2. Apply the R-18 verdict rule:
+   - beat both persistence and best Adamo on test MAE;
+   - moving-block bootstrap CI of the per-sample error difference;
+   - Wilcoxon test over sectors;
+   - comparison with the paper (indicative);
+   - number of sectors won.
+3. Dry-down test once as a robustness check for the final models, persistence and Adamo (R-15). Pooled models are labelled "not leak-free" (R-12).
+4. All Phase-3 figures, model cards, REPORT.md and DEFENSE_NOTES.md.
+
+---
+
+
 ## Checkpoint 1: Adamo reproduced; ladder L0–L3; one test evaluation (2026-12-07)
 
 Full write-up: **[reports/PHASE1_REPORT.md](PHASE1_REPORT.md)**. Every number below is copied from `reports/tables/phase1_*` (generated from `reports/results.csv` and `reports/test_log.csv`).

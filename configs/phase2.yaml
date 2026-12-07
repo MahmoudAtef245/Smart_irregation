@@ -1,0 +1,60 @@
+# Phase 2: algorithm comparison on Track M (R-12 ... R-21).
+# Inherits every Phase-1 setting (sectors, thresholds, flow rates, split) from configs/phase1.yaml.
+base_config: configs/phase1.yaml
+
+# ---------------------------------------------------------------------------------------------
+# R-20 water-effect estimate from irrigation events (definition: DECISIONS D-16)
+water_effect:
+  merge_gap_hours: 3.0          # events closer than this (end -> next start) form one episode
+  explore_window_hours: [-12, 36]   # event-aligned curves for the explore figure (relative to episode end)
+  explore_isolation_hours: 12   # explore: no other episode in the 12 h before the episode start
+  # D-16 definition, chosen from reports/figures/phase2_event_response_explore.png BEFORE computing
+  pre_hours: 6.0                # trend window [start - 6 h, start)
+  min_pre_readings: 3
+  post_from_hours: 0.0          # rise window [end, end + 3 h]: where S1, S2, S4 show the jump
+  post_to_hours: 3.0
+  min_post_readings: 2
+  n_boot: 2000
+  flat_threshold_vwc: 0.5       # "flat" = PDP rise over the median episode volume < half the sensor resolution (1 % VWC)
+
+# ---------------------------------------------------------------------------------------------
+seeds_eval: [42, 43, 44, 45, 46]   # validation scores of stochastic models: mean +/- std over these
+ffill_max_hours: 3.0               # D-19: past-only carry-forward limit for non-tree models
+low_data_min_days: 7               # R-14
+inner_cv: {n_chunks: 4, gap_hours: 24}   # D-15: 3 expanding folds
+n_jobs: 7                          # parallel (config, sector) tasks; every model runs single-threaded
+stage_A: {trials: 20, timeout_s: 600, feature_set: F0, targets: [level, delta]}
+stage_B: {trials: 50, timeout_s: 600, top_k: 4, feature_sets: [F1, F2_eng, F2+EC_eng], pooled_feature_set: F1}
+pdp_grid_points: 30
+pdp_max_rows: 2000
+
+algorithms: [linear, ridge, lasso, poly_ridge, dtree, rf, et, hgb, hgb_mono, xgb, xgb_mono,
+             lgbm, lgbm_mono, svr, knn, mlp]
+# hybrid (R-21) is added once (its form is already y(t) + ...); persistence and the fixed Adamo reproduction are references
+
+# R-14: conservative FIXED hyperparameters for any sector with < 7 distinct training days.
+# Written before any Phase-2 run (D-14 .. D-20).
+fixed_params:
+  linear: {}
+  ridge: {alpha: 10.0}
+  lasso: {alpha: 0.1}
+  poly_ridge: {alpha: 100.0}
+  dtree: {max_depth: 3, min_samples_leaf: 20}
+  rf: {n_estimators: 300, max_depth: 4, min_samples_leaf: 10, max_features: 0.5}
+  et: {n_estimators: 300, max_depth: 4, min_samples_leaf: 10, max_features: 0.5}
+  hgb: {learning_rate: 0.05, max_iter: 100, max_depth: 3, min_samples_leaf: 20, l2_regularization: 1.0}
+  hgb_mono: {learning_rate: 0.05, max_iter: 100, max_depth: 3, min_samples_leaf: 20, l2_regularization: 1.0}
+  xgb: {n_estimators: 200, max_depth: 3, learning_rate: 0.05, subsample: 0.8, colsample_bytree: 0.8, min_child_weight: 5, reg_lambda: 1.0}
+  xgb_mono: {n_estimators: 200, max_depth: 3, learning_rate: 0.05, subsample: 0.8, colsample_bytree: 0.8, min_child_weight: 5, reg_lambda: 1.0}
+  lgbm: {n_estimators: 200, num_leaves: 7, learning_rate: 0.05, min_child_samples: 20, subsample: 0.8, colsample_bytree: 0.8, reg_lambda: 1.0}
+  lgbm_mono: {n_estimators: 200, num_leaves: 7, learning_rate: 0.05, min_child_samples: 20, subsample: 0.8, colsample_bytree: 0.8, reg_lambda: 1.0}
+  svr: {C: 1.0, epsilon: 0.5, gamma: 0.05}
+  knn: {n_neighbors: 15, weights: distance}
+  mlp: {n_layers: 1, width: 32, alpha: 0.01, learning_rate_init: 0.001}
+  hybrid: {g: ridge, alpha: 10.0}
+
+# D-20 engineered features (src/features/engineered.py)
+engineered:
+  lag_carry_hours: 2          # a lag uses the last reading at most 2 h older than t - lag
+  min_readings_24h: 3
+  hours_since_cap: 240

@@ -26,7 +26,7 @@ Save this whole prompt as CLAUDE.md in the folder root before anything else, so 
 10. Code lives in src/ with type hints, docstrings and a command-line entry point per script; no hard-coded paths or magic numbers (they go in configs/). Notebooks are for exploration only; reported numbers come from scripts. README.md lists the one command that runs each phase.
 11. Honesty first. If no model beats Adamo under fair conditions, say so plainly and report the best attempt. Never tune on the test set, drop inconvenient sectors or seeds, or change the metric after seeing results. If a result looks too good, suspect leakage and check before reporting it.
 12. Checkpoints. At the end of each phase, update reports/REVIEW_PACKET.md, print "CHECKPOINT <n> READY", and stop until I say continue.
-13. Reviewer decisions R-01 … R-11 (reports/DECISIONS.md) are binding. In particular: the only input allowed to come from after t is the planned water volume for the next 24 h (the decision variable); every other Track M input must be known at time ≤ t (R-09).
+13. Reviewer decisions R-01 … R-23 (reports/DECISIONS.md) are binding. In particular: the only input allowed to come from after t is the planned water volume for the next 24 h (the decision variable); every other Track M input must be known at time ≤ t (R-09).
 
 ## 2. Folder layout
 configs/ · data/interim/ · data/processed/ · data/splits/ · src/data/ · src/features/ · src/models/ · src/evaluation/ · src/viz/ · models/ · reports/figures/ · reports/tables/ · notebooks/ · tests/
@@ -72,10 +72,23 @@ Candidates, all on the same target and split:
  9. k-nearest neighbours
  10. MLP with ReLU activations
  11. Sequence models (LSTM / GRU / 1D-CNN) only if the data is truly sequential with enough samples; ask me first, since this adds TensorFlow.
+  - **[Decided by reviewer, R-16, 2026-12-07]** No sequence models and no TensorFlow (small, gappy in-season training sets). Listed as future work on live AquaGuard data.
+  - **[Added by reviewer, R-19, R-21]** Every algorithm also gets a Δ-target variant (predict y(t+24 h) − y(t), return y(t) + Δ̂). Add the hybrid ŷ = y(t) + a·W + g(other inputs), with a ≥ 0 taken from the R-20 event estimate on the training period. Add monotone-constrained XGBoost, LightGBM and HistGradientBoosting (R-09).
 Variants, each reported as its own labelled row:
  - A: one model per sector (as in the paper) vs B: one pooled model with sector as a feature.
  - Feature sets: F0 = the paper's inputs exactly; F1 = F0 + engineered features from past data only (lags, rolling means, moisture rate of change, time of day, day of year, recent water applied, …); F2 = only inputs the AquaGuard node can supply (deployable).
 Tuning: Optuna (or grid search) inside TimeSeriesSplit on the training split only, with the same budget for every model (50 trials or 10 minutes per model, whichever comes first) and a fixed seed. Score on the validation split; for stochastic models report mean ± std over 5 seeds.
+  - **[Replaced by reviewer decisions R-14, R-15, R-17, 2026-12-07]**
+    - Inner CV: 3 time-series folds with a 24-h gap, on the training split only.
+    - Staged budget, the same for every model within a stage:
+      - Stage A (screen): every algorithm × {level, Δ} target × F0, per sector, 20 Optuna trials each, plus the hybrid.
+      - Stage B: the top 4 Stage-A configurations on F1, F2, F2+EC and the pooled variant, 50 trials each.
+      - Give a time estimate before each stage.
+    - Low-data rule: a sector whose training data covers fewer than 7 distinct calendar days is not tuned. It uses conservative fixed hyperparameters, written in the config before the run. It stays in every table but is left out of the selection score, and the report says so.
+    - The dry-down rows are out of training, tuning and selection everywhere.
+  - **[Selection rule, R-13]** Per sector, skill = 1 − MAE_model / MAE_persistence on validation. Selection score = the unweighted mean of the per-sector skills. Tie-break: the number of sectors with skill > 0. Eligible only if mean skill > 0. Also report the unweighted mean MAE.
+  - **[Water check, R-20]** Each Stage-B finalist gets a column "water response: model slope / event estimate". The event estimate is the per-litre moisture rise after irrigation events, measured from the data. A finalist whose response is flat or negative is flagged "not usable for irrigation decisions".
+  - **[Pooled models, R-12]** Exclude every sector's validation and test windows (± 24 h) from pooled training. Pooled dry-down results are labelled "not leak-free" and never used for a claim.
 Write reports/tables/phase2_comparison.md and .csv: model | variant | feature set | validation primary metric (mean ± std) | secondary metrics | fit time | inference time per sample | MILP-embeddable (yes/no and how: linear models, trees, tree ensembles and ReLU networks can be encoded; RBF-SVR, kNN and LSTM cannot) | deployable on AquaGuard inputs (yes/no).
 Figures: bar chart of the validation primary metric with error bars; heatmap of error by model × sector.
 Select three models: the overall winner (best validation primary metric), the best MILP-embeddable model, and the best deployable-only (F2) model. Write the reasoning in DECISIONS.md. Do not touch the test set; wait for review.
@@ -85,6 +98,7 @@ Select three models: the overall winner (best validation primary metric), the be
 - Metrics, overall and per sector: every prediction metric the paper reports, plus RMSE, MAE, R², MAPE (skip if values are near zero), maximum absolute error and bias (mean error); per horizon step if the forecast is multi-step.
 - The "better than Adamo" verdict requires all of:
   (1) lower primary error than the reproduced Adamo model on the same test data;
+      **[Replaced by reviewer decision R-18, 2026-12-07]** The winner must have lower Track M test MAE than persistence AND than the best version of Adamo. Best Adamo = the better, on validation, of (a) the reproduction with assumed hyperparameters and (b) XGBoost on F0 tuned with the Stage-A budget. Conditions (2) to (4) apply to both comparisons. The dry-down test is evaluated once in Phase 3, as a robustness test, for the final models, persistence and Adamo (R-15).
   (2) a significant difference: moving-block bootstrap 95% confidence interval of the per-sample error difference excludes zero, plus a Wilcoxon signed-rank test on per-sector errors;
   (3) a comparison with the paper's reported value (marked "indicative" if the protocols differ);
   (4) the number of sectors in which the winner beats Adamo.

@@ -403,14 +403,22 @@ def write_tables(cfg: dict) -> None:
 
     rep = []
     l0 = summ[(summ["level"] == "L0") & (summ["model"] == "adamo_xgb") & (summ["subset"] == "all")]
+    # R-22: per seed, the CV mean = mean of the 5 fold scores; then mean ± std across the 5 seeds
+    folds = res[(res["level"] == "L0") & (res["model"] == "adamo_xgb") & (res["subset"] == "all")
+                & res["eval"].astype(str).str.startswith("cv_fold")]
+    seed_cv = folds.groupby(["sector", "seed"])[["MAE", "R2", "F1_macro", "Accuracy"]].mean()
     for s in cfg["sectors"]:
         r = l0[l0["sector"].astype(str) == str(s)].iloc[0]
+        sc = seed_cv.loc[[i for i in seed_cv.index if str(i[0]) == str(s)]]
         for k in ["MAE", "R2", "F1_macro", "Accuracy"]:
             paper = cfg["paper_table3"][s][k]
             ours = r[f"{k}_mean"]
+            m, sd = sc[k].mean(), sc[k].std(ddof=1)
             rep.append({"sector": s, "metric": k, "paper (Table 3, p. 11)": paper,
-                        "ours L0 (mean ± std, 5 seeds)": f"{ours:.3f} ± {r[f'{k}_std']:.3f}",
-                        "difference %": round(100 * (ours - paper) / paper, 1)})
+                        "ours: mean ± std of 5 seed-level CV means (R-22)": f"{m:.3f} ± {sd:.3f}",
+                        "difference % (R-22)": round(100 * (m - paper) / paper, 1),
+                        "ours: pooled out-of-fold, mean ± std over 5 seeds (A-07)": f"{ours:.3f} ± {r[f'{k}_std']:.3f}",
+                        "difference % (pooled)": round(100 * (ours - paper) / paper, 1)})
     rep = pd.DataFrame(rep)
     rep.to_csv(P["tables_dir"] / "phase1_reproduction.csv", index=False)
 
@@ -443,11 +451,15 @@ def write_tables(cfg: dict) -> None:
            "continuous prediction vs the target; F1-macro and Accuracy are computed after mapping both the "
            "prediction and the target to the five Table-2 classes (left-closed intervals, A-08). "
            "Primary metric = MAE on Track M (D-07).\n\n")
-    note = ("Difference % = (ours − paper) / paper. Gaps above 10 % are expected at L0 (R-11); each is explained "
-            "per sector in reports/PHASE1_REPORT.md §3.\n\n")
+    note = ("**Approximate reproduction** (R-22). The main comparison column is the mean ± std across the 5 "
+            "seed-level CV means (each seed: mean of its 5 fold scores). Difference % = (ours − paper) / paper. "
+            "Gaps above 10 % are expected at L0 (R-11); each is explained per sector in reports/PHASE1_REPORT.md §3. "
+            "The pooled out-of-fold column (A-07) is kept for continuity with Checkpoint 1.\n\n")
+    n_in = int(spread["paper_inside_fold_range"].sum())
     (P["tables_dir"] / "phase1_reproduction.md").write_text(
         "# Phase 1 reproduction of paper Table 3 (L0, Track R)\n\n" + r08 + note + df_to_markdown(rep)
-        + "\n\n## Per-fold spread of the L0 Adamo metrics (5 folds × 5 seeds) and the paper value\n\n"
+        + f"\n\n## Secondary note: per-fold spread (5 folds × 5 seeds)\n\n{n_in} of {len(spread)} paper values lie "
+        "inside the range of our 25 individual fold scores.\n\n"
         + df_to_markdown(spread) + "\n", encoding="utf-8")
     print("\n".join(md))
     print(rep.to_string())

@@ -53,3 +53,140 @@ F2+EC:
   - day_period
   - water_vol_past_4h
   - water_vol_to_24h
+
+# ---- Phase 2 (D-20): engineered past-only features, all node-measurable ----
+# engineered features (src/features/engineered.py)
+ENG:
+  - sm_lag_1h
+  - sm_lag_3h
+  - sm_lag_6h
+  - sm_lag_24h
+  - sm_diff_1h
+  - sm_diff_6h
+  - sm_diff_24h
+  - sm_mean_6h
+  - sm_mean_24h
+  - sm_min_24h
+  - sm_max_24h
+  - sm_trend_6h
+  - hours_since_irrigation
+  - water_vol_past_24h
+  - hour_sin
+  - hour_cos
+  - doy_sin
+  - doy_cos
+  - temp_mean_24h
+  - radiation_mean_24h
+  - rain_mean_24h
+
+# F1 = F0 + engineered
+F1:
+  - soil_moisture
+  - ec
+  - ph
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_0-7cm
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_to_24h
+  - sm_lag_1h
+  - sm_lag_3h
+  - sm_lag_6h
+  - sm_lag_24h
+  - sm_diff_1h
+  - sm_diff_6h
+  - sm_diff_24h
+  - sm_mean_6h
+  - sm_mean_24h
+  - sm_min_24h
+  - sm_max_24h
+  - sm_trend_6h
+  - hours_since_irrigation
+  - water_vol_past_24h
+  - hour_sin
+  - hour_cos
+  - doy_sin
+  - doy_cos
+  - temp_mean_24h
+  - radiation_mean_24h
+  - rain_mean_24h
+
+# deployable + engineered (used as 'F2' in Phase 2 tables)
+F2_eng:
+  - soil_moisture
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_to_24h
+  - sm_lag_1h
+  - sm_lag_3h
+  - sm_lag_6h
+  - sm_lag_24h
+  - sm_diff_1h
+  - sm_diff_6h
+  - sm_diff_24h
+  - sm_mean_6h
+  - sm_mean_24h
+  - sm_min_24h
+  - sm_max_24h
+  - sm_trend_6h
+  - hours_since_irrigation
+  - water_vol_past_24h
+  - hour_sin
+  - hour_cos
+  - doy_sin
+  - doy_cos
+  - temp_mean_24h
+  - radiation_mean_24h
+  - rain_mean_24h
+
+# deployable + EC + engineered (used as 'F2+EC' in Phase 2 tables)
+F2+EC_eng:
+  - soil_moisture
+  - ec
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_to_24h
+  - sm_lag_1h
+  - sm_lag_3h
+  - sm_lag_6h
+  - sm_lag_24h
+  - sm_diff_1h
+  - sm_diff_6h
+  - sm_diff_24h
+  - sm_mean_6h
+  - sm_mean_24h
+  - sm_min_24h
+  - sm_max_24h
+  - sm_trend_6h
+  - hours_since_irrigation
+  - water_vol_past_24h
+  - hour_sin
+  - hour_cos
+  - doy_sin
+  - doy_cos
+  - temp_mean_24h
+  - radiation_mean_24h
+  - rain_mean_24h
