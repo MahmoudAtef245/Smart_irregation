@@ -45,6 +45,42 @@
 
 ---
 
+## R-48 / R-49 carried out; Phase 4 screen running (2026-12-07)
+
+R-48 and R-49 were committed in `b84cd74` before anything else was done.
+
+### R-48: dataset version, outcome (a)
+- The record lists **Version 1** (6 Sept 2026) and **Version 2** (14 Sept 2026). Their file lists were read through Mendeley Data's public API.
+- The two versions have the same 31 files, with the same file IDs, download URLs and SHA-256. Both were downloaded to `data/external/mendeley_v{1,2}/`, which is gitignored and never committed.
+  - Version 1's files were downloaded.
+  - Version 2's files are local copies, because they are the same stored objects.
+  - Every SHA-256 was verified [phase4_dataset_download_log].
+- **Our copy is byte-identical to both versions** for all 31 files [phase4_dataset_manifest]. Row-level comparison of the files used in modelling (5 preprocessed, 5 merged, the events file): identical bytes, 0 rows added or removed, 0 changed values [phase4_dataset_rowdiff].
+  - Our copy has one extra file, `inspecting.ipynb`, which is not in the record and not used by us.
+- The "Version: 1.0" label sits inside the README, and that README is itself identical in both record versions, so it does not identify the version. Disclosed in REPORT §2.
+- **The dataset version therefore cannot explain the R-22 gaps** (e.g. S3 MAE 5.231 vs 3.69). Those remain attributed to details the paper does not state.
+- `data/README.md`:
+  - **Contributors** are filled from the record's public metadata: Tommaso Adamo, Lucio Colizzi, Giovanni Dimauro, Emanuela Guerriero, Nunzia Lomonte, with affiliations. The record's own README still has the placeholder, so the source is stated.
+  - **"How to cite" stays TODO.** Neither the README (a placeholder) nor the metadata contains citation text, and I did not compose one.
+- Commands: `python -m src.data.compare_versions --config configs/dataset_versions.yaml --step manifest | download | rows`.
+
+### R-49: how the long stages now run (D-46)
+- **Unit of work.** One task = one (configuration, sector, seed, outer fold), with the same folds, trials, caps and seeds as designed. The parent process appends each finished task to `data/interim/phase4/<level>/tasks.jsonl` (flush + fsync) and the fold's predictions to `pred/<key>.npz`.
+- **Restart and safety.** A restart skips finished tasks. A lock file prevents two runs of the same stage. `progress.log` gets one line per task.
+- **L1 scope.** `robust_top_k: 2`: L1 covers the top 2 finalists and the reproduction.
+- **Tests.** Two new tests cover resuming (a truncated last line is ignored, finished tasks are not re-run) and the task list (1,700 screen tasks, unique keys). 30 tests pass.
+- **Instructions for the member** are in README, "Running a long Phase 4 stage":
+  - start: `.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage screen`
+  - progress: `... --stage status --of screen`, or `Get-Content data\interim\phase4\screen\progress.log -Tail 5 -Wait`
+  - resume: the same start command.
+
+### Screen run log
+- **21:08, first start.** Stopped after 9 s with 0 tasks done. The cause was a race: parallel workers built the same F1 feature cache, and one read a half-written file. Fixed in `2c18261`: the parent builds the caches before starting the workers, and writes them atomically. The two possibly-corrupt caches were deleted and rebuilt.
+- **21:09, restart.** Started as a process detached from the Claude session (WMI `Win32_Process.Create`), with output in `data/interim/phase4/screen/stdout.log`.
+- **Observed speed.** The slowest tasks run first (RF on F1, S4) and take about 300 s each, against the pilot's 130 s. This laptop has 4 physical cores (8 threads), so 7 parallel jobs give much less than the 5.25 effective cores the pilot assumed. A corrected estimate follows below once more tasks are done.
+
+---
+
 ## Phase 4 preparation: stopped before the long run (2026-12-07)
 
 **Status.** The close-out notes are done. R-42 … R-47 and the Phase 4 design (D-39 … D-44) were committed in `5dc1d0f` before any Phase 4 code ran. The Phase 4 code, config, tests and a timing-only pilot are committed in the commit that adds this section. **No Phase 4 score has been computed**: no screening, no finals, nothing in `results.csv`. I stopped for two reasons, both required by your instructions:
