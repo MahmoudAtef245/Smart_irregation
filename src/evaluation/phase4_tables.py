@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.audit import df_to_markdown
-from src.models.phase4 import HIGHER_BETTER, METRICS4, PERSIST, REPRO, finalists, unit_rows
+from src.models.phase4 import HIGHER_BETTER, METRICS4, PERSIST, REPRO, finalists, read_tasks, unit_rows
 
 
 def load_level(cfg: dict, level: str) -> pd.DataFrame:
@@ -57,6 +57,27 @@ def screen_table(cfg: dict) -> pd.DataFrame:
     t.insert(0, "rank", np.arange(1, len(t) + 1))
     t["finalist"] = t["configuration"].isin(fin)
     return t
+
+
+def trials_tables(cfg: dict, level: str, designed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Reviewer note 1: inner trials actually completed per configuration x sector (sum over the outer folds,
+    against the designed number), and every task that stopped at the time cap before its designed trials."""
+    t = read_tasks(cfg, level)
+    t = t[~t["algo"].isin([REPRO, PERSIST])].copy()
+    t["configuration"] = [name(a, g, f) for a, g, f in zip(t["algo"], t["target"], t["fs"])]
+    t["designed"] = np.where(t["algo"] == "linear", 1, designed)
+    t["capped"] = t["n_trials"] < t["designed"]
+    g = t.groupby(["configuration", "sector"]).agg(done=("n_trials", "sum"), designed=("designed", "sum"),
+                                                   capped_folds=("capped", "sum"))
+    g["trials"] = [f"{int(a)}/{int(b)}" + (f" ({int(c)} capped)" if c else "") for a, b, c in
+                   zip(g["done"], g["designed"], g["capped_folds"])]
+    wide = g["trials"].unstack("sector")
+    wide.columns = [f"trials_S{c}" for c in wide.columns]
+    wide["capped_tasks"] = g["capped_folds"].groupby("configuration").sum().astype(int)
+    cap = cfg["phase4"]["screen_timeout_s" if level == "screen" else "final_timeout_s"]
+    lst = (t[t["capped"]][["configuration", "sector", "seed", "fold", "n_trials", "designed", "time_s"]]
+           .assign(time_cap_s=cap).sort_values(["configuration", "sector", "seed", "fold"]).reset_index(drop=True))
+    return wide.reset_index(), lst
 
 
 def ms(v: pd.Series) -> str:
@@ -142,12 +163,20 @@ def figure(cfg: dict, levels: list[str]) -> None:
 def write_tables(cfg: dict) -> None:
     T = cfg["paths"]["tables_dir"]
     sc = screen_table(cfg)
+    tw, capped = trials_tables(cfg, "screen", cfg["phase4"]["screen_trials"])
+    sc = sc.merge(tw, on="configuration", how="left")
     sc.to_csv(T / "phase4_screen.csv", index=False)
+    capped.to_csv(T / "phase4_screen_capped.csv", index=False)
     (T / "phase4_screen.md").write_text(
         "# Phase 4 screening (Track R, L0, nested CV, outer seed 42, 10 inner trials; D-41)\n\n"
         "Every screened configuration, ranked by the unweighted mean over sectors of the seed-42 CV-mean MAE "
-        "(% VWC). The top 5 go to the finals. References (no tuning): Adamo reproduction, persistence.\n\n"
-        + df_to_markdown(sc.round(3)) + "\n", encoding="utf-8")
+        "(% VWC). The top 5 go to the finals. References (no tuning): Adamo reproduction, persistence. "
+        "`minus_repro_Sk` = configuration MAE − reproduction MAE in sector k (negative = better). "
+        "`trials_Sk` = inner trials completed over the 5 outer folds / designed (10 per fold; `linear` 1), "
+        f"with the number of folds stopped at the {cfg['phase4']['screen_timeout_s']} s cap.\n\n"
+        + df_to_markdown(sc.round(3)) + "\n\n"
+        f"## Tasks stopped at the time cap before their designed trials ({len(capped)})\n\n"
+        + (df_to_markdown(capped.round(1)) if len(capped) else "None.") + "\n", encoding="utf-8")
     chk = repro_check(cfg)
     chk.to_csv(T / "phase4_repro_check.csv", index=False)
     print(chk.to_string())

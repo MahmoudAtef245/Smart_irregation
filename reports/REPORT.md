@@ -49,7 +49,12 @@ It is used read-only. Every derived file is in `data/interim/` and `data/process
   - Our copy is **byte-identical** to both, for every record file [phase4_dataset_manifest, phase4_dataset_rowdiff].
   - The only difference is an extra notebook in our copy (`inspecting.ipynb`), which is not used.
 - **Label mismatch, disclosed.** The README inside the files says "Version: 1.0", while the record is at Version 2. That README is itself unchanged between the record's versions, so the label does not identify the version. Our results were computed on exactly the data the record publishes as Version 2 (and Version 1).
-- **Consequence.** The dataset version cannot explain the gaps between our reproduction and Table 3 (§3, R-22; e.g. S3 MAE 5.231 vs 3.69). Those gaps remain attributed to what the paper does not state: hyperparameters, seeds and fold details.
+- **Consequence for the reproduction gaps (§3).** Both public versions are identical to our copy, but the published files differ from the data the paper describes:
+  - The published S3 file ends on 2025-06-25, while Fig. 4 (p. 9) shows S3 data until late July.
+  - The target class mix differs from Fig. 5 (p. 10) by up to 21.7 percentage points (S3 Optimal 55.7 % vs 34.0 %) [class_distribution_vs_paper].
+  - The authors' published code does not regenerate the published preprocessed files: re-run unmodified, it gives 6,233 / 8,236 / 0 / 8,764 / 7,320 rows against 9,531 / 11,929 / 1,118 / 12,676 / 11,814 published (DATA_AUDIT §0, finding 3).
+
+  So **the paper's exact training data appears to be unpublished**. The other open causes are the unreported hyperparameters and CV details (seeds, fold assignment, score aggregation).
 
 **Site and crops: the record's wording vs the paper's.**
 - *The record* describes one season (February–September 2025) at "a farm in Arnesano (Lecce, Italy)". Its five sectors are open-field tomato ×2, potted tomato, zucchini and blueberry, with weather from ERA5 reanalysis. Our copy's README says "an IoT-instrumented open-field and greenhouse farm".
@@ -153,7 +158,9 @@ The F1-macro and Accuracy rows are in `tables/phase1_reproduction.md`. Accuracy 
 - MAE differs by more than 10 % in four sectors, in both directions. It is lower than the paper's in S1 and S4 and higher in S2 and S3.
 - 19 of the 20 paper values lie inside the range of our 25 individual fold scores (`phase1_reproduction.md`, per-fold spread). The one outside is S4 F1-macro.
 
-The reviewer accepted this as an **approximate** reproduction (R-11, R-22). The paper does not state the hyperparameters, the seeds, the exact fold assignment or the F1 averaging. The per-sector explanations are in PHASE1_REPORT §3.
+The reviewer accepted this as an **approximate** reproduction (R-11, R-22). Likely causes of the gaps:
+- the paper's exact training data appears to be unpublished. Both public dataset versions equal our copy, but the published files differ from the data the paper describes (§2, R-48);
+- the paper does not state the hyperparameters, the seeds, the exact fold assignment or the F1 averaging. The per-sector explanations are in PHASE1_REPORT §3.
 
 ---
 

@@ -141,7 +141,7 @@ Main comparison (R-22): for each seed, the CV mean is the mean of its 5 fold sco
 - Secondary note: 19 of the 20 paper values fall inside the range of our 25 individual fold scores [phase1_L0_fold_spread]. The exception is S4 F1-macro (fold range 0.444–0.864).
 
 **Causes common to all sectors:**
-1. **Dataset version.** The published files are not the data behind Table 3. The authors' code no longer regenerates them, and their class mix differs from Fig. 5 (p. 10) by up to 21.7 percentage points (DATA_AUDIT §0, §5).
+1. **Training data not published** (wording updated 2026-12-07 after R-48: both public record versions are byte-identical to our copy, so this is not a version difference). The published files are not the data behind Table 3. The authors' code no longer regenerates them, and their class mix differs from Fig. 5 (p. 10) by up to 21.7 percentage points (DATA_AUDIT §0, §5).
 2. **Hyperparameters.** The paper does not state them; we use xgboost defaults (A-05). The monotone constraint *is* stated (p. 10, §4.4.1).
 3. **Fold assignment and aggregation.** Not stated in the paper (A-06, A-07).
 

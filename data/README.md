@@ -11,7 +11,8 @@ The files in `data/processed/`, `data/splits/` and (untracked) `data/interim/` a
 | Publisher, version, date | Mendeley Data, **Version 2**, published 14 September 2026 |
 | DOI | **10.17632/c837v6p8ph.2**, <https://doi.org/10.17632/c837v6p8ph.2> |
 | Contributors (record metadata, in the record's order) | Tommaso Adamo (University of Salento); Lucio Colizzi (University of Bari Aldo Moro); Giovanni Dimauro (University of Bari Aldo Moro); Emanuela Guerriero (University of Salento); Nunzia Lomonte (University of Bari Aldo Moro, ORCID 0009-0009-8391-3959). Copied from the record's public metadata (Mendeley Data public API, `contributors`), retrieved 2026-12-07. The README inside the record (Versions 1 and 2) still has the placeholder "[TO BE COMPLETED — full names, ORCID, affiliation, corresponding author e-mail]". |
-| How to cite | **TODO (project member):** copy the "Cite this dataset" text from the record page. Not filled here: the README inside the record still has the placeholder "[TO BE COMPLETED — authors] (2026). …" (§8), and the public metadata has no citation field. |
+| How to cite (dataset) | Adamo, Tommaso; Colizzi, Lucio; Dimauro, Giovanni; Guerriero, Emanuela; Lomonte, Nunzia (2026), “Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation”, Mendeley Data, V2, doi: 10.17632/c837v6p8ph.2. *Constructed from the record metadata* (contributors in the record's order, year of the Version 2 publication, title, publisher, version, DOI) in Mendeley Data's standard citation format, per the reviewer's note. The record's own README still has a placeholder (§8). |
+| How to cite (paper) | Adamo, T., Colizzi, L., Dimauro, G., Guerriero, E., Lomonte, N. (2026). Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions. *Smart Agricultural Technology* 15, 102558. https://doi.org/10.1016/j.atech.2026.102558 (journal, volume, article number and DOI as printed on the paper's first page and reference list) |
 | Associated publication | Adamo, Colizzi, Dimauro, Guerriero, Lomonte, "Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions", *Smart Agricultural Technology* 15 (2026) 102558. Its data-availability statement (p. 16) cites `10.17632/c837v6p8ph`, with no version number. |
 | Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>, as stated in the dataset README §9 |
 
@@ -28,7 +29,7 @@ The files in `data/processed/`, `data/splits/` and (untracked) `data/interim/` a
 **Gaps in our copy.** The dataset README (§4) lists `LICENSE.txt`, `CITATION.cff` and `file_manifest.csv`, but none of these files is in the copy we received. The licence above is therefore taken from the README text only.
 
 **Before any public release:**
-- complete the "How to cite" text from the published Mendeley Data record (the TODO above);
+- check the constructed dataset citation against the record page's "Cite this dataset" text;
 - confirm that the record still states CC BY 4.0.
 
 ## What we changed (CC BY 4.0, section 3(a)(1)(B): indicate modifications)
@@ -57,4 +58,4 @@ Reports and figures in `reports/` are our own work. They quote numbers and short
 
 ## Suggested credit line
 
-> Derived from: Adamo, T., Colizzi, L., Dimauro, G., Guerriero, E., Lomonte, N. (record contributors; exact citation format: TODO, from the record), *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation*, Version 2, Mendeley Data, 2026, doi:10.17632/c837v6p8ph.2, CC BY 4.0. Weather data: Open-Meteo (CC BY 4.0), ERA5 / Copernicus Climate Change Service. Modified by the FarmGuard-IS project (AquaGuard Egypt): see `data/README.md`.
+> Derived from: Adamo, Tommaso; Colizzi, Lucio; Dimauro, Giovanni; Guerriero, Emanuela; Lomonte, Nunzia (2026), “Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation”, Mendeley Data, V2, doi: 10.17632/c837v6p8ph.2 (CC BY 4.0), associated with Adamo, T., Colizzi, L., Dimauro, G., Guerriero, E., Lomonte, N. (2026). Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions. *Smart Agricultural Technology* 15, 102558. https://doi.org/10.1016/j.atech.2026.102558. Weather data: Open-Meteo (CC BY 4.0), ERA5 / Copernicus Climate Change Service. Modified by the FarmGuard-IS project (AquaGuard Egypt): see `data/README.md`.
