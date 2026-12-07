@@ -77,7 +77,7 @@ R-48 and R-49 were committed in `b84cd74` before anything else was done.
 ### Screen run log
 - **21:08, first start.** Stopped after 9 s with 0 tasks done. The cause was a race: parallel workers built the same F1 feature cache, and one read a half-written file. Fixed in `2c18261`: the parent builds the caches before starting the workers, and writes them atomically. The two possibly-corrupt caches were deleted and rebuilt.
 - **21:09, restart.** Started as a process detached from the Claude session (WMI `Win32_Process.Create`), with output in `data/interim/phase4/screen/stdout.log`.
-- **Observed speed.** The slowest tasks run first (RF on F1, S4) and take about 300 s each, against the pilot's 130 s. This laptop has 4 physical cores (8 threads), so 7 parallel jobs give much less than the 5.25 effective cores the pilot assumed. A corrected estimate follows below once more tasks are done.
+- **Observed speed.** The slowest tasks run first (RF on F1, S4) and take about 300 s each, against the pilot's 130 s. This laptop has 4 physical cores (8 threads), so 7 parallel jobs give much less than the 5.25 effective cores the pilot assumed. **Corrected estimate (21:27, 28 of 1,700 tasks done in 17.8 min).** The first RF tasks run 1.9–2.3× slower per task than the pilot. Applying that factor to the pilot's 817 CPU-min, spread over 7 jobs, gives a screen of **about 3.7–4.5 h**, ending around 00:50–01:40 on 8 Dec, instead of 2.6 h. The trials and caps are unchanged (R-49). The same factor applied to the finals gives about 4.5–14 h for L0, so the finals need a fresh estimate at Checkpoint 4a. Free RAM during the RF tasks was about 1 GB of 15.8 GB.
 
 ---
 
