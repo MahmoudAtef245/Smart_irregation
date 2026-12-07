@@ -1,0 +1,18 @@
+{
+  "config": "configs/audit.yaml",
+  "raw_sensor_rows": 486894,
+  "raw_sensor_from": "2025-02-10 12:31:09",
+  "raw_sensor_to": "2025-09-26 16:31:40",
+  "raw_sensor_dup_pk": 0,
+  "raw_sensor_unparseable_dates": 0,
+  "raw_actuators_rows": 3055944,
+  "raw_actuators_from": "2025-02-17 15:45:00",
+  "raw_actuators_to": "2025-10-13 12:22:00",
+  "raw_actuators_dup_rows": 0,
+  "raw_measurements_rows": 6034225,
+  "events_total": 789,
+  "events_from": "2025-02-17 16:10:00",
+  "events_to": "2025-08-31 15:16:00",
+  "events_overlapping_pairs": 0,
+  "events_outside_06_18": 0
+}

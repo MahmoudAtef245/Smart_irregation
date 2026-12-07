@@ -1,0 +1,20 @@
+# All filesystem locations, relative to the project root (the folder holding CLAUDE.md).
+# The original dataset and paper are READ-ONLY (CLAUDE.md rule 1).
+paper: p2irre.pdf
+dataset_root: "Soil Moisture, Irrigation Actuator and Weather Dat"
+raw_sensor_dir: "Soil Moisture, Irrigation Actuator and Weather Dat/01_raw_data/raw_sensor"
+raw_actuator_dir: "Soil Moisture, Irrigation Actuator and Weather Dat/01_raw_data/raw_irrigation_actuators"
+events_dir: "Soil Moisture, Irrigation Actuator and Weather Dat/02_processed_data/irrigation_events"
+merged_dir: "Soil Moisture, Irrigation Actuator and Weather Dat/02_processed_data/merged"
+preprocessed_dir: "Soil Moisture, Irrigation Actuator and Weather Dat/02_processed_data/preprocessed"
+authors_code_dir: "Soil Moisture, Irrigation Actuator and Weather Dat/03_code"
+
+interim_dir: data/interim
+processed_dir: data/processed
+splits_dir: data/splits
+models_dir: models
+reports_dir: reports
+figures_dir: reports/figures
+tables_dir: reports/tables
+results_csv: reports/results.csv
+test_log_csv: reports/test_log.csv

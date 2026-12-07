@@ -1,0 +1,33 @@
+file,size_MB,rows,n_cols,columns
+01_raw_data/raw_irrigation_actuators/raw_actuators.csv,140.41,3055944,6,"time, value, fk_iot_node, fk_channel, is_raw, open"
+01_raw_data/raw_irrigation_actuators/raw_measurements.csv,255.42,6034225,4,"value, time, is_raw, fk_iot_node"
+01_raw_data/raw_irrigation_actuators/raw_nominal_flow_rates.csv,0.0,10,8,"Unnamed: 0, fk_iot_node, fk_channel, nominal_flow_rate, content, type, pk_company, unit"
+01_raw_data/raw_sensor/MEASUREMENT_all.csv,26.6,486894,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+01_raw_data/raw_sensor/MEASUREMENT_ce.csv,3.86,70432,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+01_raw_data/raw_sensor/MEASUREMENT_ph.csv,8.15,147135,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+01_raw_data/raw_sensor/MEASUREMENT_ste.csv,1.01,19138,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+01_raw_data/raw_sensor/MEASUREMENT_sti.csv,4.43,82951,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+01_raw_data/raw_sensor/MEASUREMENT_sue.csv,1.01,19145,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+01_raw_data/raw_sensor/MEASUREMENT_sui.csv,4.43,82950,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+01_raw_data/raw_sensor/MEASUREMENT_sut.csv,2.82,55272,8,"#, pk_measurement, value, uncalibrated_value, humidity_percentage, unit_of_measure, measurement_date, fk_iot_node"
+02_processed_data/irrigation_events/final_irrigation_events.csv,0.07,789,8,"sector, start, end, initial_humidity, final_humidity, stop_reason, type, duration_hours"
+02_processed_data/irrigation_events/sector_statistics_report.csv,0.0,5,12,"sector, total_events, total_irrigation, total_fertigation, irrigation_optimal_start, irrigation_optimal_start_percent, fertigation_optimal_start, fertigation_optimal_start_percent, events_longer_2h, percent_longer_2h, events_longer_5h, percent_longer_5h"
+02_processed_data/merged/dataset_zone_1.csv,4.86,33259,18,"ts, outside_temperature, inside_temperature, outside_humidity, inside_humidity, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, liters_total"
+02_processed_data/merged/dataset_zone_2.csv,4.84,33259,18,"ts, outside_temperature, inside_temperature, outside_humidity, inside_humidity, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, liters_total"
+02_processed_data/merged/dataset_zone_3.csv,4.81,33259,18,"ts, outside_temperature, inside_temperature, outside_humidity, inside_humidity, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, liters_total"
+02_processed_data/merged/dataset_zone_4.csv,4.87,33259,18,"ts, outside_temperature, inside_temperature, outside_humidity, inside_humidity, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, liters_total"
+02_processed_data/merged/dataset_zone_5.csv,4.84,33259,18,"ts, outside_temperature, inside_temperature, outside_humidity, inside_humidity, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, liters_total"
+02_processed_data/preprocessed/dataset_zone_1_preprocessed.csv,1.76,9531,23,"ts, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, month, day, hour, day_period, quarter, target_point_24h, target_mean_24h, water_vol_to_24h, water_vol_past_4h, real_moisture_delta"
+02_processed_data/preprocessed/dataset_zone_2_preprocessed.csv,2.16,11929,23,"ts, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, month, day, hour, day_period, quarter, target_point_24h, target_mean_24h, water_vol_to_24h, water_vol_past_4h, real_moisture_delta"
+02_processed_data/preprocessed/dataset_zone_3_preprocessed.csv,0.22,1118,23,"ts, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, month, day, hour, day_period, quarter, target_point_24h, target_mean_24h, water_vol_to_24h, water_vol_past_4h, real_moisture_delta"
+02_processed_data/preprocessed/dataset_zone_4_preprocessed.csv,2.33,12676,23,"ts, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, month, day, hour, day_period, quarter, target_point_24h, target_mean_24h, water_vol_to_24h, water_vol_past_4h, real_moisture_delta"
+02_processed_data/preprocessed/dataset_zone_5_preprocessed.csv,2.16,11814,23,"ts, weather_temp, weather_humidity, weather_rain, weather_pressure, weather_wind_speed, weather_radiation, soil_temperature_0-7cm, soil_temperature_7-18cm, ec, ph, soil_moisture, irrigation_duration_minutes, month, day, hour, day_period, quarter, target_point_24h, target_mean_24h, water_vol_to_24h, water_vol_past_4h, real_moisture_delta"
+02_processed_data/preprocessed/inspecting.ipynb,0.01,,,
+03_code/00_irrigation_actuators_cleaning.py,0.02,,,
+03_code/01_merge_datasets.py,0.01,,,
+03_code/02_preprocessing.py,0.01,,,
+03_code/config.py,0.01,,,
+03_code/README.md,0.0,,,
+03_code/requirements.txt,0.0,,,
+DATA_DICTIONARY.md,0.02,,,
+README.md,0.02,,,

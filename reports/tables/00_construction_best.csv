@@ -1,0 +1,26 @@
+sector,column,hypothesis,match_pct,max_abs_diff
+1,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+2,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+3,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+4,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+5,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+1,target_mean_24h,R rows: mean x[i..i+143],98.5,0.4520202020201971
+2,target_mean_24h,R rows: mean x[i..i+143],98.8,0.125
+3,target_mean_24h,R rows: mean x[i..i+143],87.21,3.3171546969436605
+4,target_mean_24h,R rows: mean x[i..i+143],100.0,0.0
+5,target_mean_24h,R rows: mean x[i..i+143],99.93,0.04861111111111111
+1,target_point_24h,R rows: x[i+144],98.49,0.0
+2,target_point_24h,R rows: x[i+144],98.79,0.0
+3,target_point_24h,R rows: x[i+144],87.12,0.0
+4,target_point_24h,R rows: x[i+144],98.86,0.0
+5,target_point_24h,R rows: x[i+144],98.78,0.0
+1,water_vol_past_4h,"R rows, sector_rate",100.0,0.0
+2,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+3,water_vol_past_4h,"R rows, sector_rate",100.0,0.0
+4,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+5,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+1,water_vol_to_24h,"R rows, sector_rate",100.0,0.0
+2,water_vol_to_24h,"R rows, 1.1_all",100.0,0.0
+3,water_vol_to_24h,"R rows, 1.1_all",97.23,17.6
+4,water_vol_to_24h,"R rows, sector_rate",100.0,0.0
+5,water_vol_to_24h,"R rows, 1.1_all",100.0,0.0

@@ -1,0 +1,76 @@
+sector,column,hypothesis,match_pct,max_abs_diff
+1,water_vol_past_4h,"R rows, sector_rate",100.0,0.0
+1,water_vol_past_4h,"G grid, sector_rate",87.55,218.9
+1,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+1,water_vol_past_4h,"G grid, 1.1_all",87.55,218.9
+1,water_vol_to_24h,"R rows, sector_rate",100.0,0.0
+1,water_vol_to_24h,"G grid, sector_rate",66.94,466.40000000000003
+1,water_vol_to_24h,"R rows, 1.1_all",100.0,0.0
+1,water_vol_to_24h,"G grid, 1.1_all",66.94,466.40000000000003
+1,target_point_24h,R rows: x[i+144],98.49,0.0
+1,target_point_24h,G grid: x(t+24h),54.5,47.0
+1,target_mean_24h,R rows: mean x[i..i+143],98.5,0.4520202020201971
+1,target_mean_24h,R rows: mean x[i+1..i+144],45.71,0.45848429951690406
+1,target_mean_24h,"G grid: mean x[t, t+24h)",47.67,36.050482924583434
+1,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+1,real_moisture_delta,G grid: x(t+24h)-x(t),56.01,47.0
+2,water_vol_past_4h,"R rows, sector_rate",100.0,0.0
+2,water_vol_past_4h,"G grid, sector_rate",84.51,216.7
+2,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+2,water_vol_past_4h,"G grid, 1.1_all",84.51,216.7
+2,water_vol_to_24h,"R rows, sector_rate",100.0,0.0
+2,water_vol_to_24h,"G grid, sector_rate",72.76,536.8000000000001
+2,water_vol_to_24h,"R rows, 1.1_all",100.0,0.0
+2,water_vol_to_24h,"G grid, 1.1_all",72.76,536.8000000000001
+2,target_point_24h,R rows: x[i+144],98.79,0.0
+2,target_point_24h,G grid: x(t+24h),64.78,47.0
+2,target_mean_24h,R rows: mean x[i..i+143],98.8,0.125
+2,target_mean_24h,R rows: mean x[i+1..i+144],57.6,0.3569444444444514
+2,target_mean_24h,"G grid: mean x[t, t+24h)",60.62,37.708887643126936
+2,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+2,real_moisture_delta,G grid: x(t+24h)-x(t),65.99,47.0
+3,water_vol_past_4h,"R rows, sector_rate",100.0,0.0
+3,water_vol_past_4h,"G grid, sector_rate",31.57,154.0
+3,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+3,water_vol_past_4h,"G grid, 1.1_all",31.57,154.0
+3,water_vol_to_24h,"R rows, sector_rate",97.23,17.6
+3,water_vol_to_24h,"G grid, sector_rate",2.5,268.40000000000003
+3,water_vol_to_24h,"R rows, 1.1_all",97.23,17.6
+3,water_vol_to_24h,"G grid, 1.1_all",2.5,268.40000000000003
+3,target_point_24h,R rows: x[i+144],87.12,0.0
+3,target_point_24h,G grid: x(t+24h),0.36,60.689655172413794
+3,target_mean_24h,R rows: mean x[i..i+143],87.21,3.3171546969436605
+3,target_mean_24h,R rows: mean x[i+1..i+144],0.98,3.45835840064737
+3,target_mean_24h,"G grid: mean x[t, t+24h)",0.0,37.04786377604475
+3,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+3,real_moisture_delta,G grid: x(t+24h)-x(t),8.68,60.689655172413794
+4,water_vol_past_4h,"R rows, sector_rate",100.0,0.0
+4,water_vol_past_4h,"G grid, sector_rate",81.29,248.6
+4,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+4,water_vol_past_4h,"G grid, 1.1_all",81.29,248.6
+4,water_vol_to_24h,"R rows, sector_rate",100.0,0.0
+4,water_vol_to_24h,"G grid, sector_rate",65.82,694.0999999999999
+4,water_vol_to_24h,"R rows, 1.1_all",100.0,0.0
+4,water_vol_to_24h,"G grid, 1.1_all",65.82,694.0999999999999
+4,target_point_24h,R rows: x[i+144],98.86,0.0
+4,target_point_24h,G grid: x(t+24h),53.92,62.562913907284766
+4,target_mean_24h,R rows: mean x[i..i+143],100.0,0.0
+4,target_mean_24h,R rows: mean x[i+1..i+144],20.55,0.4166666666666714
+4,target_mean_24h,"G grid: mean x[t, t+24h)",32.34,46.56926989305508
+4,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+4,real_moisture_delta,G grid: x(t+24h)-x(t),55.06,62.562913907284766
+5,water_vol_past_4h,"R rows, sector_rate",82.16,75.6
+5,water_vol_past_4h,"G grid, sector_rate",80.65,93.5
+5,water_vol_past_4h,"R rows, 1.1_all",100.0,0.0
+5,water_vol_past_4h,"G grid, 1.1_all",85.03,180.4
+5,water_vol_to_24h,"R rows, sector_rate",45.78,156.10000000000002
+5,water_vol_to_24h,"G grid, sector_rate",42.62,211.70000000000002
+5,water_vol_to_24h,"R rows, 1.1_all",100.0,0.0
+5,water_vol_to_24h,"G grid, 1.1_all",49.97,474.1
+5,target_point_24h,R rows: x[i+144],98.78,0.0
+5,target_point_24h,G grid: x(t+24h),29.49,49.0
+5,target_mean_24h,R rows: mean x[i..i+143],99.93,0.04861111111111111
+5,target_mean_24h,R rows: mean x[i+1..i+144],10.35,0.5271990740740691
+5,target_mean_24h,"G grid: mean x[t, t+24h)",21.82,70.25763279727096
+5,real_moisture_delta,R rows: x[i+144]-x[i],100.0,0.0
+5,real_moisture_delta,G grid: x(t+24h)-x(t),29.73,49.0

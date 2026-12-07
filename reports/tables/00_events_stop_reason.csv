@@ -1,0 +1,6 @@
+sector,fertigation_timeout,humidity_threshold,physical_valve_closure,time_restriction
+1,45,8,24,10
+2,82,6,89,18
+3,63,0,4,5
+4,110,11,146,22
+5,117,6,19,4

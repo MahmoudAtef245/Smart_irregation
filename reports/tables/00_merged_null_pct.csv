@@ -1,0 +1,6 @@
+sector,outside_temperature,inside_temperature,outside_humidity,inside_humidity,weather_temp,weather_humidity,weather_rain,weather_pressure,weather_wind_speed,weather_radiation,soil_temperature_0-7cm,soil_temperature_7-18cm,ec,ph,soil_moisture,irrigation_duration_minutes,liters_total
+1,93.7,73.1,93.7,73.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,54.7,17.1,67.7,0.0,0.0
+2,93.7,73.1,93.7,73.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,57.6,17.1,68.5,0.0,0.0
+3,93.7,73.1,93.7,73.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,68.1,17.3,69.6,0.0,0.0
+4,93.7,73.1,93.7,73.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,51.5,16.1,67.2,0.0,0.0
+5,93.7,73.1,93.7,73.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,62.2,19.2,63.4,0.0,0.0
