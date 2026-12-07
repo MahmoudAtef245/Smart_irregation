@@ -26,6 +26,7 @@ Save this whole prompt as CLAUDE.md in the folder root before anything else, so 
 10. Code lives in src/ with type hints, docstrings and a command-line entry point per script; no hard-coded paths or magic numbers (they go in configs/). Notebooks are for exploration only; reported numbers come from scripts. README.md lists the one command that runs each phase.
 11. Honesty first. If no model beats Adamo under fair conditions, say so plainly and report the best attempt. Never tune on the test set, drop inconvenient sectors or seeds, or change the metric after seeing results. If a result looks too good, suspect leakage and check before reporting it.
 12. Checkpoints. At the end of each phase, update reports/REVIEW_PACKET.md, print "CHECKPOINT <n> READY", and stop until I say continue.
+13. Reviewer decisions R-01 … R-11 (reports/DECISIONS.md) are binding. In particular: the only input allowed to come from after t is the planned water volume for the next 24 h (the decision variable); every other Track M input must be known at time ≤ t (R-09).
 
 ## 2. Folder layout
 configs/ · data/interim/ · data/processed/ · data/splits/ · src/data/ · src/features/ · src/models/ · src/evaluation/ · src/viz/ · models/ · reports/figures/ · reports/tables/ · notebooks/ · tests/
@@ -51,7 +52,9 @@ Train nothing in Phase 0.
 - Implement Adamo's model exactly as the paper describes (inputs, target, per-sector setup, hyperparameters, protocol). Where the paper is silent, follow ASSUMPTIONS.md.
 - Implement a naive baseline as the floor (persistence / no change, or the per-sector mean; pick the one that fits the target).
 - Lock the split. If the paper defines one, use it. Otherwise use a chronological 70 / 15 / 15 split per sector with the same cut dates for all sectors. Save it.
+  - **[Replaced by reviewer decision R-03, 2026-12-07]** Track M split = option C: each sector is cut chronologically 70/15/15 within its own irrigation season (up to its last validated event + 24 h), with a 24-h clock gap at each cut. Validation and test must each contain ≥ 3 irrigation events per sector; if not, move that sector's cuts (e.g. 60/20/20) and record it; if still impossible, stop and report, never drop the sector. The post-season dry-down tail is a second, "out-of-season" test set, reported separately and never used for selection. Pooled models exclude from training every row, from any sector, whose timestamp falls inside any sector's validation or test window ± 24 h.
 - If the paper's protocol is not chronological (for example random k-fold over time-series samples), run Adamo's model under the paper's protocol (to compare with the published numbers) and also under our chronological split. Every later comparison is reported under both, and the "better than Adamo" claim must hold under both.
+  - **[Replaced by reviewer decision R-01, 2026-12-07]** Two tracks. Track R = the published files exactly as they are + the paper's CV, used only to reproduce Table 3. Track M = the corrected data (true clock-time 24-h target, fault rule, Sector-5 flow rate 0.4 L/min, pH/EC error codes set to missing) + the option-C split. All model comparisons and the "better than Adamo" verdict use **Track M only**; Track R results are reported but never used for the verdict.
 - Write reports/tables/phase1_reproduction.md: metric | paper value | our reproduction | difference %.
 - If the reproduction differs from the paper by more than 10% (relative) on the main metric, stop and list the likely causes instead of moving on.
 

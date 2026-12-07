@@ -1,0 +1,55 @@
+# Feature sets. Column names are the Track M names built by src/features/trackm.py.
+# Track R uses the published column names, which are the same 15 names (F0).
+
+decision_variable: water_vol_to_24h   # the only input allowed to come from after t (R-09)
+
+# F0 = the paper's 15 inputs (Fig. 7, p. 12; ASSUMPTIONS A-02)
+F0:
+  - soil_moisture
+  - ec
+  - ph
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_0-7cm
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_to_24h
+
+# F2 = inputs the AquaGuard node (or its forecast feed) can supply, no EC (R-06).
+# soil_temperature_7-18cm (ERA5 7-28 cm band) stands in for the node's single 30-cm probe.
+# weather_pressure and weather_wind_speed are FORECAST ONLY (OpenWeatherMap, 3-h steps).
+F2:
+  - soil_moisture
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_to_24h
+
+# F2+EC = F2 plus soil EC (would need an extra probe on the node)
+F2+EC:
+  - soil_moisture
+  - ec
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_to_24h

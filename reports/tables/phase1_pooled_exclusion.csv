@@ -1,0 +1,7 @@
+sector,train_rows,excluded_strict (val+test+dry windows),excluded_inseason (val+test windows)
+1,845,810,810
+2,527,74,74
+3,267,0,0
+4,4339,3987,1303
+5,4389,3112,810
+all,10367,7983,2997

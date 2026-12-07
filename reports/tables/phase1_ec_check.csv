@@ -1,0 +1,6 @@
+sector,moisture_node,ec_node,moisture_readings,ec_readings,pct_moisture_readings_with_ec_within_1s,pct_within_60s,pearson_ec_vs_moisture_same_bin,spearman_ec_vs_moisture_same_bin,n_bins
+1,SUT00001,SNPK00001_CE,10750,15098,90.4,90.4,0.934,0.97,7135
+2,SUT00002,SNPK00002_CE,10487,14101,91.4,91.4,0.95,0.945,9571
+3,SUT00003,SNPK00003_CE,10110,10615,91.6,91.6,0.084,0.087,598
+4,SUT00004,SNPK00004_CE,10936,16160,91.6,91.6,0.554,0.602,9908
+5,SUT00005,SNPK00005_CE,12170,12590,94.7,94.7,0.937,0.867,10650
