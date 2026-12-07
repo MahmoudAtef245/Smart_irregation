@@ -1,0 +1,60 @@
+model,target_type,feature_set,variant,stage,water_check,n_pass,n_fail,fail_sectors,by_sector
+adamo_repro,level,F0,A_per_sector,A,fail,1,2,"S1, S3",S1: fail; S2: cannot be checked; S3: fail; S4: pass; S5: cannot be checked
+dtree,delta,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+dtree,level,F0,A_per_sector,A,fail,2,1,S3,S1: pass; S2: cannot be checked; S3: fail; S4: pass; S5: cannot be checked
+et,delta,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+et,level,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+hgb,delta,F0,A_per_sector,A,fail,2,1,S1,S1: fail; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+hgb,level,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+hgb_mono,delta,F0,A_per_sector,A,pass,3,0,,S1: pass; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+hgb_mono,level,F0,A_per_sector,A,fail,2,1,S1,S1: fail; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+hybrid,delta,F0,A_per_sector,A,pass,3,0,,S1: pass; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+hybrid_v2,delta,F0_h,A_per_sector,C,pass,4,0,,"S1: 0-12h cannot be checked, 12-24h pass; S2: 0-12h cannot be checked, 12-24h pass; S3: 0-12h cannot be checked, 12-24h pass; S4: 0-12h cannot be checked, 12-24h pass; S5: 0-12h cannot be checked, 12-24h cannot be checked"
+hybrid_wt,delta,F0_wt,A_per_sector,C,pass,4,0,,"S1: 0-12h cannot be checked, 12-24h pass; S2: 0-12h cannot be checked, 12-24h pass; S3: 0-12h cannot be checked, 12-24h pass; S4: 0-12h cannot be checked, 12-24h pass; S5: 0-12h cannot be checked, 12-24h cannot be checked"
+knn,delta,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+knn,delta,F1,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+knn,delta,F1,B_pooled,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+knn,delta,F2+EC_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+knn,delta,F2_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+knn,level,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+lasso,delta,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+lasso,delta,F0_wt,A_per_sector,C,fail,0,4,"S1, S2, S3, S4","S1: 0-12h cannot be checked, 12-24h fail; S2: 0-12h cannot be checked, 12-24h fail; S3: 0-12h cannot be checked, 12-24h fail; S4: 0-12h cannot be checked, 12-24h fail; S5: 0-12h cannot be checked, 12-24h cannot be checked"
+lasso,delta,F1,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+lasso,delta,F1,B_pooled,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+lasso,delta,F1_wt,A_per_sector,C,fail,0,4,"S1, S2, S3, S4","S1: 0-12h cannot be checked, 12-24h fail; S2: 0-12h cannot be checked, 12-24h fail; S3: 0-12h cannot be checked, 12-24h fail; S4: 0-12h cannot be checked, 12-24h fail; S5: 0-12h cannot be checked, 12-24h cannot be checked"
+lasso,delta,F2+EC_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+lasso,delta,F2_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+lasso,level,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+lgbm,delta,F0,A_per_sector,A,fail,2,1,S3,S1: pass; S2: cannot be checked; S3: fail; S4: pass; S5: cannot be checked
+lgbm,level,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+lgbm_mono,delta,F0,A_per_sector,A,pass,3,0,,S1: pass; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+lgbm_mono,level,F0,A_per_sector,A,fail,2,1,S1,S1: fail; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+linear,delta,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+linear,level,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+mlp_ts,delta,F0,A_per_sector,C,fail,2,1,S4,S1: pass; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+mlp_ts,level,F0,A_per_sector,C,pass,3,0,,S1: pass; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+persistence,level,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+poly_ridge,delta,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+poly_ridge,level,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+rf,delta,F0,A_per_sector,A,fail,2,1,S1,S1: fail; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+rf,level,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+ridge,delta,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+ridge,delta,F1,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+ridge,delta,F1,B_pooled,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+ridge,delta,F2+EC_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+ridge,delta,F2_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+ridge,level,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+svr,delta,F0,A_per_sector,A,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+svr,delta,F1,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+svr,delta,F1,B_pooled,B,fail,1,2,"S3, S4",S1: pass; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+svr,delta,F2+EC_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+svr,delta,F2_eng,A_per_sector,B,fail,0,3,"S1, S3, S4",S1: fail; S2: cannot be checked; S3: fail; S4: fail; S5: cannot be checked
+svr,level,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+xgb,delta,F0,A_per_sector,A,fail,2,1,S3,S1: pass; S2: cannot be checked; S3: fail; S4: pass; S5: cannot be checked
+xgb,delta,F1,A_per_sector,C,fail,1,2,"S1, S3",S1: fail; S2: cannot be checked; S3: fail; S4: pass; S5: cannot be checked
+xgb,level,F0,A_per_sector,A,fail,1,2,"S1, S4",S1: fail; S2: cannot be checked; S3: pass; S4: fail; S5: cannot be checked
+xgb_mono,delta,F0,A_per_sector,A,fail,2,1,S3,S1: pass; S2: cannot be checked; S3: fail; S4: pass; S5: cannot be checked
+xgb_mono,delta,F0_wt,A_per_sector,C,fail,2,2,"S1, S3","S1: 0-12h cannot be checked, 12-24h fail; S2: 0-12h cannot be checked, 12-24h pass; S3: 0-12h cannot be checked, 12-24h fail; S4: 0-12h cannot be checked, 12-24h pass; S5: 0-12h cannot be checked, 12-24h cannot be checked"
+xgb_mono,delta,F1_wt,A_per_sector,C,fail,1,3,"S1, S3, S4","S1: 0-12h cannot be checked, 12-24h fail; S2: 0-12h cannot be checked, 12-24h pass; S3: 0-12h cannot be checked, 12-24h fail; S4: 0-12h cannot be checked, 12-24h fail; S5: 0-12h cannot be checked, 12-24h cannot be checked"
+xgb_mono,level,F0,A_per_sector,A,fail,2,1,S1,S1: fail; S2: cannot be checked; S3: pass; S4: pass; S5: cannot be checked
+xgb_mono,level,F0_wt,A_per_sector,C,fail,3,1,S1,"S1: 0-12h cannot be checked, 12-24h fail; S2: 0-12h cannot be checked, 12-24h pass; S3: 0-12h cannot be checked, 12-24h pass; S4: 0-12h cannot be checked, 12-24h pass; S5: 0-12h cannot be checked, 12-24h cannot be checked"

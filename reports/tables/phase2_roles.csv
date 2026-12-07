@@ -1,0 +1,6 @@
+role,incumbent_A_B,incumbent_score,best_stage_C,stage_C_score,selected,decision,label
+overall winner,lasso | delta | F0 | per-sector,0.03680807921241369,lasso | delta | F0_wt | per-sector,0.03680807921241369,lasso | delta | F0 | per-sector,kept: Stage C differs by +0.000 (< +0.01),
+best MILP-embeddable,lasso | delta | F0 | per-sector,0.03680807921241369,lasso | delta | F0_wt | per-sector,0.03680807921241369,lasso | delta | F0 | per-sector,kept: Stage C differs by +0.000 (< +0.01),
+best deployable,lasso | delta | F2 | per-sector,0.004227501805656497,none,,lasso | delta | F2 | per-sector,no Stage C qualifier: incumbent kept,
+best decision-usable,lgbm_mono | delta | F0 | per-sector,-0.05074351204187912,hybrid_v2 | delta | F0_h | per-sector,-0.0592859139358215,lgbm_mono | delta | F0 | per-sector,kept: Stage C differs by -0.009 (< +0.01),not better than persistence (R-25: taken to Phase 3 as the most accurate decision-usable model)
+best Adamo (R-18),xgb_mono | level | F0 | per-sector,-0.26965490595794656,xgb_mono | level | F0_wt | per-sector,-0.22765255476319196,xgb_mono | level | F0_wt | per-sector,replaced: Stage C higher by +0.042 (>= 0.01),

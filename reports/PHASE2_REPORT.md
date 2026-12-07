@@ -159,3 +159,157 @@ The finalists are lasso-Δ, ridge-Δ, kNN-Δ and SVR-Δ: the top 4 by score, ref
 - Stage B was restricted to the top 4 of the F0 screen (R-17). All four are linear or kernel models, so no tree ensemble was tried on F1, F2 or F2+EC.
 - The MLP-level result reflects an unscaled target, not the algorithm's potential (Q4).
 - The hybrid follows the R-21 design literally (a from the immediate rise, not tuned). Its failure is a property of that design.
+
+---
+
+# Checkpoint 2.5: Stage C after the Checkpoint-2 review (R-24 … R-28; validation only)
+
+Every Stage C detail was written in DECISIONS D-22 … D-28 and ASSUMPTIONS A-23 … A-25 and committed (`b30ffcd`) **before** any Stage C code ran. The Stage C rows are `p2C-*` in results.csv (level `P2-C`, 210 rows). **The test set was not loaded.** `reports/test_log.csv` still holds only the 12 Phase-1 rows.
+
+## 8. Measured water response by lag (D-23) [phase2_water_lags; figure phase2_response_curve.png]
+
+**Definition.** Rise of the readings after the episode end relative to the pre-episode level, per litre. Median over episodes, with a bootstrap 95 % CI. Train + validation period:
+
+| Sector | Lag 0–12 h: effect per L [95 % CI] | n | Lag 12–24 h: effect per L [95 % CI] | n |
+|---|---|---|---|---|
+| S1 | 0.044 [0.014, 0.091] | 33 | 0.010 [−0.012, 0.021] | 22 |
+| S2 | 0.014 [0.005, 0.057] | 32 | 0.009 [0.000, 0.017] | 24 |
+| S3 | 0.063 [0.004, 0.199] | 24 | 0.031 [−0.020, 0.198] | 23 |
+| S4 | 0.026 [0.006, 0.071] | 78 | −0.003 [−0.057, 0.023] | 49 |
+| S5 | −0.156 [−0.469, −0.039] | 51 | −0.141 [−0.206, 0.000] | 42 |
+
+What this shows:
+- **Water applied in the second half of the 24-h window** (lag 0–12 h before the target) has a measurable positive effect in S1–S4.
+- **Water applied in the first half** (lag 12–24 h) has none that is significant in any sector. By the time of the target, the soil has largely returned to its baseline.
+- This is the physical reason a 24-h water total is a weak input.
+- Per D-27, `water_vol_0_12h` is therefore "cannot be checked" in every sector. `water_vol_12_24h` is checkable in S1–S4.
+
+**Response curve** (training period, for hybrid v2), fitted as r(x) = r0·exp(−x/T) [phase2_response_fit]:
+
+| Sector | r0 | T | Shape used |
+|---|---|---|---|
+| S1 | 0.31 % VWC/L | 0.8 h | own fit |
+| S3 | 0.21 | 3.7 h | own fit |
+| S4 | 0.18 | 6.4 h | own fit |
+| S2, S5 | — | 2.5 h | pooled fit (no detectable own effect; D-23) |
+
+In S5 the binned curve dips to about −1 % VWC per litre 5–15 h after the end. This is the daily drying cycle, not a water effect: S5 episodes are tiny and the baseline is a level, not a trend (A-23).
+
+## 9. Stage C results (R-24) [phase2_stageC]
+
+| Configuration | Label | Score ± seed std | Sectors > 0 | MAE S1 / S2 / S3 / S4 / S5 (% VWC) | Counterpart (score) | Change | Water check |
+|---|---|---|---|---|---|---|---|
+| lasso, Δ, F0_wt | C1 | 0.037 ± 0.000 | 2 | 7.294 / 4.821 / 9.294 / 1.722 / 2.168 | lasso Δ F0 (0.037) | 0.000 | fail |
+| lasso, Δ, F1_wt | C1 | 0.029 ± 0.000 | 2 | 7.351 / 4.819 / 9.581 / 1.722 / 2.168 | lasso Δ F1 (0.035) | −0.006 | fail |
+| xgb_mono, Δ, F0_wt | C1 | −0.002 ± 0.004 | 3 | 7.195 / 5.772 / 10.359 / 1.704 / 2.026 | xgb_mono Δ F0 (−0.046) | +0.044 | fail |
+| xgb, Δ, F1 | C4, added after Checkpoint 2 review | −0.025 ± 0.014 | 3 | 6.979 / 6.482 / 10.714 / 1.654 / 2.037 | xgb Δ F0 (−0.037) | +0.011 | fail |
+| xgb_mono, Δ, F1_wt | C1 | −0.048 ± 0.007 | 3 | 7.003 / 6.234 / 11.913 / 1.645 / 2.100 | xgb_mono Δ F0 (−0.046) | −0.002 | fail |
+| hybrid_v2, Δ, F0_h | C2 | −0.059 ± 0.000 | 3 | 7.166 / 6.937 / 11.061 / 1.615 / 2.144 | hybrid v1 (−0.581) | +0.522 | **pass** |
+| xgb_mono, level, F0_wt | C1, best Adamo with timing | −0.228 ± 0.025 | 2 | 7.210 / 6.497 / 16.452 / 2.237 / 2.077 | xgb_mono level F0 (−0.270) | +0.042 | fail |
+| mlp_ts, level, F0 | C3 | −0.362 ± 0.098 | 0 | 8.649 / 6.954 / 17.528 / 2.273 / 2.654 | mlp level, bug B-01 (−2.622) | +2.260 | **pass** |
+| mlp_ts, Δ, F0 | C3 | −0.396 ± 0.034 | 0 | 9.638 / 8.164 / 15.651 / 2.417 / 2.538 | mlp Δ, bug B-01 (−0.187) | −0.209 | fail |
+| hybrid_wt, Δ, F0_wt | C1 | −0.551 ± 0.000 | 2 | 8.453 / 20.434 / 9.211 / 1.777 / 2.111 | hybrid v1 (−0.581) | +0.029 | **pass** |
+
+Persistence MAE for comparison: 7.803 / 5.583 / 9.240 / 1.715 / 2.151.
+
+What Stage C shows:
+- **Water timing helps the tree models but not the winner.**
+  - XGBoost-Δ improves by 0.044, the Adamo-type XGBoost by 0.042.
+  - The lasso sets both windows to zero, exactly as it zeroed the 24-h total. F0_wt is therefore the same model as F0.
+  - No Stage C model reaches a score above 0.037.
+- **Hybrid v2 fixes the v1 failure.** It scores −0.059 against −0.581.
+  - Tuned `a` is 0.17 / 0.04 / 0.13 / 0.05 / 0.41 per sector. In S1, S3 and S4 this is 0.3–0.6 of the measured lag-0 response r0.
+  - It has the lowest S4 MAE of any configuration (1.615, persistence 1.715).
+  - It is still worse than persistence in S2 and S3.
+- **hybrid_wt repeats the v1 failure in S2** (MAE 20.4). Its fixed S2 coefficient (0.227 % VWC/L for the 12–24 h window) comes from 17 noisy training episodes and overshoots. This is the same design weakness as D-18.
+- **MLP after the fix (B-01).**
+  - The level variant is no longer divergent: −0.362, against −2.622.
+  - It is still the weakest family: 0 of 5 sectors above persistence.
+  - The Δ variant got worse with target scaling (−0.396 vs −0.187).
+- **C4** (XGBoost-Δ on F1) gains 0.011 over F0 and stays below persistence.
+
+## 10. R-25 water check for every configuration (D-27) [phase2_water_check, phase2_water_check_long, phase2_water_checkable]
+
+**Checkable pairs** (measured CI lower bound > 0):
+
+| Input | Checkable in | Cannot be checked |
+|---|---|---|
+| `water_vol_to_24h` | S1, S3, S4 | S2, S5 |
+| `water_vol_12_24h` | S1, S2, S3, S4 | S5 |
+| `water_vol_0_12h` | none | all sectors |
+
+**Configurations that pass (6 of 59):**
+
+| Configuration | Score |
+|---|---|
+| lgbm_mono, Δ, F0 | −0.051 |
+| hybrid_v2, Δ, F0_h | −0.059 |
+| hgb_mono, Δ, F0 | −0.083 |
+| mlp_ts, level, F0 | −0.362 |
+| hybrid_wt, Δ, F0_wt | −0.551 |
+| hybrid v1, Δ, F0 | −0.581 |
+
+**Every configuration with a score ≥ 0 fails.** Their water response is zero or below the threshold in at least one checkable sector. That includes all lasso, ridge, kNN and SVR variants, persistence and the winner.
+
+PDP details of the Phase 3 models, as slope (% VWC per L) and rise over the median episode (% VWC):
+
+| Model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| lasso Δ F0 | 0 / 0.00, **fail** | 0 / 0.00, cannot be checked | 0 / 0.00, **fail** | 0 / 0.00, **fail** | 0 / 0.00, cannot be checked |
+| lasso Δ F2 | 0.0032 / 0.21, **fail** | 0 / 0.00, cannot be checked | 0 / 0.00, **fail** | 0 / 0.00, **fail** | 0 / 0.00, cannot be checked |
+| lgbm_mono Δ F0 | 0.0033 / 1.02, pass | 0.0031 / 0.42, cannot be checked | 0.0092 / 0.58, pass | 0.0054 / 2.50, pass | 0 / 0.00, cannot be checked |
+
+- **xgb_mono level F0_wt**, `water_vol_12_24h`: S1 0.0001 / 0.09 **fail**; S2 1.52 pass; S3 0.66 pass; S4 1.76 pass. `water_vol_0_12h` cannot be checked in any sector.
+- **Adamo reproduction:** S1 0.49 **fail** (threshold 0.5, borderline); S3 0.32 **fail**; S4 1.47 pass.
+
+**Caveat on the passing single-total models.** lgbm_mono and hgb_mono pass with the 24-h total `water_vol_to_24h`. Their monotone constraint guarantees a non-negative slope. Section 8, however, shows the real effect depends on *when* the water is applied, so a positive slope on the 24-h total is necessary but not sufficient for good irrigation decisions.
+
+**Possible causes of S5's missing effect** (R-25; listed, not analysed):
+1. **Flow rate.** 0.4 L/min (R-10) gives a median episode of 6.4 L, about 6 times less than S3/S4 (25.3 L). The expected rise is then below the probe's 1 % VWC resolution.
+2. **Sensor placement.** The probe may sit outside the wetted bulb of the emitter, or deeper than the water front reaches in a short episode. The paper does not state the probe position (not stated in the paper).
+3. **Faulty-reading rows.** S5 has the sawtooth pattern and below-floor readings flagged by the fault rule (A-19). The remaining readings may still hold drift that masks a small rise.
+4. **Daily cycle.** S5's moisture has a strong daily swing (the dip in Fig. `phase2_response_curve`), which is larger than the expected rise of a 6-L episode. The level baseline does not remove it (A-23).
+
+## 11. Roles after the replacement rule and the Phase 3 list (D-28, D-29) [phase2_phase3_list]
+
+| Role | Incumbent (A/B) | Best Stage C | Decision | Selected |
+|---|---|---|---|---|
+| Overall winner | lasso Δ F0 (0.037) | lasso Δ F0_wt (0.037) | kept, +0.000 < 0.01 | **lasso Δ F0, per sector** |
+| Best MILP-embeddable | lasso Δ F0 (0.037) | lasso Δ F0_wt (0.037) | kept | **lasso Δ F0, per sector** |
+| Best deployable | lasso Δ F2 (0.004) | none | kept | **lasso Δ F2, per sector** |
+| Best decision-usable (R-25) | lgbm_mono Δ F0 (−0.051) | hybrid_v2 (−0.059) | kept, −0.009 | **lgbm_mono Δ F0, per sector**: *not better than persistence* |
+| Best Adamo (R-18) | xgb_mono level F0 (−0.270) | xgb_mono level F0_wt (−0.228) | **replaced**, +0.042 ≥ 0.01 | **xgb_mono level F0_wt, per sector** |
+
+**Phase 3 models.** Each is evaluated once in-season and once on the dry-down test (R-28):
+1. lasso Δ F0: overall winner and best MILP-embeddable.
+2. lasso Δ F2: best deployable.
+3. lgbm_mono Δ F0: best decision-usable.
+4. xgb_mono level F0_wt: best Adamo.
+5. persistence.
+
+The Adamo reproduction is reported with its Phase 1 test numbers. It gets no new run.
+
+## 12. Fairness note (R-26) and in-season R² at L3
+
+Adamo's model has real skill **on the paper's target**. On the L0 target (published 24-h row-window mean, paper CV, in-season rows), persistence's R² is far below Adamo's [results.csv L0, cv_oof_pooled, in_season, mean of 5 seeds]:
+
+| R² | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Persistence | −3.008 | −0.687 | −1.317 | −0.572 | −1.365 |
+| Adamo | 0.111 | 0.501 | 0.575 | 0.480 | 0.548 |
+
+Adamo beats persistence in every sector. It loses to persistence only on the **true 24-h point target** (Track M). Our verdict is about that target, which is the quantity the MILP needs (R-01). It is not a claim that the paper's model is poor at the task it was trained for.
+
+At L3 (Track M target, option-C split, validation, in-season) [results.csv L3, val]:
+
+| R² | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Persistence | −0.421 | −0.711 | 0.413 | 0.353 | 0.514 |
+| Adamo reproduction | 0.137 | −1.166 | −0.141 | 0.269 | 0.587 |
+
+On R², Adamo is ahead in S1 and S5 and behind in S2, S3 and S4. On MAE (the primary metric), it is behind persistence in every sector except S1 (7.014 vs 7.803).
+
+## 13. Limitations of Stage C
+- Stage C was one bounded round (R-24). The water-timing inputs were tried only with the configurations the reviewer listed, not with every algorithm.
+- The lag-window effects use a level baseline (A-23). It is biased by the daily cycle, which makes the late lags look weaker than they may be.
+- The decision-usable model's water response is checkable in only 3 sectors (S1, S3, S4); in S2 and S5 its use for decisions is untested.

@@ -1,5 +1,122 @@
 # REVIEW PACKET
 
+## Checkpoint 2.5: bounded Stage C, fourth role, Phase 3 list, validation only (2026-12-07)
+
+Full write-up: **[reports/PHASE2_REPORT.md](PHASE2_REPORT.md) §8–13**. Numbers come from `reports/tables/phase2_stageC`, `phase2_water_lags`, `phase2_water_check`, `phase2_comparison_ABC` and `phase2_phase3_list`. These are generated from `reports/results.csv` (210 new rows, level `P2-C`). **The test set was not touched.** `test_log.csv` still holds only the 12 Phase-1 rows.
+
+### What I did
+- **Recorded R-24 … R-29** in DECISIONS.md and updated CLAUDE.md (rule 13 → R-29, Stage C, the fourth role, Checkpoint 2.5, the Phase 3 guard, the R-29 verdict format).
+- **Wrote the full Stage C design** as D-22 … D-28 and A-23 … A-25, then **committed it before any Stage C code or run** (`b30ffcd`). The code followed in `8253f2e`.
+- **C1 water timing:**
+  - Built `water_vol_0_12h`, `water_vol_12_24h` and hourly `wh_00 … wh_23` from the same grid litres as `water_vol_to_24h`. Tests check that they sum to it exactly and use bins t+1 … t+144 only.
+  - Ran lasso-Δ (F0_wt, F1_wt), XGBoost-Δ with monotone constraints on both windows (F0_wt, F1_wt), the Adamo-type XGBoost (F0_wt) and `hybrid_wt`.
+- **C2 hybrid v2:**
+  - Estimated the measured response per litre by lag from training-period episodes and fitted an exponential decay (figure `phase2_response_curve.png`).
+  - effective_water = Σ_k wh_k·exp(−(23.5 − k)/T). `a` ∈ [0, 1] was tuned with g by Optuna on the inner training folds. No hand-set scale.
+- **C3:** `mlp_ts` = the MLP with a StandardScaler on the target. The old MLP rows are logged as bug **B-01** in the new `reports/BUG_LOG.md`, labelled "superseded (bug B-01)" and kept out of ranking.
+- **C4:** XGBoost-Δ on F1, 50 trials.
+- **Run time:** Stage C took 6.4 min for 50 tasks (estimated 8–12 min). The water check took 1.5 min.
+- **R-25 water check** run on all 59 configurations (A + B + C). Then the D-28 replacement rule was applied mechanically.
+
+### Commands
+```
+.\.venv\Scripts\python.exe -m src.features.water_timing --config configs/phase2.yaml
+.\.venv\Scripts\python.exe -m src.evaluation.water_effect --config configs/phase2.yaml --stage lags
+.\.venv\Scripts\python.exe -m src.models.phase2 --config configs/phase2.yaml --stage C
+.\.venv\Scripts\python.exe -m src.evaluation.water_check --config configs/phase2.yaml
+.\.venv\Scripts\python.exe -m src.models.phase2_final --config configs/phase2.yaml
+```
+`python -m src.run_phase2` now runs Phase 2 and Stage C end to end (cached). Tests: `python -m pytest tests`, 21 passed.
+
+### Stage C results [phase2_stageC]
+
+| Configuration | Score | Sectors > 0 | Change vs counterpart | Water check |
+|---|---|---|---|---|
+| lasso Δ F0_wt (C1) | 0.037 | 2 | 0.000 vs lasso Δ F0 | fail |
+| lasso Δ F1_wt (C1) | 0.029 | 2 | −0.006 vs lasso Δ F1 | fail |
+| xgb_mono Δ F0_wt (C1) | −0.002 | 3 | +0.044 vs xgb_mono Δ F0 | fail |
+| xgb Δ F1 (C4, added after Checkpoint 2 review) | −0.025 | 3 | +0.011 vs xgb Δ F0 | fail |
+| xgb_mono Δ F1_wt (C1) | −0.048 | 3 | −0.002 vs xgb_mono Δ F0 | fail |
+| hybrid_v2 Δ F0_h (C2) | −0.059 | 3 | +0.522 vs hybrid v1 | pass |
+| xgb_mono level F0_wt (C1, best Adamo with timing) | −0.228 | 2 | +0.042 vs xgb_mono level F0 | fail |
+| mlp_ts level F0 (C3) | −0.362 | 0 | +2.260 vs MLP B-01 | pass |
+| mlp_ts Δ F0 (C3) | −0.396 | 0 | −0.209 vs MLP B-01 | fail |
+| hybrid_wt Δ F0_wt (C1) | −0.551 | 2 | +0.029 vs hybrid v1 | pass |
+
+### Measured response by lag [phase2_water_lags]
+- Water in the **second half** of the 24-h window (lag 0–12 h to the target) has a significant positive effect in S1–S4.
+- Water in the **first half** (lag 12–24 h) has no significant effect in any sector. `water_vol_0_12h` is therefore "cannot be checked" everywhere.
+- S5 shows no positive effect at any lag.
+
+### Roles after the replacement rule (R-24, R-25; D-28, D-29) [phase2_phase3_list]
+
+| Role | Selected | Score | Decision |
+|---|---|---|---|
+| Overall winner | lasso Δ F0, per sector | 0.037 | kept (Stage C best +0.000) |
+| Best MILP-embeddable | lasso Δ F0, per sector | 0.037 | kept |
+| Best deployable | lasso Δ F2, per sector | 0.004 | kept (no Stage C qualifier) |
+| **Best decision-usable** | **lgbm_mono Δ F0, per sector** | −0.051 | kept against hybrid_v2 (−0.059). **Not better than persistence** |
+| Best Adamo | **xgb_mono level F0_wt** (Adamo-type XGBoost with water timing) | −0.228 | **replaced** (+0.042 ≥ 0.01) |
+
+**Phase 3 list (R-28):**
+1. lasso Δ F0
+2. lasso Δ F2
+3. lgbm_mono Δ F0
+4. xgb_mono level F0_wt
+5. persistence
+
+Each is evaluated once in-season and once on the dry-down test. The Adamo reproduction reuses its Phase 1 test numbers.
+
+### R-26 fairness note
+- **L0 target (paper's), in-season R²:**
+  - persistence: −3.008 / −0.687 / −1.317 / −0.572 / −1.365;
+  - Adamo: 0.111 / 0.501 / 0.575 / 0.480 / 0.548.
+  - So Adamo has real skill on the paper's target and loses to persistence only on the true 24-h point target.
+- **L3 (Track M, validation) in-season R²:**
+  - persistence: −0.421 / −0.711 / 0.413 / 0.353 / 0.514;
+  - Adamo reproduction: 0.137 / −1.166 / −0.141 / 0.269 / 0.587.
+
+Sources: results.csv, L0 `cv_oof_pooled` / L3 `val`, `in_season`.
+
+### R-27 confirmations
+1. **Input standardisation.** Every linear, ridge, lasso, polynomial-ridge, SVR, kNN, MLP / mlp_ts and hybrid-ridge model is built through `_scaled` in `src/models/zoo.py`: median `SimpleImputer` → `StandardScaler` → estimator. The polynomial model has a second scaler after the expansion.
+   - The pipeline is fitted inside `Candidate.fit`, which only ever receives training rows: inner-fold training rows during tuning (`phase2.tune`), the training split at refit (`phase2.run_task`).
+   - Validation rows are only transformed.
+   - The past-only carry-forward (D-19) is not fitted; it uses earlier rows only.
+   - `mlp_ts` also standardises its target on the same training rows.
+2. **S3 was not left out of the selection score.** Its training split has 267 rows, 51 distinct days and 42 events seen by the rows (50 events start inside its time window), well above the 7-day rule [phase2_low_data_check]. All five sectors are tuned and scored.
+
+### Deviations and new assumptions since Checkpoint 2
+- **A-23:** the lag-window baseline is the pre-episode level, not the 6-h trend.
+- **A-24:** one exponential response shape; the pooled shape is used for S2 and S5.
+- **A-25:** "significantly > 0" = bootstrap CI lower bound > 0.
+- **hybrid_wt** is the C1 hybrid, with its two coefficients fixed from the training lag-window effects (the v1 logic). Hybrid v2 is the separate C2 model.
+
+### Anything suspicious
+- **The winner did not change, and lasso Δ F0_wt is identical to lasso Δ F0.** The penalty zeroes the water windows exactly as it zeroed the 24-h total. Nothing about this is too good; it confirms that the lasso is persistence plus drift and mean reversion.
+- **mlp_ts Δ got worse after the fix** (−0.396 vs −0.187). Same search space and budget; I report it as is.
+- **Adamo reproduction:** fails the water check in S1 by 0.01 % VWC (PDP rise 0.49 against the 0.5 threshold).
+- **lgbm_mono and hgb_mono pass with the 24-h total.** Their monotone constraint forces a non-negative slope, while §8 shows timing matters. Passing is therefore necessary, not sufficient (PHASE2_REPORT §10).
+
+### Possible causes of S5's missing water effect (R-25)
+1. **Low flow rate:** 0.4 L/min, median episode 6.4 L, below the probe's resolution.
+2. **Probe placement:** possibly outside the wetted bulb or deeper than a short episode wets (not stated in the paper).
+3. **Faulty-reading rows:** sawtooth and below-floor readings may leave residual drift.
+4. **Daily cycle:** S5's daily moisture swing is larger than the expected rise.
+
+### Open questions for the reviewer
+- **Q1.** The best-Adamo role moved to `xgb_mono | level | F0_wt` under the replacement rule. That is the paper's model with our water-timing inputs. Should Phase 3 condition (3), "comparison with the paper's value", still refer to the reproduction (Phase 1 test numbers)? My plan is yes.
+- **Q2.** The decision-usable model, lgbm_mono Δ, uses the 24-h total. Hybrid v2 uses the timing and passes in 4 sectors instead of 3, but scores 0.009 lower, so the rule keeps lgbm_mono. I will keep it unless you say otherwise.
+- **Q3.** The Phase 3 guard: I plan a single tag `phase3_final` that allows exactly one run. That run evaluates all five Phase 3 models on both test sets and writes everything to test_log.csv in one call; any later call is refused.
+
+### What I plan next (after approval)
+Phase 3, exactly once:
+1. Retrain the five listed models on train + validation.
+2. Evaluate each in-season and on the dry-down test.
+3. Write the R-29 two-sentence verdicts (block-bootstrap CI, Wilcoxon, sectors won), the figures, the model cards, REPORT.md and DEFENSE_NOTES.md.
+
+---
+
 ## Checkpoint 2: algorithm comparison on Track M, validation only (2026-12-07)
 
 Full write-up: **[reports/PHASE2_REPORT.md](PHASE2_REPORT.md)**. Every number below is copied from `reports/tables/phase2_*`, which are generated from `reports/results.csv` (535 rows `P2-A`, 80 rows `P2-B`). **The test set was not touched:** `test_log.csv` still holds only the 12 Phase-1 Adamo rows.

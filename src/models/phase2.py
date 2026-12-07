@@ -454,9 +454,11 @@ def water_response(cfg: dict, keys: list[tuple]) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------------------------- tables / figures
-FS_NAME = {"F0": "F0", "F1": "F1", "F2_eng": "F2", "F2+EC_eng": "F2+EC"}
-DEPLOYABLE = {"F0": "no (ec, ph, soil temp 0-7 cm)", "F1": "no (ec, ph, soil temp 0-7 cm)",
-              "F2_eng": "yes", "F2+EC_eng": "yes, if an EC probe is added"}
+FS_NAME = {"F0": "F0", "F1": "F1", "F2_eng": "F2", "F2+EC_eng": "F2+EC", "F0_wt": "F0_wt", "F1_wt": "F1_wt",
+           "F0_h": "F0_h"}
+_NOT_DEPLOYABLE = "no (ec, ph, soil temp 0-7 cm)"
+DEPLOYABLE = {"F0": _NOT_DEPLOYABLE, "F1": _NOT_DEPLOYABLE, "F2_eng": "yes", "F2+EC_eng": "yes, if an EC probe is added",
+              "F0_wt": _NOT_DEPLOYABLE, "F1_wt": _NOT_DEPLOYABLE, "F0_h": _NOT_DEPLOYABLE}
 
 
 def comparison(cfg: dict, stages: list[str]) -> pd.DataFrame:

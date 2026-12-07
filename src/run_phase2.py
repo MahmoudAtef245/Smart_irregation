@@ -1,7 +1,9 @@
 """Run Phase 2 end to end (validation only; the test set is never loaded).
 
 Steps: R-20 event-response figure and water-effect estimate -> F1 engineered features ->
-R-14 low-data check -> Stage-A timing pilot -> Stage A -> Stage B -> tables and figures.
+R-14 low-data check -> Stage-A timing pilot -> Stage A -> Stage B -> tables and figures ->
+Stage C (R-24): water-timing inputs, lag effects and response curve, the fixed Stage C run list,
+the R-25 water check of every configuration, the roles and the Phase 3 list (Checkpoint 2.5).
 Each (configuration, sector) task is cached in data/interim/phase2/, so a re-run resumes.
 
 Usage::
@@ -12,9 +14,9 @@ from __future__ import annotations
 
 import argparse
 
-from src.evaluation import water_effect
-from src.features import engineered
-from src.models import phase2
+from src.evaluation import water_check, water_effect
+from src.features import engineered, water_timing
+from src.models import phase2, phase2_final
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -28,6 +30,11 @@ def main(argv: list[str] | None = None) -> None:
     engineered.main(c)
     for stage in ("lowdata", "pilot", "A", "B"):
         phase2.main(c + ["--stage", stage])
+    water_timing.main(c)
+    water_effect.main(c + ["--stage", "lags"])
+    phase2.main(c + ["--stage", "C"])
+    water_check.main(c)
+    phase2_final.main(c)
 
 
 if __name__ == "__main__":
