@@ -190,6 +190,8 @@ AquaGuard node: soil moisture at 10/30/60 cm, soil temperature, air temperature 
 | `water_vol_past_4h` | **yes** | From the controller |
 | `water_vol_to_24h` (w_s) | **yes** | It is the decision itself (planned volume) |
 
+> **Updated at Checkpoint 1 (R-06).** Pressure and wind speed are *forecast only*; the node has one soil-temperature probe at 30 cm, which `soil_temperature_7-18cm` (ERA5 7–28 cm band) stands in for; moisture is a root-zone weighted mean of 10/30/60 cm (A-16). F2 and F2+EC are defined in `configs/features.yaml` and PHASE1_REPORT §2.4. The dataset's EC is bulk EC from the moisture probe (PHASE1_REPORT §2.3). The paragraph below is the Checkpoint-0 proposal, kept for the record.
+
 The F2 (deployable) set will therefore exclude `ec` and `ph`, and also exclude `weather_pressure`, `weather_wind_speed` and `soil_temperature_7-18cm` unless the reviewer confirms the forecast feed and probe depths (REVIEW_PACKET open question).
 
 ## 8. Consequences for Phase 1 (for the reviewer to decide)

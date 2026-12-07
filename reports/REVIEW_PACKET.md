@@ -1,5 +1,188 @@
 # REVIEW PACKET
 
+## Checkpoint 1: Adamo reproduced; ladder L0–L3; one test evaluation (2026-12-07)
+
+Full write-up: **[reports/PHASE1_REPORT.md](PHASE1_REPORT.md)**. Every number below is copied from `reports/tables/phase1_*` (generated from `reports/results.csv` and `reports/test_log.csv`).
+
+> **R-08: Adamo's f_s is a regressor** (p. 8, Sec. 4.3: "training f_s as a regressor rather than a classifier is a structural requirement of the EDML paradigm"). MAE and R² are computed on its continuous output. F1-macro and Accuracy are computed after mapping the prediction and the target to the five Table-2 classes. **Primary metric = MAE (% VWC) on Track M** (D-07).
+
+### What was done
+- Recorded R-01 … R-11 in DECISIONS.md and updated CLAUDE.md (option-C split, two tracks, rule 13).
+- **Track M build** (`src/data/build_trackm.py`, `src/data/faults.py`, `src/features/trackm.py`):
+  - true clock-time 24-h target, with nothing imputed;
+  - one fault rule for all sectors (R-04, A-19);
+  - pH/EC error codes set to missing;
+  - S5 water at 0.4 L/min;
+  - ERA5 weather lagged 1 h;
+  - built from the merged layer, which gives the most valid pairs (32,713 vs 30,786).
+- **Option-C split locked** (`src/data/split.py` → `data/splits/`). The 24-h gaps, the ≥ 3-event check and the pooled-exclusion flags are all saved. S3 needed 50/25/25.
+- **Ladder L0–L3** for Adamo (per-sector XGBoost, defaults, monotone +1 on water) and persistence (`src/models/ladder.py`):
+  - 5 fold seeds at L0–L2;
+  - 975 rows appended to `reports/results.csv`.
+- **The one allowed test evaluation of Adamo:** in-season test and dry-down test, 12 rows in `reports/test_log.csv`. A guard in code refuses a second run (D-12), and it did.
+- Checked the R-06 EC question, built the input-availability table, and defined F2 / F2+EC.
+- Water-response PDPs per sector (R-09) and an F1-definition diagnostic.
+- 13 pytest tests:
+  - the target builder;
+  - the split: order, 24-h gaps, no training or validation target inside the next split, pooled exclusion, purging;
+  - no future values in features, except the decision variable.
+- New assumptions A-12 … A-22; decisions D-07 … D-13. Status of A-01 … A-11 updated.
+- No new package was installed.
+
+### Commands to reproduce
+```powershell
+.\.venv\Scripts\python.exe -m src.run_phase1 --config configs/phase1.yaml        # Track M, split, ladder, F1 diagnostic (~3 min)
+.\.venv\Scripts\python.exe -m src.models.ladder --config configs/phase1.yaml --stage test    # ran once; now refuses (rule 2)
+.\.venv\Scripts\python.exe -m src.models.ladder --config configs/phase1.yaml --stage tables  # rebuild tables from the logs
+.\.venv\Scripts\python.exe -m pytest tests
+```
+
+### Key tables
+
+**Reproduction of Table 3 at L0** [phase1_reproduction]. Values are ours (paper Table 3, p. 11), mean over 5 seeds:
+
+| Sector | MAE | R² | F1-macro | Accuracy |
+|---|---|---|---|---|
+| 1 | 1.195 (1.71) | 0.958 (0.89) | 0.918 (0.97) | 0.925 (0.95) |
+| 2 | 0.752 (0.60) | 0.970 (0.99) | 0.910 (0.97) | 0.944 (0.96) |
+| 3 | 5.225 (3.69) | 0.575 (0.65) | 0.481 (0.66) | 0.701 (0.76) |
+| 4 | 1.755 (2.07) | 0.909 (0.92) | 0.587 (0.92) | 0.847 (0.87) |
+| 5 | 1.940 (2.08) | 0.983 (0.98) | 0.944 (0.98) | 0.939 (0.95) |
+
+- **Gaps above 10 %:** MAE in S1 (−30 %, ours better), S2 (+25 %), S3 (+42 %) and S4 (−15 %, ours better); R² in S3 (−11.5 %); F1 in S3 (−27 %) and S4 (−36 %).
+- **19 of the 20 paper values lie inside our per-fold range** (5 folds × 5 seeds) [phase1_L0_fold_spread]. The exception is S4 F1, explained by the dataset having 13 Saturation rows against 5 % in Fig. 5.
+- Per-sector explanations are in PHASE1_REPORT §3. **No bug is suspected**, so per R-11 we continue.
+
+**Ladder, MAE (% VWC)** [phase1_ladder]. Bold marks the better of Adamo and persistence:
+
+| Sector | L0 Adamo | L0 persist. | L1 Adamo | L2 Adamo | L2 persist. | L3 val Adamo | L3 val persist. |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.195 | 3.304 | 2.017 | 2.160 | **1.812** | **7.014** | 7.803 |
+| 2 | 0.752 | 1.938 | 0.940 | 0.934 | **0.776** | 7.416 | **5.583** |
+| 3 | 5.225 | 13.272 | 9.377 | 7.148 | **6.123** | 15.850 | **9.240** |
+| 4 | 1.755 | 3.190 | 2.278 | 3.137 | **2.521** | 2.282 | **1.715** |
+| 5 | 1.940 | 4.040 | 2.653 | 4.194 | **3.587** | 2.536 | **2.151** |
+| all | 1.516 | 3.349 | 2.149 | 2.666 | **2.223** | 3.863 | **3.030** |
+
+At L1, purging removes 18.8 / 15.3 / 77.0 / 16.5 / 17.8 % of the training rows.
+
+**R² of L0 Adamo, all rows vs in-season rows only** [phase1_r2_season]:
+
+| | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| All rows | 0.958 | 0.970 | 0.575 | 0.909 | 0.983 |
+| In-season rows | 0.111 | 0.501 | 0.575 | 0.480 | 0.548 |
+
+**One-time test of Adamo (trained on train + validation, seed 42)** [test_log.csv, phase1_adamo]:
+
+| Sector | In-season test MAE (n) | Dry-down test MAE (n) | Dry-down bias |
+|---|---|---|---|
+| 1 | 7.761 (189) | 24.538 (5,406) | +24.538 |
+| 2 | 8.414 (117) | 29.133 (7,954) | +29.133 |
+| 3 | 12.925 (134) | 11.541 (1) | −11.541 |
+| 4 | 3.005 (960) | 18.906 (2,623) | +18.906 |
+| 5 | 2.372 (967) | 43.521 (1,316) | +43.521 |
+| all | 3.955 (2,367), R² 0.750 | 27.240 (17,300) | +27.239 |
+
+**Split and events** [phase1_events_per_split]. Rows, with events seen by rows (A-21) in brackets:
+
+| Sector | Ratios | Train | Val | Test | Dry-down test |
+|---|---|---|---|---|---|
+| 1 | 70/15/15 | 845 | 157 (8) | 189 (6) | 5,406 |
+| 2 | 70/15/15 | 527 | 108 (43) | 117 (79) | 7,954 |
+| 3 | 50/25/25 | 267 | 129 (14) | 134 (4) | 1 |
+| 4 | 70/15/15 | 4,339 | 821 (10) | 960 (6) | 2,623 |
+| 5 | 70/15/15 | 4,389 | 849 (7) | 967 (7) | 1,316 |
+
+**Pooled exclusion** [phase1_pooled_exclusion]. Training rows removed:
+- strict (validation, test and dry-down windows ± 24 h): **7,983 of 10,367**;
+- in-season windows only: **2,997**;
+- S1 loses 810 of 845 either way.
+
+**Fault rule** [phase1_fault_counts]. Flagged readings out of all readings:
+
+| Sector | Flagged / readings | Main causes |
+|---|---|---|
+| S1 | 2,790 / 10,743 | mostly out-of-range codes |
+| S2 | 129 / 10,475 | — |
+| S3 | 8,687 / 10,100 | 8,538 exact zeros after the probe failed |
+| S4 | 551 / 10,922 | — |
+| S5 | 3,100 / 12,166 | 1,221 spikes from the 97 % sawtooth band, 958 below the 5 % floor in the September dry-down |
+
+The 5 % floor is below the 0.1 % quantile of positive readings in S1, S2 and S4 (9, 7 and 41).
+
+**EC** [phase1_ec_check]:
+- 90.4–94.7 % of moisture readings have an EC reading from the same probe within 1 s.
+- Pearson EC vs moisture: 0.934 / 0.950 / 0.084 / 0.554 / 0.937 for S1–S5.
+- So the EC column is bulk EC from the moisture probe, almost a copy of moisture in S1, S2 and S5. This explains its top rank in Fig. 7.
+
+**Water PDP** [phase1_water_pdp]:
+- Adamo's curves are non-decreasing in all 10 panels (Track R and Track M).
+- On Track M, a full day's maximum water moves predicted moisture by 1.15 to 6.62 points.
+- The unconstrained diagnostic XGBoost falls somewhere along the curve in every panel: by up to 13.75 points (Track R S3), and by 0.387 to 1.940 points on Track M.
+
+### New figures
+- `reports/figures/phase1_ladder_mae.png/.pdf`: MAE from L0 to L3 per sector, Adamo vs persistence, with paper Table 3 markers.
+- `reports/figures/phase1_fault_rule.png/.pdf`: every reading per sector, coloured by fault flag, with counts.
+- `reports/figures/phase1_water_pdp.png/.pdf`: predicted moisture against planned water, monotone Adamo vs unconstrained XGBoost, Track R and Track M.
+
+### Deviations from the paper and new assumptions since Checkpoint 0
+- Track M departs from the paper on purpose (R-01, R-02, R-04, R-05, R-10): true 24-h point target, fault rule, error codes set to missing, S5 at 0.4 L/min, and weather lagged 1 h (A-14). The paper uses the value at t.
+- Purged CV (L1, L2) is not in the paper (A-12).
+- S3 uses 50/25/25 instead of 70/15/15 (R-03 allows this).
+- New assumptions: A-12 … A-22 (CV settings, centred cleaning filters only select rows, weather lag, day_period edges, AquaGuard moisture mapping, target tolerance order, timing convention, fault-rule parameters, season end, event counting, test-model training set).
+- New decisions: D-07 … D-13.
+- The Phase-0 plan proposed a per-sector training-mean baseline as well. It was dropped in favour of persistence only (R-11, D-08).
+
+### What looks suspicious (and what was checked)
+1. **Persistence beats Adamo on Track M** at L2 in every sector and at L3 in 4 of 5. Checks:
+   - persistence is the same code at L0, where Adamo beats it 2–3×;
+   - L0 reproduces Table 3;
+   - L1 persistence equals L0 persistence exactly (same target, no training).
+   
+   We read it as a real property of the true 24-h point target: soil moisture changes little in 24 h outside irrigation days. It is not a pipeline bug.
+2. **Our L0 MAE beats the paper in S1 (−30 %) and S4 (−15 %).** A result that looks too good is supposed to be suspected. Checks:
+   - L0 uses the paper's own (leaky) protocol, and purging alone (L1) raises S1 MAE to 2.017;
+   - the paper value lies inside our fold range.
+3. **Dry-down test failure.** Bias equals MAE: Adamo over-predicts on average by 18.9 to 43.5 points in S1, S2, S4 and S5, and bias = MAE means every row is over-predicted. Trees cannot predict below the targets they were trained on.
+4. **The monotone constraint hides confounding rather than removing it.** Without it, more water predicts *lower* moisture in every sector, because irrigation was triggered by dry soil.
+5. **L3 R² is unstable on small validation sets:** S2 −1.166 with 108 rows, S1 0.137 with 157 rows. The validation windows are short and low-variance. This is another reason to select on MAE.
+6. **S3 test has 4 events and only 17 rows with planned water > 0.** S3 test results will be noisy.
+7. **The fault-rule step order was changed once before any training** (D-11).
+
+### Open questions for the reviewer
+- **Q1. Pooled exclusion: strict or in-season?**
+  - Strict (validation, test and dry-down windows ± 24 h) leaves 2,384 of 10,367 pooled training rows.
+  - In-season (validation and test windows) leaves 7,370.
+  - We propose **in-season** for training and selecting pooled models. The dry-down test of pooled models would be reported with a note that other sectors' contemporaneous rows were in training.
+- **Q2. Phase-2 selection rule** (to be written in DECISIONS before training). We propose:
+  - the **unweighted mean over the 5 sectors of the per-sector validation MAE**, so that S4 and S5 do not dominate;
+  - ties within 1 std over seeds go to the MILP-embeddable, then the simpler model;
+  - pooled-row MAE reported as secondary.
+- **Q3. Inner CV for tuning.** TimeSeriesSplit inside each sector's training split, with **3 folds and a 24-h gap**. S3 has only 267 training rows, so 5 folds would leave fewer than 50 rows per inner fold. Acceptable?
+- **Q4. Dry-down in training.** We plan to keep dry-down rows out of training and selection everywhere, as R-03 says. Confirm that no Phase-2 variant may train on them. That would be the only way to fix the dry-down failure, and it would remove the out-of-season test.
+- **Q5. Sequence models** (Phase 2 item 11). We recommend **not** adding TensorFlow:
+  - the in-season training sets are 267–4,389 rows per sector with many gaps;
+  - F1 lag features give the same past-only history to every model.
+- **Q6. Compute budget.** The candidates × {A, B} × {F0, F1, F2, F2+EC} × 50 trials × 5 seeds will exceed 30 minutes in total. We propose running each feature set as a separate command and will give a time estimate before the first long run. Is there a preferred order (F0 first)?
+
+### Plan for Phase 2 (after "continue")
+1. Write D-14 in DECISIONS.md: primary metric MAE, secondary metrics, and the selection rule (Q2).
+2. `src/features/f1.py`: past-only engineered features, with tests. Candidates:
+   - moisture lags at 10 min, 1 h, 3 h, 6 h and 24 h;
+   - rolling means and slopes;
+   - time since the last irrigation;
+   - litres applied in the past 24 h;
+   - hour and day of year (sin/cos).
+3. `src/models/zoo.py` with the 14 candidates, plus monotone XGBoost, LightGBM and HistGB (R-09).
+4. Preprocessing per R-05: native NaN for trees; past-only forward fill, then the training median, for the other models.
+5. `src/models/tune.py`: Optuna, 50 trials or 10 min per model, inner TimeSeriesSplit on train only. Score on validation over 5 seeds.
+6. Outputs: `reports/tables/phase2_comparison.{md,csv}`, the bar chart with error bars, the model × sector error heatmap, and the water PDP of every monotone candidate.
+7. Select the overall winner, the best MILP-embeddable model and the best F2 model. No test-set access.
+
+---
+
+
 ## Checkpoint 0: paper read, data audited (2026-12-07)
 
 ### What was done
