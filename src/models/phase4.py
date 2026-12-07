@@ -78,7 +78,9 @@ def track_r_data(cfg: dict, s: int, fs: str) -> dict[str, Any]:
         else:
             cache.parent.mkdir(parents=True, exist_ok=True)
             e = track_r_engineered(cfg, s, d)
-            e.to_csv(cache, index=False)
+            tmp = cache.with_suffix(f".{os.getpid()}.tmp")       # atomic write: no reader sees a partial file
+            e.to_csv(tmp, index=False)
+            tmp.replace(cache)
         d = pd.concat([d, e[ENG_FEATURES]], axis=1)
     n = len(d)
     ts = d["ts"].to_numpy()
@@ -270,6 +272,8 @@ def run_tasks(cfg: dict, level: str, tasks: list[dict]) -> None:
             raise SystemExit(f"stage {level} is already running (PID {pid}); see {plog}")
     lock.write_text(f"{os.getpid()} {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
     try:
+        for s_, fs_ in sorted({(t["s"], t["fs"]) for t in tasks}):   # build feature caches before the workers start
+            track_r_data(cfg, s_, fs_)
         done = set(read_tasks(cfg, level).get("key", pd.Series(dtype=str)))
         todo = [t for t in tasks if task_key(t) not in done]
         n_all, n_done = len(tasks), len(tasks) - len(todo)
