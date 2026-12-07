@@ -58,3 +58,32 @@ engineered:
   lag_carry_hours: 2          # a lag uses the last reading at most 2 h older than t - lag
   min_readings_24h: 3
   hours_since_cap: 240
+
+# ---------------------------------------------------------------------------------------------
+# Stage C (R-24 .. R-28; DECISIONS D-22 .. D-28), fixed before any Stage C run
+water_lags:                       # D-23: measured response by lag after the episode end
+  baseline_hours: 3.0             # baseline = median reading in [start - 3 h, start)
+  min_baseline_readings: 2
+  windows: {lag_0_12h: [0, 12], lag_12_24h: [12, 24]}   # hours after episode end, [lo, hi)
+  min_window_readings: 2
+  curve_hours: 24                 # response curve: 1-h bins 0 .. 23 after the episode end
+  curve_min_episodes: 3
+  tau_bounds_hours: [0.5, 72.0]   # r(x) = r0 * exp(-x / T), r0 >= 0
+# which measured effect makes a water input checkable (D-27): input -> lag window ("immediate" = R-20 D-16)
+water_check_lag: {water_vol_to_24h: immediate, water_vol_0_12h: lag_12_24h, water_vol_12_24h: lag_0_12h}
+stage_C:
+  timeout_s: 600
+  hybrid_v2_a_range: [0.0, 1.0]   # % VWC per lag-0 litre (D-24)
+  runs:                           # D-26: algo, target, feature set, trials, label
+    - [lasso, delta, F0_wt, 20, C1]
+    - [lasso, delta, F1_wt, 50, C1]
+    - [xgb_mono, delta, F0_wt, 20, C1]
+    - [xgb_mono, delta, F1_wt, 50, C1]
+    - [xgb_mono, level, F0_wt, 20, "C1 best-Adamo with timing"]
+    - [hybrid_wt, delta, F0_wt, 20, C1]
+    - [hybrid_v2, delta, F0_h, 20, C2]
+    - [mlp_ts, level, F0, 20, C3]
+    - [mlp_ts, delta, F0, 20, C3]
+    - [xgb, delta, F1, 50, "C4 added after Checkpoint 2 review"]
+  replacement_margin: 0.01        # R-24
+superseded: {mlp: "superseded (bug B-01)"}   # excluded from ranking and selection (D-25)

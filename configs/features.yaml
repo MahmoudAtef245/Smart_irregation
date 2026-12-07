@@ -190,3 +190,102 @@ F2+EC_eng:
   - temp_mean_24h
   - radiation_mean_24h
   - rain_mean_24h
+
+# ---- Stage C (D-22): planned water split by time window (C1) or by hour (C2, hybrid v2 only) ----
+# F0_wt / F1_wt = F0 / F1 with water_vol_to_24h replaced by water_vol_0_12h + water_vol_12_24h
+# F0_h = F0 + hourly planned water wh_00..wh_23 (hybrid_v2 never gives water_vol_to_24h or wh_* to g)
+F0_wt:
+  - soil_moisture
+  - ec
+  - ph
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_0-7cm
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_0_12h
+  - water_vol_12_24h
+F1_wt:
+  - soil_moisture
+  - ec
+  - ph
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_0-7cm
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_0_12h
+  - water_vol_12_24h
+  - sm_lag_1h
+  - sm_lag_3h
+  - sm_lag_6h
+  - sm_lag_24h
+  - sm_diff_1h
+  - sm_diff_6h
+  - sm_diff_24h
+  - sm_mean_6h
+  - sm_mean_24h
+  - sm_min_24h
+  - sm_max_24h
+  - sm_trend_6h
+  - hours_since_irrigation
+  - water_vol_past_24h
+  - hour_sin
+  - hour_cos
+  - doy_sin
+  - doy_cos
+  - temp_mean_24h
+  - radiation_mean_24h
+  - rain_mean_24h
+F0_h:
+  - soil_moisture
+  - ec
+  - ph
+  - weather_temp
+  - weather_humidity
+  - weather_rain
+  - weather_pressure
+  - weather_wind_speed
+  - weather_radiation
+  - soil_temperature_0-7cm
+  - soil_temperature_7-18cm
+  - quarter
+  - day_period
+  - water_vol_past_4h
+  - water_vol_to_24h
+  - wh_00
+  - wh_01
+  - wh_02
+  - wh_03
+  - wh_04
+  - wh_05
+  - wh_06
+  - wh_07
+  - wh_08
+  - wh_09
+  - wh_10
+  - wh_11
+  - wh_12
+  - wh_13
+  - wh_14
+  - wh_15
+  - wh_16
+  - wh_17
+  - wh_18
+  - wh_19
+  - wh_20
+  - wh_21
+  - wh_22
+  - wh_23

@@ -19,11 +19,13 @@ train + validation (used for the Stage-B water-response column).
 Usage:
     python -m src.evaluation.water_effect --config configs/phase2.yaml --stage explore
     python -m src.evaluation.water_effect --config configs/phase2.yaml --stage estimate
+    python -m src.evaluation.water_effect --config configs/phase2.yaml --stage lags      (Stage C, D-23)
 """
 from __future__ import annotations
 
 import argparse
 import json
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -216,17 +218,178 @@ def estimate(cfg: dict) -> pd.DataFrame:
     return res
 
 
+# --------------------------------------------------------------------------------------------- Stage C (D-23)
+def _baseline(m: pd.Series, start: pd.Timestamp, hours: float, step: int, min_n: int) -> float | None:
+    pre = m.loc[start - pd.Timedelta(hours=hours):start - pd.Timedelta(minutes=step)].dropna()
+    return float(pre.median()) if len(pre) >= min_n else None
+
+
+def _window(m: pd.Series, r: Any, lo: float, hi: float) -> pd.Series:
+    """Readings in [end + lo, end + hi) that come before the next episode starts."""
+    w_lo, w_hi = r.end + pd.Timedelta(hours=lo), r.end + pd.Timedelta(hours=hi)
+    if pd.notna(r.next_start):
+        w_hi = min(w_hi, r.next_start)
+    w = m.loc[w_lo:w_hi].dropna()
+    return w[(w.index >= w_lo) & (w.index < w_hi)]
+
+
+def lag_effects(m: pd.Series, ep: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Per episode: per-litre rise vs the pre-episode level in each lag window and 1-h bin (D-23)."""
+    wl, step = cfg["water_lags"], cfg["sampling_minutes"]
+    out = []
+    for r in ep.itertuples():
+        if r.litres <= 0:
+            continue
+        base = _baseline(m, r.start, wl["baseline_hours"], step, wl["min_baseline_readings"])
+        if base is None:
+            continue
+        rec = {"start": r.start, "end": r.end, "litres": r.litres}
+        for name, (lo, hi) in wl["windows"].items():
+            w = _window(m, r, lo, hi)
+            rec[name] = float(np.median(w.to_numpy(float) - base)) / r.litres \
+                if len(w) >= wl["min_window_readings"] else np.nan
+        for h in range(wl["curve_hours"]):
+            w = _window(m, r, h, h + 1)
+            rec[f"bin_{h:02d}"] = float(np.median(w.to_numpy(float) - base)) / r.litres if len(w) else np.nan
+        out.append(rec)
+    return pd.DataFrame(out)
+
+
+def fit_decay(x: np.ndarray, y: np.ndarray, bounds: list[float]) -> tuple[float, float]:
+    """Least-squares r0 * exp(-x / T) with r0 >= 0 and T in bounds; returns (r0, T)."""
+    from scipy.optimize import curve_fit
+    p0 = (max(float(y[0]), 1e-3), float(np.clip(6.0, *bounds)))
+    try:
+        (r0, T), _ = curve_fit(lambda xx, a, tt: a * np.exp(-xx / tt), x, y, p0=p0,
+                               bounds=([0.0, bounds[0]], [np.inf, bounds[1]]), maxfev=20000)
+    except (RuntimeError, ValueError):
+        return 0.0, np.nan
+    return float(r0), float(T)
+
+
+def binned_curve(eff: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Median per-litre rise per 1-h bin over episodes; bins with too few episodes are dropped."""
+    wl = cfg["water_lags"]
+    rows = []
+    for h in range(wl["curve_hours"]):
+        v = eff[f"bin_{h:02d}"].dropna().to_numpy(float) if len(eff) else np.array([])
+        if len(v) >= wl["curve_min_episodes"]:
+            rows.append({"bin": h, "x_h": h + 0.5, "median_per_litre": float(np.median(v)),
+                         "q25": float(np.quantile(v, 0.25)), "q75": float(np.quantile(v, 0.75)), "n_episodes": len(v)})
+    return pd.DataFrame(rows, columns=["bin", "x_h", "median_per_litre", "q25", "q75", "n_episodes"])
+
+
+def lags(cfg: dict) -> None:
+    """Lag-window effects (train, train + val) and the training-period response curve + fit (D-23)."""
+    we, wl = cfg["water_effect"], cfg["water_lags"]
+    events = load_events(cfg)
+    ends = period_ends(cfg)
+    step = cfg["sampling_minutes"]
+    r20 = pd.read_csv(cfg["paths"]["tables_dir"] / "phase2_water_effect.csv").set_index(["sector", "period"])
+    rows, curves, train_eff = [], [], {}
+    for s in cfg["sectors"]:
+        m = cleaned_moisture(cfg, s)
+        ep = episodes(events, s, litres_grid(cfg, s), we["merge_gap_hours"], step)
+        eff = lag_effects(m, ep, cfg)
+        for period in ("train", "trainval"):
+            for name, (lo, hi) in wl["windows"].items():
+                inside = eff["end"] + pd.Timedelta(hours=hi) < ends[s][period]
+                x = eff.loc[inside, name].dropna().to_numpy(float)
+                lo_ci, hi_ci = bootstrap_ci(x, we["n_boot"], cfg["seed"])
+                rows.append({"sector": s, "period": period, "window": name, "episodes_used": len(x),
+                             "median_effect_per_litre": float(np.median(x)) if len(x) else np.nan,
+                             "ci95_lo": lo_ci, "ci95_hi": hi_ci,
+                             "significant_gt0": bool(len(x) >= 2 and lo_ci > 0)})
+        tr = eff[eff["end"] + pd.Timedelta(hours=wl["curve_hours"]) < ends[s]["train"]]
+        train_eff[s] = tr
+        curves.append(binned_curve(tr, cfg).assign(sector=str(s)))
+    curves.append(binned_curve(pd.concat(train_eff.values(), ignore_index=True), cfg).assign(sector="pooled"))
+    curve = pd.concat(curves, ignore_index=True)
+
+    fits = {}
+    for key, c in curve.groupby("sector"):
+        r0, T = fit_decay(c["x_h"].to_numpy(float), c["median_per_litre"].to_numpy(float), wl["tau_bounds_hours"]) \
+            if len(c) >= 2 else (0.0, np.nan)
+        fits[key] = (r0, T)
+    own_ok = [fits[str(s)][1] for s in cfg["sectors"] if fits.get(str(s), (0, np.nan))[0] > 0]
+    fit_rows = []
+    for s in cfg["sectors"]:
+        detect = bool(r20.loc[(s, "train"), "ci95_lo"] > 0)
+        r0, T = fits.get(str(s), (0.0, np.nan))
+        if detect and r0 > 0:
+            used, src = T, "own fit"
+        elif fits["pooled"][0] > 0:
+            used, src = fits["pooled"][1], "pooled fit (no detectable own effect)" if not detect else "pooled fit (own fit r0 = 0)"
+        else:
+            used, src = float(np.median(own_ok)), "median of sector fits"
+        fit_rows.append({"sector": s, "own_r0_per_litre": r0, "own_T_hours": T, "r20_train_ci_excludes_0": detect,
+                         "T_used_hours": used, "shape_source": src,
+                         "bins_used": int((curve["sector"] == str(s)).sum())})
+    fit_rows.append({"sector": "pooled", "own_r0_per_litre": fits["pooled"][0], "own_T_hours": fits["pooled"][1],
+                     "bins_used": int((curve["sector"] == "pooled").sum())})
+    fit_t = pd.DataFrame(fit_rows)
+    res = pd.DataFrame(rows)
+    P = cfg["paths"]
+    res.to_csv(P["tables_dir"] / "phase2_water_lags.csv", index=False)
+    curve.to_csv(P["tables_dir"] / "phase2_response_curve.csv", index=False)
+    fit_t.to_csv(P["tables_dir"] / "phase2_response_fit.csv", index=False)
+    md = ["# Stage C: measured water response by lag (definitions: DECISIONS D-23, A-23, A-25)\n",
+          "Effect = median over readings in the lag window (after the episode end, before the next episode) of "
+          "reading − pre-episode level (median of the 3 h before the start), divided by the litres; median over "
+          "episodes, percentile-bootstrap 95 % CI. `significant_gt0` = CI lower bound > 0 (A-25).\n",
+          "## Lag windows\n", df_to_markdown(res.round(5)),
+          "\n## Response curve fit r(x) = r0 · exp(−x / T), training period (hybrid v2 shape)\n",
+          df_to_markdown(fit_t.round(4)), ""]
+    (P["tables_dir"] / "phase2_water_lags.md").write_text("\n".join(md), encoding="utf-8")
+    response_figure(cfg, curve, fit_t)
+    print(res.round(4).to_string())
+    print(fit_t.round(4).to_string())
+
+
+def response_figure(cfg: dict, curve: pd.DataFrame, fit_t: pd.DataFrame) -> None:
+    """Binned per-litre response (median, IQR) per sector with the fitted decay and the shape used."""
+    from src.viz import style
+    import matplotlib.pyplot as plt
+    style.apply_style()
+    keys = [str(s) for s in cfg["sectors"]] + ["pooled"]
+    fig, axes = plt.subplots(1, len(keys), figsize=(17, 3.4))
+    ft = fit_t.set_index(fit_t["sector"].astype(str))
+    xx = np.linspace(0, cfg["water_lags"]["curve_hours"], 200)
+    for ax, k in zip(axes, keys):
+        c = curve[curve["sector"] == k]
+        col = style.SECTOR_COLORS[int(k)] if k != "pooled" else style.INK
+        if len(c):
+            ax.fill_between(c["x_h"], c["q25"], c["q75"], color=col, alpha=0.18, lw=0)
+            ax.plot(c["x_h"], c["median_per_litre"], "o", color=col, ms=3.5, label="bin median (IQR band)")
+        r0, T = ft.loc[k, "own_r0_per_litre"], ft.loc[k, "own_T_hours"]
+        if r0 > 0:
+            ax.plot(xx, r0 * np.exp(-xx / T), color=col, lw=2, label=f"fit: r0={r0:.3f}, T={T:.1f} h")
+        ax.axhline(0, color=style.AXIS, lw=0.8)
+        title = "Pooled (all sectors)" if k == "pooled" else f"Sector {k}"
+        sub = "" if k == "pooled" else f"\nshape used: T = {ft.loc[k, 'T_used_hours']:.1f} h ({ft.loc[k, 'shape_source'].split(' (')[0]})"
+        ax.set_title(title + sub, loc="left", fontsize=8.5)
+        ax.set_xlabel("Hours after episode end (h)")
+        ax.legend(fontsize=6.5, frameon=False, loc="upper right")
+    axes[0].set_ylabel("Moisture rise per litre\n(% VWC per L)")
+    fig.suptitle("Measured soil-moisture response to one litre vs hours since irrigation, training-period episodes "
+                 "(D-23)", x=0.01, ha="left", fontsize=10)
+    fig.tight_layout()
+    style.save(fig, cfg["paths"]["figures_dir"] / "phase2_response_curve", dpi=cfg["figure_dpi"], pdf=True)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/phase2.yaml")
-    ap.add_argument("--stage", choices=["explore", "estimate"], required=True)
+    ap.add_argument("--stage", choices=["explore", "estimate", "lags"], required=True)
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     set_seeds(cfg["seed"])
     if args.stage == "explore":
         explore(cfg)
-    else:
+    elif args.stage == "estimate":
         estimate(cfg)
+    else:
+        lags(cfg)
 
 
 if __name__ == "__main__":

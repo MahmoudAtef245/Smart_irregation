@@ -5,6 +5,7 @@ Stages
     pilot   : time 2 random Optuna trials per configuration on the largest sector -> Stage-A estimate
     A       : screen. Every algorithm x {level, delta} x F0, per sector, 20 trials, plus the hybrid (R-17)
     B       : finalists. Top 4 Stage-A configurations on F1, F2, F2+EC (per sector) and pooled (F1), 50 trials
+    C       : the bounded Stage C of R-24 (run list in configs/phase2.yaml stage_C, DECISIONS D-26)
     tables  : selection tables and figures from the cached task results
 
 Every (configuration, sector) task is cached in data/interim/phase2/<stage>/ so a stage can resume.
@@ -14,6 +15,7 @@ Usage:
     python -m src.models.phase2 --config configs/phase2.yaml --stage lowdata
     python -m src.models.phase2 --config configs/phase2.yaml --stage pilot
     python -m src.models.phase2 --config configs/phase2.yaml --stage A
+    python -m src.models.phase2 --config configs/phase2.yaml --stage C
 """
 from __future__ import annotations
 
@@ -62,10 +64,11 @@ def ff_view(d: pd.DataFrame, cols: list[str], max_hours: float) -> pd.DataFrame:
 def sector_data(cfg: dict, s: int, feats: list[str], asg: pd.DataFrame) -> dict[str, Any]:
     """Train / validation views of one sector. Test rows never leave this function."""
     d = load_trackm(cfg, s)
-    eng_p = cfg["paths"]["processed_dir"] / f"trackM_eng_sector{s}.csv"
-    if any(f not in d.columns for f in feats) and eng_p.exists():
-        e = pd.read_csv(eng_p, parse_dates=["ts"])
-        d = d.merge(e, on="ts", how="left")
+    for extra in ("eng", "wtime"):                          # D-20 engineered, D-22 water timing
+        p = cfg["paths"]["processed_dir"] / f"trackM_{extra}_sector{s}.csv"
+        if any(f not in d.columns for f in feats) and p.exists():
+            e = pd.read_csv(p, parse_dates=["ts"])
+            d = d.merge(e[[c for c in e.columns if c == "ts" or c not in d.columns]], on="ts", how="left")
     a = asg[asg["sector"] == s][["ts", "split", "pooled_excluded_inseason"]]
     d = d.merge(a, on="ts", how="left")
     d = d[d["split"].isin(KEEP_SPLITS)].sort_values("ts").reset_index(drop=True)
@@ -103,13 +106,30 @@ def water_coeffs(cfg: dict) -> dict[int, float]:
     return {int(s): float(max(0.0, v)) if pd.notna(v) else 0.0 for s, v in t.items()}
 
 
+def hybrid_terms(cfg: dict, algo: str, sector: int | str) -> dict[str, Any]:
+    """Fixed water terms of the hybrids for one sector (D-18, D-24); empty for other algorithms."""
+    if algo == "hybrid":
+        a_map = water_coeffs(cfg)
+        return {"a": float(np.mean(list(a_map.values()))) if sector == "all" else a_map[int(sector)]}
+    if algo == "hybrid_wt":
+        t = pd.read_csv(cfg["paths"]["tables_dir"] / "phase2_water_lags.csv")
+        t = t[(t["sector"] == int(sector)) & (t["period"] == "train")].set_index("window")["median_effect_per_litre"]
+        lag = {v: k for k, v in cfg["water_check_lag"].items()}           # window -> input
+        return {"a_vec": {lag[w]: float(max(0.0, v)) if pd.notna(v) else 0.0 for w, v in t.items()}}
+    if algo == "hybrid_v2":
+        f = pd.read_csv(cfg["paths"]["tables_dir"] / "phase2_response_fit.csv")
+        f = f[f["sector"].astype(str) == str(sector)].iloc[0]
+        return {"tau": float(f["T_used_hours"])}
+    return {}
+
+
 def fit_predict(c: Candidate, data: dict, tr: np.ndarray, te: np.ndarray) -> np.ndarray:
     c.fit(data["Xraw"].iloc[tr], data["Xff"].iloc[tr], data["y"][tr])
     return c.predict(data["Xraw"].iloc[te], data["Xff"].iloc[te])
 
 
 def tune(cfg: dict, algo: str, target: str, feats: list[str], data: dict, a: float, trials: int,
-         timeout: float) -> tuple[dict, int, float]:
+         timeout: float, hyb: dict | None = None) -> tuple[dict, int, float]:
     """Optuna TPE on the inner folds of the training rows; returns best params, trials run, best inner MAE."""
     d = data["df"]
     folds = inner_folds(d["ts"], d["target_ts"], data["tr"], cfg["inner_cv"]["n_chunks"],
@@ -119,7 +139,7 @@ def tune(cfg: dict, algo: str, target: str, feats: list[str], data: dict, a: flo
         p = suggest(trial, algo)
         maes = []
         for tr, va in folds:
-            c = Candidate(algo, target, p, feats, seed=cfg["seed"], a=a)
+            c = Candidate(algo, target, p, feats, seed=cfg["seed"], a=a, **{k: v for k, v in (hyb or {}).items() if k != "a"})
             try:
                 pr = fit_predict(c, data, tr, va)
             except Exception:                                    # a failing setting is just a bad trial
@@ -135,12 +155,15 @@ def tune(cfg: dict, algo: str, target: str, feats: list[str], data: dict, a: flo
 
 
 def run_task(cfg: dict, stage: str, algo: str, target: str, fs: str, variant: str, sector: int | str,
-             tune_it: bool, trials: int, timeout: float) -> dict:
+             tune_it: bool, trials: int, timeout: float, note: str = "") -> dict:
     """Tune (or use fixed params), refit on train, score on validation over seeds. Cached on disk."""
     cache = cfg["paths"]["interim_dir"] / "phase2" / stage / f"{algo}__{target}__{fs}__{variant}__s{sector}.pkl"
     if cache.exists():
         return joblib.load(cache)
     set_seeds(cfg["seed"])
+    if "stage_C" in cfg:                                   # search range of hybrid_v2's a lives in the config
+        import src.models.zoo as zoo
+        zoo.HYBRID_V2_A_RANGE = tuple(cfg["stage_C"]["hybrid_v2_a_range"])
     feats = feature_sets(cfg)[fs]
     asg = assignments(cfg)
     a_map = water_coeffs(cfg)
@@ -153,17 +176,18 @@ def run_task(cfg: dict, stage: str, algo: str, target: str, fs: str, variant: st
         a = a_map[int(sector)]
     if algo == "hybrid" and variant == "B_pooled":
         a = float(np.mean(list(a_map.values())))
+    hyb = {k: v for k, v in hybrid_terms(cfg, algo, sector).items() if k != "a"}
     if algo in ("persistence", "adamo_repro"):
         params, n_trials, best_inner, tuned = {}, 0, np.nan, False
     elif tune_it:
-        params, n_trials, best_inner = tune(cfg, algo, target, feats, data, a, trials, timeout)
+        params, n_trials, best_inner = tune(cfg, algo, target, feats, data, a, trials, timeout, hyb)
         tuned = True
     else:
         params, n_trials, best_inner, tuned = dict(cfg["fixed_params"][algo]), 0, np.nan, False
     seeds = [cfg["seed"]] if algo in DETERMINISTIC else cfg["seeds_eval"]
     rows, preds = [], []
     for seed in seeds:
-        c = Candidate(algo, target, params, feats, seed=seed, a=a, adamo_params=cfg["adamo_xgb"])
+        c = Candidate(algo, target, params, feats, seed=seed, a=a, adamo_params=cfg["adamo_xgb"], **hyb)
         tf = time.time()
         c.fit(data["Xraw"].iloc[data["tr"]], data["Xff"].iloc[data["tr"]], data["y"][data["tr"]])
         fit_s = time.time() - tf
@@ -177,7 +201,9 @@ def run_task(cfg: dict, stage: str, algo: str, target: str, fs: str, variant: st
             rows.append({"stage": stage, "model": algo, "target_type": target, "feature_set": fs, "variant": variant,
                          "sector": int(s), "seed": seed, "eval": "val", "subset": "in_season",
                          "tuned": tuned, "n_trials": n_trials, "best_inner_MAE": best_inner,
-                         "params": json.dumps(params), "hybrid_a": a if algo == "hybrid" else np.nan,
+                         "params": json.dumps(params), "hybrid_a": a if algo == "hybrid" else
+                         (params.get("a", np.nan) if algo == "hybrid_v2" else np.nan),
+                         "hybrid_terms": json.dumps(hyb) if hyb else "", "note": note,
                          "fit_time_s": fit_s, "infer_time_per_sample_s": inf_s} | mt)
         preds.append(pd.DataFrame({"ts": dv["ts"].to_numpy(), "sector": dv["sector"].to_numpy(), "seed": seed,
                                    "y": data["y"][data["va"]], "pred": pr}))
@@ -321,6 +347,17 @@ def stage_a(cfg: dict) -> None:
     tasks.sort(key=lambda t: (order.get(t["algo"], 9), -int(t["sector"] in (4, 5))))
     run_stage(cfg, "A", tasks)
 
+
+def stage_c(cfg: dict) -> None:
+    """R-24 bounded Stage C (D-26): the fixed run list of configs/phase2.yaml, per sector."""
+    tuned = tuned_sectors(cfg)
+    sC = cfg["stage_C"]
+    tasks = [{"algo": a, "target": t, "fs": fs, "variant": "A_per_sector", "sector": s, "tune_it": tuned[s],
+              "trials": int(n), "timeout": sC["timeout_s"], "note": label}
+             for a, t, fs, n, label in sC["runs"] for s in cfg["sectors"]]
+    order = {"mlp_ts": 0, "xgb": 1, "xgb_mono": 2}
+    tasks.sort(key=lambda x: (order.get(x["algo"], 9), -x["trials"], -int(x["sector"] in (4, 5))))
+    run_stage(cfg, "C", tasks)
 
 
 # --------------------------------------------------------------------------------------------- selection
@@ -573,7 +610,7 @@ def tables(cfg: dict, stages: list[str]) -> None:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/phase2.yaml")
-    ap.add_argument("--stage", choices=["lowdata", "pilot", "A", "B", "tablesA", "tables"], required=True)
+    ap.add_argument("--stage", choices=["lowdata", "pilot", "A", "B", "C", "tablesA", "tables"], required=True)
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     set_seeds(cfg["seed"])
@@ -587,6 +624,8 @@ def main(argv: list[str] | None = None) -> None:
     elif args.stage == "B":
         stage_b(cfg)
         tables(cfg, ["A", "B"])
+    elif args.stage == "C":
+        stage_c(cfg)
     elif args.stage == "tablesA":
         tables(cfg, ["A"])
     else:
