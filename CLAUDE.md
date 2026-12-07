@@ -26,7 +26,7 @@ Save this whole prompt as CLAUDE.md in the folder root before anything else, so 
 10. Code lives in src/ with type hints, docstrings and a command-line entry point per script; no hard-coded paths or magic numbers (they go in configs/). Notebooks are for exploration only; reported numbers come from scripts. README.md lists the one command that runs each phase.
 11. Honesty first. If no model beats Adamo under fair conditions, say so plainly and report the best attempt. Never tune on the test set, drop inconvenient sectors or seeds, or change the metric after seeing results. If a result looks too good, suspect leakage and check before reporting it.
 12. Checkpoints. At the end of each phase, update reports/REVIEW_PACKET.md, print "CHECKPOINT <n> READY", and stop until I say continue.
-13. Reviewer decisions R-01 … R-29 (reports/DECISIONS.md) are binding. In particular: the only input allowed to come from after t is the planned water for the next 24 h (the decision variable; from R-24 it may be split by time window or by hour); every other Track M input must be known at time ≤ t (R-09).
+13. Reviewer decisions R-01 … R-34 (reports/DECISIONS.md) are binding. In particular: the only input allowed to come from after t is the planned water for the next 24 h (the decision variable; from R-24 it may be split by time window or by hour); every other Track M input must be known at time ≤ t (R-09).
 
 ## 2. Folder layout
 configs/ · data/interim/ · data/processed/ · data/splits/ · src/data/ · src/features/ · src/models/ · src/evaluation/ · src/viz/ · models/ · reports/figures/ · reports/tables/ · notebooks/ · tests/
@@ -99,6 +99,9 @@ Select three models: the overall winner (best validation primary metric), the be
 ### Phase 3: final evaluation of the winner → CHECKPOINT 3
 - Retrain the three selected models on train + validation with the chosen hyperparameters and evaluate each once on the test set (logged), next to Adamo's reproduced model and the naive baseline.
   - **[Replaced by reviewer decision R-28, 2026-12-07]** Evaluate every model on the Checkpoint-2.5 list once on the in-season test set and once on the dry-down test set. The Adamo reproduction reuses its Phase 1 test numbers. The test guard is extended to allow exactly one Phase 3 run.
+  - **[Added by reviewer, R-30 … R-32, 2026-12-07]** The Phase 3 list is frozen (phase2_phase3_list.md) plus hybrid v2, "reported, no role" (R-31); roles cannot change after the test. One run (phase_tag `phase3`): retrain on train + validation with frozen hyperparameters and the 24-h gap, save every test prediction to data/processed/phase3_test_predictions.csv, and compute every metric, CI, test and figure afterwards from that file without re-predicting. Borderline water-check cases are shown as "borderline".
+  - **[Added by reviewer, R-33]** REPORT.md sections: 1 Purpose · 2 Data · 3 Reproduction of Adamo (approximate) · 4 Audit of the published setup (ladder, R-26) · 5 Methods (with the commit hash that fixed each pre-set rule) · 6 Results (validation, then test; R-29 verdict) · 7 Water response · 8 Error analysis · 9 Limitations · 10 Implications for AquaGuard and next steps. Model cards state the water-check status per sector; DEFENSE_NOTES.md includes the five questions listed in R-33.
+  - **[Added by reviewer, R-34]** data/processed is committed; check the dataset licence before pushing to any public remote.
 - Metrics, overall and per sector: every prediction metric the paper reports, plus RMSE, MAE, R², MAPE (skip if values are near zero), maximum absolute error and bias (mean error); per horizon step if the forecast is multi-step.
 - The "better than Adamo" verdict requires all of:
   (1) lower primary error than the reproduced Adamo model on the same test data;

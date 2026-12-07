@@ -39,3 +39,7 @@ Phase-1 steps one by one (what `src.run_phase1` runs):
 - [reports/REVIEW_PACKET.md](reports/REVIEW_PACKET.md): the reviewer's entry point at each checkpoint.
 - [reports/PHASE1_REPORT.md](reports/PHASE1_REPORT.md): reproduction and the L0–L3 ladder.
 - [reports/PAPER_SPEC.md](reports/PAPER_SPEC.md), [reports/DATA_AUDIT.md](reports/DATA_AUDIT.md), [reports/ASSUMPTIONS.md](reports/ASSUMPTIONS.md), [reports/DECISIONS.md](reports/DECISIONS.md).
+
+## Data licence and attribution
+
+The files in `data/interim/` and `data/processed/` are derived from the dataset *"Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)"*, version 1.0, Mendeley Data, released under the **Creative Commons Attribution 4.0 International (CC BY 4.0)** licence (see the dataset's `LICENSE.txt`). The dataset accompanies Adamo, Colizzi, Dimauro, Guerriero and Lomonte, "Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions", *Smart Agricultural Technology* 15 (2026) 102558. Our derived files (cleaning, features, splits, predictions) are changes made by this project. The dataset README's contributor list and DOI were still placeholders in our copy; complete the credit line with them before any public release.
