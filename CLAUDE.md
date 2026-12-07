@@ -26,7 +26,7 @@ Save this whole prompt as CLAUDE.md in the folder root before anything else, so 
 10. Code lives in src/ with type hints, docstrings and a command-line entry point per script; no hard-coded paths or magic numbers (they go in configs/). Notebooks are for exploration only; reported numbers come from scripts. README.md lists the one command that runs each phase.
 11. Honesty first. If no model beats Adamo under fair conditions, say so plainly and report the best attempt. Never tune on the test set, drop inconvenient sectors or seeds, or change the metric after seeing results. If a result looks too good, suspect leakage and check before reporting it.
 12. Checkpoints. At the end of each phase, update reports/REVIEW_PACKET.md, print "CHECKPOINT <n> READY", and stop until I say continue.
-13. Reviewer decisions R-01 … R-23 (reports/DECISIONS.md) are binding. In particular: the only input allowed to come from after t is the planned water volume for the next 24 h (the decision variable); every other Track M input must be known at time ≤ t (R-09).
+13. Reviewer decisions R-01 … R-29 (reports/DECISIONS.md) are binding. In particular: the only input allowed to come from after t is the planned water for the next 24 h (the decision variable; from R-24 it may be split by time window or by hour); every other Track M input must be known at time ≤ t (R-09).
 
 ## 2. Folder layout
 configs/ · data/interim/ · data/processed/ · data/splits/ · src/data/ · src/features/ · src/models/ · src/evaluation/ · src/viz/ · models/ · reports/figures/ · reports/tables/ · notebooks/ · tests/
@@ -92,9 +92,13 @@ Tuning: Optuna (or grid search) inside TimeSeriesSplit on the training split onl
 Write reports/tables/phase2_comparison.md and .csv: model | variant | feature set | validation primary metric (mean ± std) | secondary metrics | fit time | inference time per sample | MILP-embeddable (yes/no and how: linear models, trees, tree ensembles and ReLU networks can be encoded; RBF-SVR, kNN and LSTM cannot) | deployable on AquaGuard inputs (yes/no).
 Figures: bar chart of the validation primary metric with error bars; heatmap of error by model × sector.
 Select three models: the overall winner (best validation primary metric), the best MILP-embeddable model, and the best deployable-only (F2) model. Write the reasoning in DECISIONS.md. Do not touch the test set; wait for review.
+  - **[Added by reviewer, R-24, 2026-12-07]** One bounded Stage C after Checkpoint 2, fully specified in DECISIONS.md before any run (Stage A-type runs 20 trials, Stage B-type 50; every result reported; nothing else changes on validation afterwards): C1 water-timing inputs (planned water in 0–12 h and 12–24 h), C2 hybrid v2 (measured response curve, a ≥ 0 fitted in the training CV), C3 MLP with standardised target (the earlier MLP run is logged as a fixed bug), C4 XGBoost-Δ on F1. **Replacement rule:** a Stage C model replaces a current selection only if its selection score is higher by at least 0.01.
+  - **[Added by reviewer, R-25]** Fourth selection: the **best decision-usable model** = highest selection score among models that pass the water check. Water inputs must have a positive PDP slope at every lag where the measured response is significantly above zero; sectors / lags with no detectable effect are "cannot be checked", not "pass". If no decision-usable model has skill > 0, the most accurate one still goes to Phase 3, labelled so.
+  - **[Added by reviewer, R-28]** CHECKPOINT 2.5 after Stage C: list the Phase 3 models (overall winner, best MILP-embeddable, best deployable, best decision-usable, persistence, best Adamo version) and stop before the test set.
 
 ### Phase 3: final evaluation of the winner → CHECKPOINT 3
 - Retrain the three selected models on train + validation with the chosen hyperparameters and evaluate each once on the test set (logged), next to Adamo's reproduced model and the naive baseline.
+  - **[Replaced by reviewer decision R-28, 2026-12-07]** Evaluate every model on the Checkpoint-2.5 list once on the in-season test set and once on the dry-down test set. The Adamo reproduction reuses its Phase 1 test numbers. The test guard is extended to allow exactly one Phase 3 run.
 - Metrics, overall and per sector: every prediction metric the paper reports, plus RMSE, MAE, R², MAPE (skip if values are near zero), maximum absolute error and bias (mean error); per horizon step if the forecast is multi-step.
 - The "better than Adamo" verdict requires all of:
   (1) lower primary error than the reproduced Adamo model on the same test data;
@@ -103,6 +107,7 @@ Select three models: the overall winner (best validation primary metric), the be
   (3) a comparison with the paper's reported value (marked "indicative" if the protocols differ);
   (4) the number of sectors in which the winner beats Adamo.
   State the verdict in one plain sentence.
+  **[Replaced by reviewer decision R-29, 2026-12-07]** The verdict is two sentences, each with the moving-block bootstrap 95 % CI of the MAE difference, a Wilcoxon signed-rank test on per-sector errors and the number of sectors won: (a) winner vs best Adamo; (b) winner vs persistence. If (b) is not significant, write "not distinguishable from persistence".
 - Figures in reports/figures/ as PNG (300 dpi) and PDF, with units on every axis, readable fonts, colour-blind-safe colours and one consistent style:
   a) For every paper figure that concerns the prediction model, make the equivalent for our winner, with Adamo's reproduced model alongside. Map them in reports/FIGURE_MAP.md: paper Fig. n → our file.
   b) Also: predicted vs actual scatter with the y = x line (one panel per sector); actual vs winner vs Adamo time-series overlay on the test period, per sector; residual histogram; residuals vs predicted; error per sector; error vs horizon (if multi-step); permutation importance and a SHAP summary (tree models); learning curve (error vs training-set size); final model-comparison bar chart with error bars.

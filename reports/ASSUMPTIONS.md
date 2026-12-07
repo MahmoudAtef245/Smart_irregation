@@ -40,3 +40,11 @@ Status update at Checkpoint 1 (2026-12-07): A-01 and A-04 are now *Track R only*
 | A-21 | active | **"≥ 3 irrigation events" (R-03)** is counted as events whose start falls in (t, t + 24 h] for at least one row t of the split. These are events the model must anticipate through `water_vol_to_24h`. The count of events starting inside the split's time window is reported next to it | An event the rows never "see" adds nothing to the evaluation of the water response | Events starting inside the window only (S1 validation would then have 5, not 8) |
 | A-22 | active | **The single Phase-1 test model** is Adamo trained on train ∪ validation, including the gap rows between them, restricted to t < cut2 − 24 h and target time < cut2. One seed (42) | Rule 2 allows one test evaluation; the fixed paper model needs no tuning; using all pre-test data is the standard final refit | Train only (as at L3); 5 seeds |
 
+
+## Added in Stage C (written before any Stage C run)
+
+| ID | Status | What | Why | Alternative |
+|---|---|---|---|---|
+| A-23 | active | **Lag-window baseline = pre-episode level** (median of [start − 3 h, start)), not the D-16 6-h trend | Extrapolating a 6-h trend 12–24 h ahead amplifies noise. A level baseline is biased by the daily moisture cycle and by drying; drying pushes the late-lag effect towards zero or below, so it makes "significantly > 0" harder (conservative for checkability) | The same clock time on the previous day as baseline (removes the daily cycle; needs a clean previous day, so fewer episodes) |
+| A-24 | active | **Response shape for hybrid v2 = one exponential decay** r0·exp(−x/T) per sector, with the pooled shape for sectors without a detectable effect (D-23) | The explore figure shows a jump that fades in 6–12 h; one exponential has 2 parameters and is stable with few episodes per lag bin | Non-parametric (binned medians, interpolated): noisier, gaps where bins have < 3 episodes |
+| A-25 | active | **"Significantly above zero"** (R-25) = the percentile-bootstrap 95 % CI of the median per-litre effect has a lower bound > 0 | Same statistic as R-20 | A one-sided test at 5 % (slightly more permissive) |
