@@ -32,25 +32,37 @@ The project's rules (CLAUDE.md) and the reviewer's binding decisions R-01 … R-
 
 ## 2 Data
 
-**Source.** The dataset published with the paper: folder `Soil Moisture, Irrigation Actuator and Weather Dat/`, licence CC BY 4.0 (dataset `README.md`, `LICENSE.txt`). It contains:
+**Source.** The dataset published with the paper: folder `Soil Moisture, Irrigation Actuator and Weather Dat/`, licence CC BY 4.0 (stated in the dataset `README.md` §9; our copy has no `LICENSE.txt`). Attribution and our changes are listed in `data/README.md`. It contains:
 - raw sensor and valve logs (`01_raw_data/`);
 - the authors' processed files (`02_processed_data/`);
 - their scripts (`03_code/`).
 
 It is used read-only. Every derived file is in `data/interim/` and `data/processed/`. The full audit is in `reports/DATA_AUDIT.md`.
 
+**Dataset version.**
+- The public record is "Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation", Mendeley Data, **Version 2**, published 14 September 2026, DOI 10.17632/c837v6p8ph.2.
+- The paper's data-availability statement (p. 16), and its Sec. 4.1 (pp. 7–8), cite **10.17632/c837v6p8ph** without a version number.
+- Our copy's README says **"Version: 1.0"**, with publication date 07/08/2026, the day the paper was received (7 August 2026, p. 1). Its DOI field is still a placeholder.
+- Our copy's content matches the Version 2 description: 33,259 rows per sector on the 10-min grid, and 789 events in `final_irrigation_events.csv`.
+- So the label says V1 while the counts match V2. Whether V1 and V2 contain different data cannot be told without the V2 files, which have not been downloaded.
+
+**Site and crops: the record's wording vs the paper's.**
+- *The record* describes one season (February–September 2025) at "a farm in Arnesano (Lecce, Italy)". Its five sectors are open-field tomato ×2, potted tomato, zucchini and blueberry, with weather from ERA5 reanalysis. Our copy's README says "an IoT-instrumented open-field and greenhouse farm".
+- *The paper* calls the site a "multi-sector greenhouse" in its title and throughout (e.g. p. 7, Fig. 3).
+- So the record calls S1 and S2 open-field tomato, where the paper calls the whole facility a greenhouse. This chapter keeps the paper's term in its title, because it reproduces the paper, but the crop and site descriptions below follow the record.
+
 **Size and dates.**
 - The merged layer is a regular 10-min grid from 2025-02-09 00:00 to 2025-09-27 23:00 (33,259 rows per sector) [DATA_AUDIT §2].
 - The paper describes "March 2025 to October 2025, … approximately 200 days" (p. 7).
 - Five sectors:
 
-| Sector | Crop and substrate |
-|---|---|
-| S1 | Tomato, sandy clay loam |
-| S2 | Tomato, sandy clay loam |
-| S3 | Tomato, soilless pot |
-| S4 | Zucchini, sandy clay loam |
-| S5 | Blueberry, sandy clay loam |
+| Sector | Record's wording | Paper's wording (p. 7, Table 1; soil type) |
+|---|---|---|
+| S1 | Open-field tomato | Tomato, sandy clay loam (greenhouse) |
+| S2 | Open-field tomato | Tomato, sandy clay loam (greenhouse) |
+| S3 | Potted tomato | Tomato, soilless (pot) |
+| S4 | Zucchini | Zucchini, sandy clay loam |
+| S5 | Blueberry | Blueberry, sandy clay loam |
 
 - The last validated irrigation event per sector:
 
@@ -496,7 +508,8 @@ The MILP uses *f_s* to ask: "if I give this sector W litres, where will its mois
 - **Plausibility flag** (R-39). In sectors with no detectable event effect, a response larger than the largest 95 % CI upper bound measured in any sector is "implausible". The bounds are 0.530 per L for the immediate effect, 0.199 for lag 0–12 h and 0.198 for lag 12–24 h; all three come from S3.
   - **No pair is flagged.**
   - M6 in S5 responds 0.083 % VWC per L with water spread over the 12–24 h window, and 0.336 per L for a last-hour pulse. Both are below those bounds.
-  - It is still about three times S5's own upper bound for the immediate effect (0.113), and S5's measured effect at lag 0–12 h is significantly *negative* ([−0.469, −0.039]). The rule compares with the most responsive sector (S3, a soilless pot), so it is lenient here.
+  - **Relative to S5's own bound** (R-39 note) [phase3_water_check_refit, `ratio_pulse_to_own_bound`]: the pulse response is **2.97 ×** S5's own 95 % CI upper bound for the immediate effect (0.336 vs 0.113 per L). The window ratio is undefined, because S5's own bound at lag 0–12 h is negative: its measured effect, [−0.469, −0.039], is significantly *negative*.
+  - **Weakness of the rule.** The cross-sector maximum is set by S3, a potted, soilless sector with a different growing medium. The limit is therefore too loose for the soil sectors. The literal result, "within measured range", is kept and was not relabelled after the outcome was seen.
   - **Cause: unexplained.** On S5's training rows, the 24-h change is +0.167 % VWC on average when water is planned in the last 12 h and −0.242 when it is not. However, the least-squares slope of the 24-h change on M6's effective-water term is only 0.018 per weighted litre, against M6's a = 0.412. The training rows therefore do not explain the size of a.
   - A possible reason, *not tested*: a was tuned jointly with g on small S5 water volumes (median episode 6.4 L), where the inner-CV accuracy hardly depends on a.
 - **No model in this study is both more accurate than persistence and physically usable for deciding water.** M3 is the best compromise found: it passes in every checkable sector and is 0.381 % VWC worse than persistence on the in-season test.
@@ -567,6 +580,9 @@ Source: [phase3_error_analysis; figures `phase3_timeseries.png`, `phase3_residua
 2. **Change the decision model, not just the regressor.** Water given early in the window (0–12 h after the decision, i.e. more than 12 h before the target reading) has no detectable effect at t + 24 h (§7). The irrigation decision should be planned in shorter windows (for example 6 h), each with its own response, or with a shorter target horizon. This matches how drip pulses actually act.
 3. **Collect data that separates cause from effect.** On the AquaGuard field node, schedule a small number of planned irrigation pulses that do not depend on the current moisture (randomised timing and volume, within agronomic limits). Even a few weeks of such data would give an unconfounded water-response estimate per sector.
 4. **Deployable inputs are enough.** The best deployable model (M2, node inputs only) is close to M1 (4.450 vs 4.112 on test). pH and EC add little, which favours a cheap node.
+   - **Caveat: the weather inputs in this dataset are ERA5 reanalysis** (via the Open-Meteo archive, interpolated to the site coordinates), **not on-site sensors** (dataset README §3; the record's description).
+   - "Deployable" here means the node could supply the same *kind* of input. A node's own air-temperature, humidity, rain and radiation sensors would measure the field microclimate, which can differ from reanalysis. A forecast feed would add its own errors.
+   - Models trained on ERA5 inputs must therefore be re-checked on node-measured weather before deployment.
 5. **Detect the dry-down.** All learned models fail when irrigation stops. A rule-based "no irrigation planned → use persistence or a drying curve" switch, or an explicit drying-rate feature, should be added before deployment.
 6. **Revisit sequence models only with live data.** LSTM, GRU and 1D-CNN models were ruled out here (R-16) because the in-season series are short and gappy. They become reasonable once AquaGuard has months of continuous, gap-free logs per field.
 7. **Re-validate on Egyptian field data before any claim of transfer.** The pipeline (`src/`, `configs/`) can be re-run on new data with one command per phase (README.md).

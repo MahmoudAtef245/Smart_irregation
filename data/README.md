@@ -6,20 +6,28 @@ The files in `data/processed/`, `data/splits/` and (untracked) `data/interim/` a
 
 | Item | Value |
 |---|---|
-| Title | *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)* |
-| Version | 1.0 (dataset README, date of publication 07/08/2026) |
-| Publisher | Mendeley Data |
-| Authors | **Not stated in our copy.** The dataset README's "Contributors" and "How to cite" fields read "[TO BE COMPLETED]". |
-| DOI or link | **Not stated in our copy.** The README's DOI field reads "[assigned by Mendeley Data on publication]". |
-| Associated publication | Adamo, Colizzi, Dimauro, Guerriero, Lomonte, "Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions", *Smart Agricultural Technology* 15 (2026) 102558. |
+| Title (public record) | *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation* |
+| Title (in our copy's README) | *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)* |
+| Publisher, version, date | Mendeley Data, **Version 2**, published 14 September 2026 |
+| DOI | **10.17632/c837v6p8ph.2**, <https://doi.org/10.17632/c837v6p8ph.2> |
+| Authors | **TODO (project member):** copy the contributor names exactly from the record page. Not invented here; our copy's README has only a placeholder. |
+| How to cite | **TODO (project member):** copy the record's "How to cite" text here. |
+| Associated publication | Adamo, Colizzi, Dimauro, Guerriero, Lomonte, "Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions", *Smart Agricultural Technology* 15 (2026) 102558. Its data-availability statement (p. 16) cites `10.17632/c837v6p8ph`, with no version number. |
 | Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>, as stated in the dataset README §9 |
+
+**Which version is our copy?** This is unresolved, and has been reported to the reviewer.
+- Our copy's README says "Version: 1.0", with publication date 07/08/2026 and a placeholder DOI.
+- Its content matches the Version 2 description: 33,259 rows per sector on the 10-min grid, and 789 irrigation/fertigation events.
+- The V2 files have not been downloaded for a comparison.
+
+**Site and crops (record's wording).** One season, February–September 2025, at a farm in Arnesano (Lecce, Italy). The five sectors are open-field tomato ×2, potted tomato, zucchini and blueberry. Weather comes from ERA5 reanalysis. The paper calls the site a "multi-sector greenhouse".
 
 **Third-party weather data inside the dataset.** The weather columns come from the Open-Meteo Historical Weather API, which is licensed CC BY 4.0 (<https://open-meteo.com/>). Open-Meteo's data are based on ERA5 reanalysis by ECMWF / the Copernicus Climate Change Service. This credit is passed on as the dataset README asks (§9).
 
 **Gaps in our copy.** The dataset README (§4) lists `LICENSE.txt`, `CITATION.cff` and `file_manifest.csv`, but none of these files is in the copy we received. The licence above is therefore taken from the README text only.
 
 **Before any public release:**
-- complete the author list and DOI from the published Mendeley Data record;
+- complete the author list and the "How to cite" text from the published Mendeley Data record (the TODOs above);
 - confirm that the record still states CC BY 4.0.
 
 ## What we changed (CC BY 4.0, section 3(a)(1)(B): indicate modifications)
@@ -48,4 +56,4 @@ Reports and figures in `reports/` are our own work. They quote numbers and short
 
 ## Suggested credit line
 
-> Derived from: [authors, to be completed], *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)*, v1.0, Mendeley Data, [DOI], CC BY 4.0. Weather data: Open-Meteo (CC BY 4.0), ERA5 / Copernicus Climate Change Service. Modified by the FarmGuard-IS project (AquaGuard Egypt): see `data/README.md`.
+> Derived from: [authors: TODO, from the record], *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation*, Version 2, Mendeley Data, 2026, doi:10.17632/c837v6p8ph.2, CC BY 4.0. Weather data: Open-Meteo (CC BY 4.0), ERA5 / Copernicus Climate Change Service. Modified by the FarmGuard-IS project (AquaGuard Egypt): see `data/README.md`.

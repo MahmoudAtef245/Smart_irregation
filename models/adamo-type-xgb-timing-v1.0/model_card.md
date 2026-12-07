@@ -71,6 +71,8 @@ Two checks of the same rule. *Phase 2*: the training-split fit, PDP over validat
 - **Phase 2:** pass: S2 (12_24h), S3 (12_24h), S4 (12_24h); fail: S1 (12_24h); cannot be checked: S1 (0_12h), S2 (0_12h), S3 (0_12h), S4 (0_12h), S5 (0_12h), S5 (12_24h).
 - **Post-refit:** pass: S2 (12_24h), S3 (12_24h), S4 (12_24h); fail: S1 (12_24h); cannot be checked: S1 (0_12h), S2 (0_12h), S3 (0_12h), S4 (0_12h), S5 (0_12h), S5 (12_24h).
 - **Implausible pairs:** none.
+- **Relative to the sector's own 95 % CI upper bound** (R-39 note; non-checkable pairs whose response exceeds it): none.
+- *Weakness of the R-39 rule:* the cross-sector maximum is set by S3, a potted, soilless sector with a different growing medium, so the limit is too loose for the soil sectors. The literal result is kept (not relabelled after seeing it).
 
 | sector | input | status_phase2 | status_post_refit | threshold_vwc | measured_ci95 | slope_phase2 | rise_phase2 | slope_refit | rise_refit | response_window_per_L | response_pulse_per_L | plausibility |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

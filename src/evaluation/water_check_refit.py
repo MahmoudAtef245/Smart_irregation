@@ -107,6 +107,10 @@ def check_model(cfg: dict, m: dict, meas: pd.DataFrame, bnd: dict[str, float]) -
             st = status_of(bool(mm["checkable"]), slope, rise, float(mm["threshold_vwc"]) if mm["checkable"] else np.nan,
                            cfg["borderline_rel"], cfg["borderline_slope_abs"])
             wb = bnd[LAG_OF[inp]]
+            # R-39 note: the same responses relative to this sector's OWN 95 % CI upper bound (if > 0)
+            own = meas.set_index(["sector", "input"])
+            own_win = float(mm["ci95_hi"])
+            own_pulse = float(own.loc[(s, W), "ci95_hi"]) if pcol == HOURLY[-1] else own_win
             implausible = (not mm["checkable"]) and (window_per_L > wb or (pulse_per_L == pulse_per_L and pulse_per_L > pulse_bound))
             rows.append({"model_id": m["id"], "model": m["name"], "sector": s, "input": inp,
                          "rows_used": len(pi), "w_max_q95_L": wmax, "pdp_slope_per_L": slope,
@@ -116,6 +120,10 @@ def check_model(cfg: dict, m: dict, meas: pd.DataFrame, bnd: dict[str, float]) -
                          "response_window_per_L": window_per_L, "bound_window_per_L": wb,
                          "pulse_input": pcol if in_window else "", "response_pulse_per_L": pulse_per_L,
                          "bound_pulse_per_L": pulse_bound,
+                         "own_sector_bound_window": own_win,
+                         "ratio_window_to_own_bound": window_per_L / own_win if own_win > 0 else np.nan,
+                         "own_sector_bound_pulse": own_pulse if in_window else np.nan,
+                         "ratio_pulse_to_own_bound": (pulse_per_L / own_pulse) if (in_window and own_pulse > 0) else np.nan,
                          "plausibility": ("implausible" if implausible else "within measured range")
                          if not mm["checkable"] else "n/a (checkable)"})
     return rows

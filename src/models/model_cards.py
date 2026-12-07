@@ -96,6 +96,20 @@ def coef_table(name: str, sectors: list[int]) -> pd.DataFrame | None:
     return pd.DataFrame(rows)
 
 
+def own_text(wr: pd.DataFrame, mid: str) -> str:
+    """Non-checkable pairs whose response exceeds the sector's own 95 % CI upper bound (ratio > 1)."""
+    d = wr[(wr["model_id"] == mid) & (wr["plausibility"] != "n/a (checkable)")]
+    out = []
+    for r in d.itertuples():
+        for kind in ("window", "pulse"):
+            ratio = getattr(r, f"ratio_{kind}_to_own_bound")
+            if ratio == ratio and ratio > 1:
+                out.append(f"S{r.sector} {r.input.replace('water_vol_', '')} {kind} response "
+                           f"{getattr(r, f'response_{kind}_per_L'):.3f} per L = {ratio:.2f} × the sector's own bound "
+                           f"{getattr(r, f'own_sector_bound_{kind}'):.3f}")
+    return "; ".join(out) or "none"
+
+
 def water_summary(w: pd.DataFrame, col: str) -> str:
     """'pass: S1, S3; fail: …' over (sector, input) pairs, sectors listed with the input when a model has two."""
     two = w["input"].nunique() > 1
@@ -180,7 +194,12 @@ def card(cfg: dict, m: dict, test: pd.DataFrame, val: pd.DataFrame, ws: pd.DataF
             "largest 95 % CI upper bound measured in any sector at that lag.\n",
             f"- **Phase 2:** {water_summary(w, 'status_phase2')}.",
             f"- **Post-refit:** {water_summary(w, 'status_post_refit')}.",
-            f"- **Implausible pairs:** {', '.join(f'S{q.sector} ({q.input})' for q in w[w['plausibility'] == 'implausible'].itertuples()) or 'none'}.\n",
+            f"- **Implausible pairs:** {', '.join(f'S{q.sector} ({q.input})' for q in w[w['plausibility'] == 'implausible'].itertuples()) or 'none'}.",
+            f"- **Relative to the sector's own 95 % CI upper bound** (R-39 note; non-checkable pairs whose response "
+            f"exceeds it): {own_text(wr, m['id'])}.",
+            "- *Weakness of the R-39 rule:* the cross-sector maximum is set by S3, a potted, soilless sector with a "
+            "different growing medium, so the limit is too loose for the soil sectors. The literal result is kept "
+            "(not relabelled after seeing it).\n",
             df_to_markdown(wtab) if len(wtab) else "Not checked.", "",
             "## Limitations\n",
             "- One greenhouse, one season (2025), five sectors with very different data volumes (S3: 396 training rows).\n"
