@@ -44,7 +44,12 @@ It is used read-only. Every derived file is in `data/interim/` and `data/process
 - The paper's data-availability statement (p. 16), and its Sec. 4.1 (pp. 7–8), cite **10.17632/c837v6p8ph** without a version number.
 - Our copy's README says **"Version: 1.0"**, with publication date 07/08/2026, the day the paper was received (7 August 2026, p. 1). Its DOI field is still a placeholder.
 - Our copy's content matches the Version 2 description: 33,259 rows per sector on the 10-min grid, and 789 events in `final_irrigation_events.csv`.
-- So the label says V1 while the counts match V2. Whether V1 and V2 contain different data cannot be told without the V2 files, which have not been downloaded.
+- **Checked (R-48).** The record lists Version 1 (6 Sept 2026) and Version 2 (14 Sept 2026). Both were downloaded and their SHA-256 checksums verified.
+  - Both versions have the same 31 files, with the same file IDs and checksums.
+  - Our copy is **byte-identical** to both, for every record file [phase4_dataset_manifest, phase4_dataset_rowdiff].
+  - The only difference is an extra notebook in our copy (`inspecting.ipynb`), which is not used.
+- **Label mismatch, disclosed.** The README inside the files says "Version: 1.0", while the record is at Version 2. That README is itself unchanged between the record's versions, so the label does not identify the version. Our results were computed on exactly the data the record publishes as Version 2 (and Version 1).
+- **Consequence.** The dataset version cannot explain the gaps between our reproduction and Table 3 (§3, R-22; e.g. S3 MAE 5.231 vs 3.69). Those gaps remain attributed to what the paper does not state: hyperparameters, seeds and fold details.
 
 **Site and crops: the record's wording vs the paper's.**
 - *The record* describes one season (February–September 2025) at "a farm in Arnesano (Lecce, Italy)". Its five sectors are open-field tomato ×2, potted tomato, zucchini and blueberry, with weather from ERA5 reanalysis. Our copy's README says "an IoT-instrumented open-field and greenhouse farm".

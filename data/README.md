@@ -10,15 +10,16 @@ The files in `data/processed/`, `data/splits/` and (untracked) `data/interim/` a
 | Title (in our copy's README) | *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation Field Trial (Arnesano, Apulia, Italy, 2025)* |
 | Publisher, version, date | Mendeley Data, **Version 2**, published 14 September 2026 |
 | DOI | **10.17632/c837v6p8ph.2**, <https://doi.org/10.17632/c837v6p8ph.2> |
-| Authors | **TODO (project member):** copy the contributor names exactly from the record page. Not invented here; our copy's README has only a placeholder. |
-| How to cite | **TODO (project member):** copy the record's "How to cite" text here. |
+| Contributors (record metadata, in the record's order) | Tommaso Adamo (University of Salento); Lucio Colizzi (University of Bari Aldo Moro); Giovanni Dimauro (University of Bari Aldo Moro); Emanuela Guerriero (University of Salento); Nunzia Lomonte (University of Bari Aldo Moro, ORCID 0009-0009-8391-3959). Copied from the record's public metadata (Mendeley Data public API, `contributors`), retrieved 2026-12-07. The README inside the record (Versions 1 and 2) still has the placeholder "[TO BE COMPLETED — full names, ORCID, affiliation, corresponding author e-mail]". |
+| How to cite | **TODO (project member):** copy the "Cite this dataset" text from the record page. Not filled here: the README inside the record still has the placeholder "[TO BE COMPLETED — authors] (2026). …" (§8), and the public metadata has no citation field. |
 | Associated publication | Adamo, Colizzi, Dimauro, Guerriero, Lomonte, "Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions", *Smart Agricultural Technology* 15 (2026) 102558. Its data-availability statement (p. 16) cites `10.17632/c837v6p8ph`, with no version number. |
 | Licence | Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>, as stated in the dataset README §9 |
 
-**Which version is our copy?** This is unresolved, and has been reported to the reviewer.
-- Our copy's README says "Version: 1.0", with publication date 07/08/2026 and a placeholder DOI.
-- Its content matches the Version 2 description: 33,259 rows per sector on the 10-min grid, and 789 irrigation/fertigation events.
-- The V2 files have not been downloaded for a comparison.
+**Which version is our copy?** Resolved (R-48, 2026-12-07; `src/data/compare_versions.py`, `reports/tables/phase4_dataset_*.csv`):
+- The record lists **Version 1** (published 6 Sept 2026) and **Version 2** (published 14 Sept 2026). Both have the same 31 files: the same file IDs, download URLs and SHA-256.
+- **Our copy is byte-identical to both** for all 31 record files. Our copy also has one extra file, `02_processed_data/preprocessed/inspecting.ipynb`, which is not in either record version and is not used by this project.
+- Both versions were downloaded to `data/external/mendeley_v{1,2}/` (gitignored), and every file's SHA-256 was verified.
+- The "Version: 1.0" label and the date 07/08/2026 are inside the README, which itself is unchanged between record versions. The label therefore does not say which record version a copy came from. Our files are the record's files.
 
 **Site and crops (record's wording).** One season, February–September 2025, at a farm in Arnesano (Lecce, Italy). The five sectors are open-field tomato ×2, potted tomato, zucchini and blueberry. Weather comes from ERA5 reanalysis. The paper calls the site a "multi-sector greenhouse".
 
@@ -27,7 +28,7 @@ The files in `data/processed/`, `data/splits/` and (untracked) `data/interim/` a
 **Gaps in our copy.** The dataset README (§4) lists `LICENSE.txt`, `CITATION.cff` and `file_manifest.csv`, but none of these files is in the copy we received. The licence above is therefore taken from the README text only.
 
 **Before any public release:**
-- complete the author list and the "How to cite" text from the published Mendeley Data record (the TODOs above);
+- complete the "How to cite" text from the published Mendeley Data record (the TODO above);
 - confirm that the record still states CC BY 4.0.
 
 ## What we changed (CC BY 4.0, section 3(a)(1)(B): indicate modifications)
@@ -56,4 +57,4 @@ Reports and figures in `reports/` are our own work. They quote numbers and short
 
 ## Suggested credit line
 
-> Derived from: [authors: TODO, from the record], *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation*, Version 2, Mendeley Data, 2026, doi:10.17632/c837v6p8ph.2, CC BY 4.0. Weather data: Open-Meteo (CC BY 4.0), ERA5 / Copernicus Climate Change Service. Modified by the FarmGuard-IS project (AquaGuard Egypt): see `data/README.md`.
+> Derived from: Adamo, T., Colizzi, L., Dimauro, G., Guerriero, E., Lomonte, N. (record contributors; exact citation format: TODO, from the record), *Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation*, Version 2, Mendeley Data, 2026, doi:10.17632/c837v6p8ph.2, CC BY 4.0. Weather data: Open-Meteo (CC BY 4.0), ERA5 / Copernicus Climate Change Service. Modified by the FarmGuard-IS project (AquaGuard Egypt): see `data/README.md`.

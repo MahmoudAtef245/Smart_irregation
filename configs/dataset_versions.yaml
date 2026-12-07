@@ -1,0 +1,17 @@
+# R-48: compare our dataset copy with the public Mendeley Data record, version by version.
+# Downloads go to data/external/ (gitignored, read-only after download; never executed).
+paths_config: configs/paths.yaml
+api_base: "https://data.mendeley.com/public-api/datasets"
+record_id: c837v6p8ph
+versions: [1, 2]                       # both are listed on the record (R-48: V1 only if listed)
+external_dir: data/external            # -> data/external/mendeley_v<k>/
+user_agent: "python-urllib (research reproduction)"
+timeout_s: 120
+chunk_bytes: 1048576
+# Files used in modelling: row-level comparison when the checksums differ (R-48)
+row_level:
+  - {pattern: "02_processed_data/preprocessed/dataset_zone_{s}_preprocessed.csv", key: ts}
+  - {pattern: "02_processed_data/merged/dataset_zone_{s}.csv", key: ts}
+row_level_events: "02_processed_data/irrigation_events/final_irrigation_events.csv"
+sectors: [1, 2, 3, 4, 5]
+float_atol: 1.0e-9                     # equal if |a - b| <= atol (both NaN = equal)

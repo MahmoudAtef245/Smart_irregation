@@ -13,3 +13,4 @@ phase4:
   final_trials: 30
   final_timeout_s: 300
   top_k: 5
+  robust_top_k: 2                 # R-49 amends R-46: L1 for the top 2 finalists + the reproduction

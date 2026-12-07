@@ -48,3 +48,36 @@ def test_inner_folds_inside_outer_training() -> None:
         assert set(itr) <= set(tr) and set(iva) <= set(tr)
         assert not set(itr) & set(iva)
         assert not set(iva) & set(te)
+
+
+def _tmp_cfg(tmp_path) -> dict:
+    import copy
+    c = copy.deepcopy(CFG)
+    c["paths"] = dict(c["paths"]) | {"interim_dir": tmp_path, "results_csv": tmp_path / "results.csv"}
+    c["n_jobs"] = 2
+    return c
+
+
+def test_run_tasks_resume_and_append(tmp_path) -> None:
+    """R-49: each finished task is appended at once; a rerun skips it; a truncated last line is ignored."""
+    cfg = _tmp_cfg(tmp_path)
+    tasks = [{"level": "screen", "algo": a, "target": "level", "fs": "F0", "s": 3, "seed": 42, "fold": 0,
+              "trials": 1, "timeout": 30} for a in ("linear", phase4.PERSIST)]
+    phase4.run_tasks(cfg, "screen", tasks)
+    f = phase4.stage_dir(cfg, "screen") / "tasks.jsonl"
+    assert len(f.read_text(encoding="utf-8").splitlines()) == 2
+    assert not (phase4.stage_dir(cfg, "screen") / "RUNNING.lock").exists()
+    with f.open("a", encoding="utf-8") as fh:
+        fh.write('{"key": "broken')                                    # simulated kill mid-write
+    phase4.run_tasks(cfg, "screen", tasks)                             # nothing to run
+    lines = f.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 3 and len(phase4.read_tasks(cfg, "screen")) == 2
+    assert (phase4.stage_dir(cfg, "screen") / "pred" / f"{phase4.task_key(tasks[0])}.npz").exists()
+
+
+def test_screen_task_list() -> None:
+    """66 configurations + 2 references, x 5 sectors x 5 outer folds, seed 42 only; keys unique."""
+    t = phase4.stage_tasks(CFG, "screen")
+    assert len(t) == (66 + 2) * 5 * 5
+    assert len({phase4.task_key(x) for x in t}) == len(t)
+    assert {x["seed"] for x in t} == {42}

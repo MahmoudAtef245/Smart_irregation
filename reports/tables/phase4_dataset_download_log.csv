@@ -1,0 +1,63 @@
+version,path,size,how,sha256_verified
+1,01_raw_data/raw_irrigation_actuators/raw_actuators.csv,140413377,downloaded,True
+1,01_raw_data/raw_irrigation_actuators/raw_measurements.csv,255415996,downloaded,True
+1,01_raw_data/raw_irrigation_actuators/raw_nominal_flow_rates.csv,606,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_all.csv,26603330,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_ce.csv,3860910,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_ph.csv,8146962,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_ste.csv,1013049,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_sti.csv,4427767,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_sue.csv,1014535,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_sui.csv,4432181,downloaded,True
+1,01_raw_data/raw_sensor/MEASUREMENT_sut.csv,2820460,downloaded,True
+1,02_processed_data/irrigation_events/final_irrigation_events.csv,71204,downloaded,True
+1,02_processed_data/irrigation_events/sector_statistics_report.csv,463,downloaded,True
+1,02_processed_data/merged/dataset_zone_1.csv,4858660,downloaded,True
+1,02_processed_data/merged/dataset_zone_2.csv,4839550,downloaded,True
+1,02_processed_data/merged/dataset_zone_3.csv,4814575,downloaded,True
+1,02_processed_data/merged/dataset_zone_4.csv,4868178,downloaded,True
+1,02_processed_data/merged/dataset_zone_5.csv,4840176,downloaded,True
+1,02_processed_data/preprocessed/dataset_zone_1_preprocessed.csv,1760164,downloaded,True
+1,02_processed_data/preprocessed/dataset_zone_2_preprocessed.csv,2164170,downloaded,True
+1,02_processed_data/preprocessed/dataset_zone_3_preprocessed.csv,223079,downloaded,True
+1,02_processed_data/preprocessed/dataset_zone_4_preprocessed.csv,2333917,downloaded,True
+1,02_processed_data/preprocessed/dataset_zone_5_preprocessed.csv,2159346,downloaded,True
+1,03_code/00_irrigation_actuators_cleaning.py,15103,downloaded,True
+1,03_code/01_merge_datasets.py,8397,downloaded,True
+1,03_code/02_preprocessing.py,9255,downloaded,True
+1,03_code/README.md,4225,downloaded,True
+1,03_code/config.py,8343,downloaded,True
+1,03_code/requirements.txt,286,downloaded,True
+1,DATA_DICTIONARY.md,16629,downloaded,True
+1,README.md,16373,downloaded,True
+2,01_raw_data/raw_irrigation_actuators/raw_actuators.csv,140413377,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_irrigation_actuators/raw_actuators.csv),True
+2,01_raw_data/raw_irrigation_actuators/raw_measurements.csv,255415996,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_irrigation_actuators/raw_measurements.csv),True
+2,01_raw_data/raw_irrigation_actuators/raw_nominal_flow_rates.csv,606,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_irrigation_actuators/raw_nominal_flow_rates.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_all.csv,26603330,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_all.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_ce.csv,3860910,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_ce.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_ph.csv,8146962,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_ph.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_ste.csv,1013049,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_ste.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_sti.csv,4427767,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_sti.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_sue.csv,1014535,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_sue.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_sui.csv,4432181,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_sui.csv),True
+2,01_raw_data/raw_sensor/MEASUREMENT_sut.csv,2820460,copied (same SHA-256 as mendeley_v1/01_raw_data/raw_sensor/MEASUREMENT_sut.csv),True
+2,02_processed_data/irrigation_events/final_irrigation_events.csv,71204,copied (same SHA-256 as mendeley_v1/02_processed_data/irrigation_events/final_irrigation_events.csv),True
+2,02_processed_data/irrigation_events/sector_statistics_report.csv,463,copied (same SHA-256 as mendeley_v1/02_processed_data/irrigation_events/sector_statistics_report.csv),True
+2,02_processed_data/merged/dataset_zone_1.csv,4858660,copied (same SHA-256 as mendeley_v1/02_processed_data/merged/dataset_zone_1.csv),True
+2,02_processed_data/merged/dataset_zone_2.csv,4839550,copied (same SHA-256 as mendeley_v1/02_processed_data/merged/dataset_zone_2.csv),True
+2,02_processed_data/merged/dataset_zone_3.csv,4814575,copied (same SHA-256 as mendeley_v1/02_processed_data/merged/dataset_zone_3.csv),True
+2,02_processed_data/merged/dataset_zone_4.csv,4868178,copied (same SHA-256 as mendeley_v1/02_processed_data/merged/dataset_zone_4.csv),True
+2,02_processed_data/merged/dataset_zone_5.csv,4840176,copied (same SHA-256 as mendeley_v1/02_processed_data/merged/dataset_zone_5.csv),True
+2,02_processed_data/preprocessed/dataset_zone_1_preprocessed.csv,1760164,copied (same SHA-256 as mendeley_v1/02_processed_data/preprocessed/dataset_zone_1_preprocessed.csv),True
+2,02_processed_data/preprocessed/dataset_zone_2_preprocessed.csv,2164170,copied (same SHA-256 as mendeley_v1/02_processed_data/preprocessed/dataset_zone_2_preprocessed.csv),True
+2,02_processed_data/preprocessed/dataset_zone_3_preprocessed.csv,223079,copied (same SHA-256 as mendeley_v1/02_processed_data/preprocessed/dataset_zone_3_preprocessed.csv),True
+2,02_processed_data/preprocessed/dataset_zone_4_preprocessed.csv,2333917,copied (same SHA-256 as mendeley_v1/02_processed_data/preprocessed/dataset_zone_4_preprocessed.csv),True
+2,02_processed_data/preprocessed/dataset_zone_5_preprocessed.csv,2159346,copied (same SHA-256 as mendeley_v1/02_processed_data/preprocessed/dataset_zone_5_preprocessed.csv),True
+2,03_code/00_irrigation_actuators_cleaning.py,15103,copied (same SHA-256 as mendeley_v1/03_code/00_irrigation_actuators_cleaning.py),True
+2,03_code/01_merge_datasets.py,8397,copied (same SHA-256 as mendeley_v1/03_code/01_merge_datasets.py),True
+2,03_code/02_preprocessing.py,9255,copied (same SHA-256 as mendeley_v1/03_code/02_preprocessing.py),True
+2,03_code/README.md,4225,copied (same SHA-256 as mendeley_v1/03_code/README.md),True
+2,03_code/config.py,8343,copied (same SHA-256 as mendeley_v1/03_code/config.py),True
+2,03_code/requirements.txt,286,copied (same SHA-256 as mendeley_v1/03_code/requirements.txt),True
+2,DATA_DICTIONARY.md,16629,copied (same SHA-256 as mendeley_v1/DATA_DICTIONARY.md),True
+2,README.md,16373,copied (same SHA-256 as mendeley_v1/README.md),True

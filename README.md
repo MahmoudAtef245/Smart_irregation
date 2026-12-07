@@ -22,6 +22,8 @@ Inputs, which are read-only and not in git, must sit in the project root:
 | 1: one-time test of Adamo | `.\.venv\Scripts\python.exe -m src.models.ladder --config configs/phase1.yaml --stage test` | `reports/test_log.csv`. **Already run on 2026-12-07; refuses a second run (rule 2)** |
 | 2 + 2.5: compare algorithms, Stage C | `.\.venv\Scripts\python.exe -m src.run_phase2 --config configs/phase2.yaml` (Stage A about 10 min, Stage B about 5 min, Stage C about 7 min, water check about 5 min; cached, so a re-run resumes) | `reports/tables/phase2_*` (Checkpoint 2.5: `phase2_stageC`, `phase2_water_check`, `phase2_comparison_ABC`, `phase2_phase3_list`), `reports/figures/phase2_*`, `data/processed/trackM_eng_*`, `data/processed/trackM_wtime_*`, rows `p2A-*` / `p2B-*` / `p2C-*` in `reports/results.csv` |
 | 3: final test evaluation | `.\.venv\Scripts\python.exe -m src.run_phase3 --config configs/phase3.yaml` (test run about 1 min, analysis about 2 min; the test run happens **once**: the guard refuses a second one, and re-running only regenerates tables, figures and cards from the saved files) | `data/processed/phase3_*`, `models/*-v1.0/`, `reports/tables/phase3_*`, `reports/figures/phase3_*`, rows `phase3` in `reports/test_log.csv`, `reports/REPORT.md` |
+| 4 prep: dataset version check (R-48) | `.\.venv\Scripts\python.exe -m src.data.compare_versions --config configs/dataset_versions.yaml --step manifest` then `--step download` (about 480 MB into `data/external/`, gitignored) then `--step rows` | `reports/tables/phase4_dataset_*` |
+| 4: Track R nested CV (R-42 … R-49) | `.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage <pilot / screen / final / robust / tables>`. Long stages: see "Running a long Phase 4 stage" below. Screen about 2.6 h; final L0 about 2.5–7.5 h; robust L1 (top 2 + reproduction) roughly 40 % of the final | `data/interim/phase4/<level>/` (tasks.jsonl, pred/, progress.log), `reports/tables/phase4_*`, `reports/figures/phase4_*`, rows `P4-*` in `reports/results.csv` |
 
 Tests: `.\.venv\Scripts\python.exe -m pytest tests`. They cover the 24-h target builder, the split (order, 24-h gaps, pooled exclusion, purging) and no future data in the features.
 
@@ -33,6 +35,34 @@ Phase-1 steps one by one (what `src.run_phase1` runs):
 .\.venv\Scripts\python.exe -m src.evaluation.f1_variants --config configs/phase1.yaml
 .\.venv\Scripts\python.exe -m src.models.ladder --config configs/phase1.yaml --stage tables  # rebuild tables from the logs only
 ```
+
+
+## Running a long Phase 4 stage (R-49)
+
+Each long stage (`screen`, `final`, `robust`) is a standalone process that can be stopped and resumed. One task is one (configuration, sector, seed, outer fold). Each finished task is written to `data/interim/phase4/<level>/tasks.jsonl` the moment it completes (`<level>` = `screen`, `L0` or `L1`).
+
+**Start.** Open a PowerShell window in the project folder and leave it open:
+```powershell
+.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage screen
+```
+Use `--stage final` or `--stage robust` for the later stages, only after the reviewer approves them. The window prints one line per finished task.
+
+**Check progress** from any other window, while the stage is running or after it stops:
+```powershell
+.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage status --of screen
+Get-Content data\interim\phase4\screen\progress.log -Tail 5 -Wait     # live view; Ctrl+C leaves the view only
+```
+`status` prints "k/N tasks done", whether the process is running (with its PID), and the last log lines. The ETA in the log is conservative, because the slowest tasks run first.
+
+**Stop.** Press Ctrl+C in the running window, or run `Stop-Process -Id <PID shown by status>`. Finished tasks are kept. A task that was in progress is lost and simply runs again on resume.
+
+**Resume.** Run the same start command again. Finished tasks are skipped. This also works after a reboot or a crash.
+
+**Finish.** When every task is done, the process writes the results.csv rows once and, for the screen, `reports/tables/phase4_screen_rank.csv` and `phase4_finalists.csv`. Then run `--stage tables` to build the tables and the figure.
+
+**Two notes for the laptop.**
+- Keep it plugged in. Sleep pauses the run; a restart stops it (resume as above).
+- Do not start the same stage twice: a lock file makes the second process refuse.
 
 ## Reports
 

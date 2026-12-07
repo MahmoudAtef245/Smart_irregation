@@ -1,0 +1,23 @@
+version,file,sector,note,changed_cells,rows_only_ours,rows_only_other
+1,02_processed_data/preprocessed/dataset_zone_1_preprocessed.csv,1,identical bytes,0.0,0.0,0.0
+1,02_processed_data/preprocessed/dataset_zone_2_preprocessed.csv,2,identical bytes,0.0,0.0,0.0
+1,02_processed_data/preprocessed/dataset_zone_3_preprocessed.csv,3,identical bytes,0.0,0.0,0.0
+1,02_processed_data/preprocessed/dataset_zone_4_preprocessed.csv,4,identical bytes,0.0,0.0,0.0
+1,02_processed_data/preprocessed/dataset_zone_5_preprocessed.csv,5,identical bytes,0.0,0.0,0.0
+1,02_processed_data/merged/dataset_zone_1.csv,1,identical bytes,0.0,0.0,0.0
+1,02_processed_data/merged/dataset_zone_2.csv,2,identical bytes,0.0,0.0,0.0
+1,02_processed_data/merged/dataset_zone_3.csv,3,identical bytes,0.0,0.0,0.0
+1,02_processed_data/merged/dataset_zone_4.csv,4,identical bytes,0.0,0.0,0.0
+1,02_processed_data/merged/dataset_zone_5.csv,5,identical bytes,0.0,0.0,0.0
+1,02_processed_data/irrigation_events/final_irrigation_events.csv,all,identical bytes,,,
+2,02_processed_data/preprocessed/dataset_zone_1_preprocessed.csv,1,identical bytes,0.0,0.0,0.0
+2,02_processed_data/preprocessed/dataset_zone_2_preprocessed.csv,2,identical bytes,0.0,0.0,0.0
+2,02_processed_data/preprocessed/dataset_zone_3_preprocessed.csv,3,identical bytes,0.0,0.0,0.0
+2,02_processed_data/preprocessed/dataset_zone_4_preprocessed.csv,4,identical bytes,0.0,0.0,0.0
+2,02_processed_data/preprocessed/dataset_zone_5_preprocessed.csv,5,identical bytes,0.0,0.0,0.0
+2,02_processed_data/merged/dataset_zone_1.csv,1,identical bytes,0.0,0.0,0.0
+2,02_processed_data/merged/dataset_zone_2.csv,2,identical bytes,0.0,0.0,0.0
+2,02_processed_data/merged/dataset_zone_3.csv,3,identical bytes,0.0,0.0,0.0
+2,02_processed_data/merged/dataset_zone_4.csv,4,identical bytes,0.0,0.0,0.0
+2,02_processed_data/merged/dataset_zone_5.csv,5,identical bytes,0.0,0.0,0.0
+2,02_processed_data/irrigation_events/final_irrigation_events.csv,all,identical bytes,,,
