@@ -1,0 +1,46 @@
+model_id,model,sector,input,pdp_slope_per_L,pdp_rise_median_episode,threshold_vwc,measured_ci95,status
+M1,lasso-delta-F0,1,water_vol_to_24h,-7.840423228659499e-17,0.0,0.5,"[0.029, 0.276]",fail
+M1,lasso-delta-F0,2,water_vol_to_24h,-8.911821622969831e-17,0.0,,"[-0.012, 0.342]",cannot be checked
+M1,lasso-delta-F0,3,water_vol_to_24h,-3.7275889283569194e-16,0.0,0.5,"[0.119, 0.530]",fail
+M1,lasso-delta-F0,4,water_vol_to_24h,-5.027133202473071e-17,0.0,0.5,"[0.023, 0.160]",fail
+M1,lasso-delta-F0,5,water_vol_to_24h,-1.1701341755192596e-15,0.0,,"[-0.205, 0.113]",cannot be checked
+M2,lasso-delta-F2,1,water_vol_to_24h,0.0032337714061756316,0.20987176426080367,0.5,"[0.029, 0.276]",fail
+M2,lasso-delta-F2,2,water_vol_to_24h,-1.9426905903740155e-16,0.0,,"[-0.012, 0.342]",cannot be checked
+M2,lasso-delta-F2,3,water_vol_to_24h,-5.252368792227533e-16,0.0,0.5,"[0.119, 0.530]",fail
+M2,lasso-delta-F2,4,water_vol_to_24h,-5.027133202473071e-17,0.0,0.5,"[0.023, 0.160]",fail
+M2,lasso-delta-F2,5,water_vol_to_24h,-1.1701341755192596e-15,0.0,,"[-0.205, 0.113]",cannot be checked
+M3,lgbm-mono-delta-F0,1,water_vol_to_24h,0.0032587904478971396,1.015142567416035,0.5,"[0.029, 0.276]",pass
+M3,lgbm-mono-delta-F0,2,water_vol_to_24h,0.0031258051716320616,0.4171826095242608,,"[-0.012, 0.342]",cannot be checked
+M3,lgbm-mono-delta-F0,3,water_vol_to_24h,0.0091900634099562,0.5783834174036997,0.5,"[0.119, 0.530]",pass
+M3,lgbm-mono-delta-F0,4,water_vol_to_24h,0.005411474345684536,2.4994913879146026,0.5,"[0.023, 0.160]",pass
+M3,lgbm-mono-delta-F0,5,water_vol_to_24h,-1.6013965825531191e-15,0.0,,"[-0.205, 0.113]",cannot be checked
+M4,adamo-type-xgb-timing,1,water_vol_0_12h,0.001177869581821673,0.15123299276753244,,"[-0.012, 0.021]",cannot be checked
+M4,adamo-type-xgb-timing,1,water_vol_12_24h,0.00013598666119831574,0.0858003652779189,0.5,"[0.014, 0.091]",fail
+M4,adamo-type-xgb-timing,2,water_vol_0_12h,0.0003317764004682686,0.1171256877757898,,"[0.000, 0.017]",cannot be checked
+M4,adamo-type-xgb-timing,2,water_vol_12_24h,0.004735296251170723,1.5164878633287202,0.3260454843826925,"[0.005, 0.057]",pass
+M4,adamo-type-xgb-timing,3,water_vol_0_12h,0.015749594061915922,0.7495318272317064,,"[-0.020, 0.198]",cannot be checked
+M4,adamo-type-xgb-timing,3,water_vol_12_24h,0.014564539216626005,0.6563981817674218,0.5,"[0.004, 0.199]",pass
+M4,adamo-type-xgb-timing,4,water_vol_0_12h,0.0033330151771711917,0.18959623570623307,,"[-0.057, 0.023]",cannot be checked
+M4,adamo-type-xgb-timing,4,water_vol_12_24h,0.007456046809031235,1.7600703136941576,0.32654832024432817,"[0.006, 0.071]",pass
+M4,adamo-type-xgb-timing,5,water_vol_0_12h,0.003784062149556238,0.04413008043987077,,"[-0.206, 0.000]",cannot be checked
+M4,adamo-type-xgb-timing,5,water_vol_12_24h,0.03569034667446951,0.367146302168166,,"[-0.469, -0.039]",cannot be checked
+M5,persistence,1,water_vol_to_24h,-4.426088176885492e-17,0.0,0.5,"[0.029, 0.276]",fail
+M5,persistence,2,water_vol_to_24h,-5.2850786330830804e-17,0.0,,"[-0.012, 0.342]",cannot be checked
+M5,persistence,3,water_vol_to_24h,-2.9140641324794667e-16,0.0,0.5,"[0.119, 0.530]",fail
+M5,persistence,4,water_vol_to_24h,-5.059152045654647e-17,0.0,0.5,"[0.023, 0.160]",fail
+M5,persistence,5,water_vol_to_24h,-2.306003654720897e-15,0.0,,"[-0.205, 0.113]",cannot be checked
+M6,hybrid-v2,1,water_vol_0_12h,5.570631442100686e-09,3.615340062879113e-07,,"[-0.012, 0.021]",cannot be checked
+M6,hybrid-v2,1,water_vol_12_24h,0.011072089199500828,0.718578589047624,0.5,"[0.014, 0.091]",pass
+M6,hybrid-v2,2,water_vol_0_12h,6.408385885259638e-05,0.002925428156636656,,"[0.000, 0.017]",cannot be checked
+M6,hybrid-v2,2,water_vol_12_24h,0.00849513857156458,0.3878030757919575,0.3260454843826925,"[0.005, 0.057]",pass
+M6,hybrid-v2,3,water_vol_0_12h,0.0014899135329991475,0.03769481238490613,,"[-0.020, 0.198]",cannot be checked
+M6,hybrid-v2,3,water_vol_12_24h,0.03764322735578824,0.952373652101457,0.5,"[0.004, 0.199]",pass
+M6,hybrid-v2,4,water_vol_0_12h,0.0033590228795254834,0.08498327885200752,,"[-0.057, 0.023]",cannot be checked
+M6,hybrid-v2,4,water_vol_12_24h,0.02210491950918403,0.5592544635823771,0.32654832024432817,"[0.006, 0.071]",pass
+M6,hybrid-v2,5,water_vol_0_12h,0.0006268426556952422,0.004011792996465147,,"[-0.206, 0.000]",cannot be checked
+M6,hybrid-v2,5,water_vol_12_24h,0.08309604505807199,0.5318146883716821,,"[-0.469, -0.039]",cannot be checked
+R0,adamo-reproduction,1,water_vol_to_24h,0.003090887745228572,0.49489717422777346,0.5,"[0.029, 0.276]",borderline (fail)
+R0,adamo-reproduction,2,water_vol_to_24h,0.005627369524972708,1.8627336290147625,,"[-0.012, 0.342]",cannot be checked
+R0,adamo-reproduction,3,water_vol_to_24h,0.010477242985761429,0.32049770627330787,0.5,"[0.119, 0.530]",fail
+R0,adamo-reproduction,4,water_vol_to_24h,0.004466093921319427,1.4749941082049105,0.5,"[0.023, 0.160]",pass
+R0,adamo-reproduction,5,water_vol_to_24h,0.06465109959837087,0.4810786432596501,,"[-0.205, 0.113]",cannot be checked

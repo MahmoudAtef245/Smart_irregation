@@ -1,5 +1,143 @@
 # REVIEW PACKET
 
+## Checkpoint 3: final evaluation, one test run (2026-12-07)
+
+Full write-up: **[reports/REPORT.md](REPORT.md)**, the thesis chapter with the 10 sections of R-33.
+- Defense notes: [reports/DEFENSE_NOTES.md](DEFENSE_NOTES.md).
+- Figure map: [reports/FIGURE_MAP.md](FIGURE_MAP.md).
+- Model cards: `models/<name>-v1.0/model_card.md`.
+
+Every test number comes from `data/processed/phase3_test_predictions.csv`, saved by the single run, through the tables `reports/tables/phase3_*`. `reports/test_log.csv` holds 152 rows: 12 `phase1_adamo` and 140 `phase3`.
+
+### Verdict (R-29)
+- **(a)** The winner (lasso-delta-F0, M1) is **better than the best Adamo model** (M4, "Adamo-type XGBoost, tuned, with our water-timing input: the strongest version of the paper's method we could build") on the in-season test set:
+  - MAE difference −2.234 % VWC, block-bootstrap 95 % CI [−2.611, −1.762];
+  - Wilcoxon p = 0.188;
+  - lower MAE in 4 of 5 sectors.
+- **(b)** The winner is **not distinguishable from persistence**:
+  - MAE difference +0.155 % VWC, 95 % CI [−0.230, +0.312];
+  - Wilcoxon p = 0.625;
+  - lower MAE in 1 of 5 sectors.
+- **The "better than Adamo" condition of R-18 is therefore not met.** It requires beating persistence too.
+
+### What I did
+- **Recorded R-30 … R-34** in DECISIONS.md and CLAUDE.md.
+- **Wrote the Phase 3 rules D-30 … D-33 and committed them before any Phase 3 code ran on test** (`c1afa05`).
+- **Wrote the Phase 3 code with a `--rehearsal` mode.** The rehearsal runs the identical code train → validation, logs nothing and saves no models. It reproduced all 30 Phase 2 validation MAE cells exactly.
+- **The rehearsal exposed one flaw in D-31, fixed before the test as D-34** (`657adc2`):
+  - 144-row bootstrap blocks covered the whole S1–S3 evaluation sets, so those sectors added no variance to the CI.
+  - Blocks are now 24-h time windows.
+- **The rehearsal also found an analysis bug**, fixed before the test: the confusion matrix used class names where the data hold integer codes.
+- **Ran the single test run** (`454ef8a`, 48 s):
+  - six models (M1–M6) retrained on train + validation with frozen hyperparameters and the A-22 rule (24-h gap);
+  - M3 and M4 over seeds 42–46;
+  - predictions, permutation importance, SHAP, the Fig. 6 sensitivity and the model files all saved in that run.
+- **Computed every metric, CI, test and figure afterwards from the saved files.** No re-prediction.
+  - Re-running `phase3_analysis --stage analyse` reproduces every table byte for byte (checked with md5 after adding the level table below).
+- **Model cards** for all 6 models (`src/models/model_cards.py`):
+  - The lasso-Δ card says plainly that in S3–S5 the model is persistence plus a constant drift (+0.934 / +0.080 / −0.093), and that deciding irrigation amounts is out of scope because its water weight is zero.
+  - Every card gives the water-check status per sector: pass / fail / borderline / cannot be checked.
+- **Wrote the reports:**
+  - FIGURE_MAP.md (Table 3, Fig. 5, Fig. 6 and Fig. 7 mapped to our files);
+  - REPORT.md;
+  - DEFENSE_NOTES.md (the 5 required questions plus 7 more);
+  - README rows for Phase 3 and the data licence.
+- **Added `level_by_split`** to the analysis (`tables/phase3_level_by_split.csv`): the mean moisture per split, read from data only.
+  - It explains the S2 over-prediction: mean moisture is 49.45 in training and 39.51 in test.
+  - It explains the S3 level-model failure: 84.72 in training, 59.29 in validation, 87.92 in test.
+- **Tests:** `pytest tests`, 23 passed (results below).
+
+### Commands
+```
+.\.venv\Scripts\python.exe -m src.run_phase3 --config configs/phase3.yaml
+```
+- This skips the test run, because it is already logged and the guard refuses a second one.
+- It then regenerates every table, figure and model card from the saved files.
+- The individual steps are:
+  - `python -m src.models.phase3 [--rehearsal]`
+  - `python -m src.evaluation.phase3_analysis --stage analyse|learning [--rehearsal]`
+  - `python -m src.models.model_cards`
+
+### Key tables
+In-season test MAE (% VWC) [phase3_results]:
+
+| Model | S1 | S2 | S3 | S4 | S5 | Mean (primary) | Pooled-sample MAE |
+|---|---|---|---|---|---|---|---|
+| M1 lasso-delta-F0 (winner, best MILP) | 7.054 | 5.690 | 2.776 | 2.881 | 2.159 | 4.112 | 3.052 |
+| M2 lasso-delta-F2 (best deployable) | 7.249 | 6.277 | 3.685 | 2.881 | 2.159 | 4.450 | 3.148 |
+| M3 lgbm-mono-delta-F0 (best decision-usable) | 6.568 | 7.325 | 2.994 | 2.559 | 2.245 | 4.338 | 3.011 |
+| M4 adamo-type-xgb-timing (best Adamo) | 6.800 | 7.753 | 11.618 | 3.155 | 2.403 | 6.346 | 3.845 |
+| M5 persistence | 8.720 | 3.308 | 2.776 | 2.845 | 2.140 | 3.958 | 3.045 |
+| M6 hybrid-v2 (reported, no role) | 6.571 | 6.729 | 2.961 | 2.702 | 2.136 | 4.220 | 2.994 |
+| R0 Adamo reproduction (Phase 1 test) | 7.761 | 8.414 | 12.925 | 3.005 | 2.372 | 6.895 | 3.955 |
+
+Comparisons on the in-season test set (difference x − y; 95 % CI) [phase3_comparisons]:
+
+| Comparison | MAE difference | 95 % CI | Result |
+|---|---|---|---|
+| M1 − M4 (R-29 a) | −2.234 | [−2.611, −1.762] | better |
+| M1 − M5 (R-29 b) | +0.155 | [−0.230, +0.312] | not distinguishable |
+| M1 − R0 (reference) | −2.783 | [−3.231, −2.210] | better |
+| M2 − M5 | +0.493 | [+0.023, +0.629] | worse |
+| M3 − M5 | +0.381 | [+0.023, +0.566] | worse |
+| M4 − M5 | +2.388 | [+1.679, +2.772] | worse |
+| M6 − M5 | +0.262 | [−0.182, +0.459] | not distinguishable |
+| M4 − R0 | −0.549 | [−0.759, −0.282] | better |
+
+Dry-down test (robustness only): persistence has a mean MAE of 1.112 and **every model is worse than it**. M1: 9.219; M4: 26.065.
+
+Indicative comparison with Table 3 (p. 11), MAE S1–S5:
+
+| Source | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Paper | 1.71 | 0.60 | 3.69 | 2.07 | 2.08 |
+| M1 | 7.054 | 5.690 | 2.776 | 2.881 | 2.159 |
+
+The full table, with R², F1-macro and Accuracy, is in `phase3_results.md`.
+
+### New figures (`reports/figures/`, PNG 300 dpi + PDF)
+- `phase3_pred_vs_actual`
+- `phase3_timeseries` (lines broken at gaps > 3 h)
+- `phase3_residuals`
+- `phase3_mae_per_sector`
+- `phase3_comparison_ci` (bars with bootstrap error bars)
+- `phase3_confusion`
+- `phase3_class_distribution` (paper Fig. 5)
+- `phase3_sensitivity` (Fig. 6)
+- `phase3_shap` (Fig. 7)
+- `phase3_permutation_importance`
+- `phase3_learning_curve` (validation)
+
+### Deviations and new assumptions since Checkpoint 2.5
+- **D-34** (before the test): bootstrap blocks are 24-h time windows instead of 144 rows. Reason above.
+- **Correction to R-30.** R-30 says the reproduction's test numbers come from a model "trained on the training split only". In fact the Phase 1 test model was trained on **train + validation** (A-22, `ladder.run_test`), the same rows as the Phase 3 models.
+  - It differs only in being the fixed Phase 1 run: paper-default hyperparameters, seed 42.
+  - The reference comparison is labelled accordingly, and a correction note sits under R-30 in DECISIONS.md.
+  - **Please confirm this label.**
+- **D-32 borderline status.** Only one case is borderline: R0 in S1 (rise 0.495 against a threshold of 0.5), shown as "borderline (fail)". Roles are unaffected; they are frozen.
+
+### Suspicious or noteworthy
+- **The ranking depends on sector weighting.** On the pooled-sample MAE (dominated by S4 and S5, 1,927 of 2,367 rows), M6 (2.994) and M3 (3.011) are ahead of persistence (3.045) and M1 (3.052). The primary metric (unweighted sector mean, R-13) was fixed before the runs, so the verdict stands. The report states this.
+- **M1 and persistence tie exactly in S3** (2.776119). This is genuine: moisture readings are integers, M1 is persistence + 0.934 there, and the signed errors split 67 / 67 around that shift.
+- **M6's S5 sensitivity is implausible.** A 60-min pulse in the last hour gives +8.07 % VWC, although no water effect is detectable in S5. It is reported in REPORT §7.
+- **M2's water weight changed after the refit.** On train + validation, M2 has a positive water weight in S3 (+1.559, standardised) and S1 (+0.234). Its water-check status on the card is the Phase 2 check (training-split fit, D-32), which fails. I did not re-check it on the refit, because that would need predictions on new inputs beyond what the single run saved.
+- **No test result looks too good.** The best model is no better than persistence.
+
+### R-34 (licence)
+- The dataset README and `LICENSE.txt` state CC BY 4.0, which allows redistribution of derived files with attribution. Attribution has been added to README.md.
+- The dataset README's contributor and DOI fields are placeholders, so the citation uses the paper.
+- A git remote exists (`origin`). **Nothing has been pushed.**
+
+### Open questions for the reviewer
+1. Confirm the corrected R0 label (R-30 correction above).
+2. Is the M2 water-check status fine as it is (the Phase 2 check), or should the Phase 3 refit be checked too? That check would be validation-period only and would not use the test set.
+3. Before any push: may `data/processed` (derived from CC BY 4.0 data) go to the public remote with the attribution as written?
+
+### Plan
+Nothing further is planned without instructions. The test set has been used once, so no model will be changed or re-evaluated on it.
+
+---
+
 ## Checkpoint 2.5: bounded Stage C, fourth role, Phase 3 list, validation only (2026-12-07)
 
 Full write-up: **[reports/PHASE2_REPORT.md](PHASE2_REPORT.md) §8–13**. Numbers come from `reports/tables/phase2_stageC`, `phase2_water_lags`, `phase2_water_check`, `phase2_comparison_ABC` and `phase2_phase3_list`. These are generated from `reports/results.csv` (210 new rows, level `P2-C`). **The test set was not touched.** `test_log.csv` still holds only the 12 Phase-1 rows.

@@ -159,7 +159,7 @@ def comparisons(cfg: dict, sm: pd.DataFrame) -> pd.DataFrame:
     ids = sorted(sm["model_id"].unique())
     pairs = [(W_, A_, "R-29 (a): winner vs best Adamo"), (W_, P_, "R-29 (b): winner vs persistence")]
     if REPRO in ids:
-        pairs.append((W_, REPRO, "reference: winner vs Adamo reproduction (Phase 1 model, training split only)"))
+        pairs.append((W_, REPRO, "reference: winner vs Adamo reproduction (Phase 1 test run, trained on train + validation, A-22)"))
     pairs += [(m, P_, "model vs persistence") for m in ids if m not in (P_, W_)]
     pairs.append((A_, REPRO, "best Adamo vs reproduction") if REPRO in ids else (A_, P_, "best Adamo vs persistence"))
     rows = []
@@ -211,6 +211,19 @@ def water_status(cfg: dict) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------------------------- figures
+def gapped(x: pd.Series, y: pd.Series, max_gap_hours: float = 3.0) -> tuple[np.ndarray, np.ndarray]:
+    """Insert NaN where consecutive times are more than max_gap_hours apart, so lines do not bridge gaps."""
+    x = pd.Series(x).reset_index(drop=True)
+    y = pd.Series(y).reset_index(drop=True).astype(float)
+    brk = np.where(x.diff() > pd.Timedelta(hours=max_gap_hours))[0]
+    xs = list(x)
+    ys = list(y)
+    for k in brk[::-1]:
+        xs.insert(k, x[k - 1] + (x[k] - x[k - 1]) / 2)
+        ys.insert(k, np.nan)
+    return np.array(xs), np.array(ys, dtype=float)
+
+
 def model_colors(cfg: dict) -> dict[str, str]:
     from src.viz import style
     c = style.CATEGORICAL
@@ -254,14 +267,14 @@ def figures(cfg: dict, out: dict, p: pd.DataFrame, sm: pd.DataFrame, mt: pd.Data
     for ax, s in zip(axes, S):
         d0 = main[(main["model_id"] == W_) & (main["sector"] == s)].sort_values("ts")
         tt = d0["ts"] + pd.Timedelta(hours=cfg["horizon_hours"])
-        ax.plot(tt, d0["y_true"], color=style.INK, lw=1.4, label="actual")
+        ax.plot(*gapped(tt, d0["y_true"]), color=style.INK, lw=1.4, label="actual")
         for mid, ls in ((W_, "-"), (A_, "-"), (P_, ":")):
             d = main[(main["model_id"] == mid) & (main["sector"] == s)].sort_values("ts")
-            ax.plot(d["ts"] + pd.Timedelta(hours=cfg["horizon_hours"]), d["y_pred"], color=col[mid], lw=1.0, ls=ls,
-                    label=names[mid])
+            ax.plot(*gapped(d["ts"] + pd.Timedelta(hours=cfg["horizon_hours"]), d["y_pred"]), color=col[mid], lw=1.0,
+                    ls=ls, label=names[mid])
         ax.set_title(f"Sector {s}", loc="left", fontsize=9)
         ax.set_ylabel("Moisture (% VWC)")
-    axes[-1].set_xlabel("Target time (t + 24 h)")
+    axes[-1].set_xlabel("Target time (t + 24 h); lines are broken where readings are more than 3 h apart")
     axes[0].legend(fontsize=7, ncol=4, loc="lower left", bbox_to_anchor=(0, 1.15))
     fig.tight_layout()
     style.save(fig, F / "phase3_timeseries", dpi=dpi, pdf=True)
@@ -310,14 +323,17 @@ def figures(cfg: dict, out: dict, p: pd.DataFrame, sm: pd.DataFrame, mt: pd.Data
     c = c.drop_duplicates("x").set_index("x").reindex([m for m in order if m != P_]).dropna(subset=["MAE_diff"])
     fig, ax = plt.subplots(figsize=(8.5, 0.5 * len(c) + 1.5))
     yy = np.arange(len(c))[::-1]
-    ax.errorbar(c["MAE_diff"], yy, xerr=[c["MAE_diff"] - c["ci95_lo"], c["ci95_hi"] - c["MAE_diff"]], fmt="none",
-                ecolor=style.INK_2, elinewidth=1, capsize=3)
-    ax.scatter(c["MAE_diff"], yy, color=[col[i] for i in c.index], s=60, zorder=3)
+    ax.set_axisbelow(True)
+    ax.barh(yy, c["MAE_diff"], height=0.6, color=[col[i] for i in c.index],
+            xerr=[c["MAE_diff"] - c["ci95_lo"], c["ci95_hi"] - c["MAE_diff"]],
+            error_kw={"ecolor": style.INK, "elinewidth": 1, "capsize": 3})
+    for yi, v in zip(yy, c["MAE_diff"]):
+        ax.text(v, yi + 0.36, f"{v:+.2f}", ha="center", va="bottom", fontsize=7, color=style.INK)
     ax.axvline(0, color=style.INK, lw=0.8)
     ax.set_yticks(yy)
     ax.set_yticklabels([names[i] for i in c.index], fontsize=8)
     ax.set_xlabel("MAE − MAE persistence (% VWC), unweighted mean over sectors\n"
-                  "negative = better than persistence; bar = moving-block bootstrap 95 % CI")
+                  "negative = better than persistence; error bar = moving-block bootstrap 95 % CI")
     ax.set_title(f"Final comparison against persistence, {main_set} set", loc="left", fontsize=10)
     fig.tight_layout()
     style.save(fig, F / "phase3_comparison_ci", dpi=dpi, pdf=True)
@@ -494,6 +510,47 @@ def paper_table(cfg: dict, mt: pd.DataFrame, main_set: str, names: dict[str, str
     return pd.DataFrame(rows)
 
 
+def error_analysis(cfg: dict, sm: pd.DataFrame) -> pd.DataFrame:
+    """Where the error comes from (no model is called): planned water 0 vs > 0, actual class, last 3 days of the
+    window, and the share of the total absolute error carried by the worst 5 % of rows."""
+    from src.data.split import load_trackm
+    w = pd.concat([load_trackm(cfg, s)[["ts", "water_vol_to_24h"]].assign(sector=s) for s in cfg["sectors"]])
+    d = sm.merge(w, on=["sector", "ts"], how="left")
+    rows = []
+    for (mid, mname, s, ts_), g in d.groupby(["model_id", "model", "sector", "test_set"]):
+        cls = agronomic_class(g["y_true"].to_numpy(), cfg["thresholds"][s])
+        last3 = g["ts"] >= g["ts"].max() - pd.Timedelta(days=3)
+        ae = np.sort(g["ae"].to_numpy())[::-1]
+        k = max(1, int(np.ceil(0.05 * len(ae))))
+        rec = {"model_id": mid, "model": mname, "sector": s, "test_set": ts_, "n": len(g), "MAE": g["ae"].mean(),
+               "MAE_no_water_planned": g.loc[g["water_vol_to_24h"] == 0, "ae"].mean(),
+               "n_no_water_planned": int((g["water_vol_to_24h"] == 0).sum()),
+               "MAE_water_planned": g.loc[g["water_vol_to_24h"] > 0, "ae"].mean(),
+               "MAE_last_3_days": g.loc[last3, "ae"].mean(), "n_last_3_days": int(last3.sum()),
+               "MAE_before_last_3_days": g.loc[~last3, "ae"].mean(),
+               "share_abs_error_worst_5pct_rows": float(ae[:k].sum() / ae.sum()) if ae.sum() > 0 else np.nan,
+               "bias": float((g["y_pred"] - g["y_true"]).mean())}
+        for code, name in enumerate(cfg["class_names"]):
+            m = cls == code
+            rec[f"MAE_actual_{name}"] = g.loc[m, "ae"].mean() if m.any() else np.nan
+        rows.append(rec)
+    return pd.DataFrame(rows)
+
+
+def level_by_split(cfg: dict) -> pd.DataFrame:
+    """Mean and median current moisture per sector and split (data only, no model): shows level shifts between the
+    training period and the test period that explain mean-reversion bias."""
+    from src.data.split import load_trackm
+    a = pd.read_csv(cfg["paths"]["splits_dir"] / "trackM_split_assignments.csv", parse_dates=["ts"])
+    rows = []
+    for s in cfg["sectors"]:
+        m = a[a["sector"] == s].merge(load_trackm(cfg, s)[["ts", "soil_moisture"]], on="ts")
+        for sp, g in m.groupby("split"):
+            rows.append({"sector": s, "split": sp, "n": len(g), "moisture_mean": g["soil_moisture"].mean(),
+                         "moisture_median": g["soil_moisture"].median()})
+    return pd.DataFrame(rows)
+
+
 def analyse(cfg: dict, rehearsal: bool) -> None:
     out = outputs(cfg, rehearsal)
     T = out["tables"]
@@ -509,6 +566,9 @@ def analyse(cfg: dict, rehearsal: bool) -> None:
     ov.to_csv(T / "phase3_metrics_overall.csv", index=False)
     cmp.to_csv(T / "phase3_comparisons.csv", index=False)
     ws.to_csv(T / "phase3_water_status.csv", index=False)
+    if not rehearsal:
+        error_analysis(cfg, sm).to_csv(T / "phase3_error_analysis.csv", index=False)
+        level_by_split(cfg).to_csv(T / "phase3_level_by_split.csv", index=False)
     pt = paper_table(cfg, mt, main_set, names)
     pt.to_csv(T / "phase3_vs_paper.csv", index=False)
     sentences = verdict_sentences(cfg, cmp, names, main_set)
