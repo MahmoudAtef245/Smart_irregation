@@ -1,0 +1,90 @@
+# Phase 1: reproduction ladder L0-L3. Read by src/data/build_trackm.py, src/data/split.py, src/models/ladder.py.
+paths_config: configs/paths.yaml
+features_config: configs/features.yaml
+seed: 42
+seeds: [42, 43, 44, 45, 46]          # R-07: five fold assignments
+sectors: [1, 2, 3, 4, 5]
+
+sampling_minutes: 10
+horizon_hours: 24
+past_water_hours: 4
+target_tolerance_intervals: 1        # R-02: nearest observation within +/- 1 sampling interval
+day_period_edges: [5, 12, 17, 21]   # dataset definition (0=05-12,1=12-17,2=17-21,3=21-05); paper gives no edges (A-15)
+weather_lag_minutes: 60              # ERA5 is hourly, linearly interpolated: lag 1 h so no value uses an hour after t (A-14)
+
+# Flow rates (L/min). Track M: paper Eq. 14 (R-10). Track R: published volumes are used unchanged.
+flow_rate: {1: 1.1, 2: 1.1, 3: 1.1, 4: 1.1, 5: 0.4}
+
+thresholds:   # paper Table 2 (p. 8)
+  1: {PWP: 20.0, MADP: 40.0, FC: 60.0, SP: 80.0}
+  2: {PWP: 20.0, MADP: 40.0, FC: 60.0, SP: 80.0}
+  3: {PWP: 30.0, MADP: 60.0, FC: 80.0, SP: 90.0}
+  4: {PWP: 40.0, MADP: 80.0, FC: 90.0, SP: 95.0}
+  5: {PWP: 35.0, MADP: 70.0, FC: 90.0, SP: 95.0}
+class_names: [Danger, Stress, Optimal, Excess, Saturation]
+
+# Paper cleaning (p. 8, Sec. 4.2), applied as the first part of the Track M cleaning
+paper_cleaning:
+  valid_range: [0.0, 115.0]
+  clip_max: 100.0
+  spike_window: 9
+  spike_threshold: 15.0
+  flatline_window: 12
+  flatline_std_eps: 0.001
+
+# Track M fault rule (R-04), fixed before any model was trained
+fault_rule:
+  zero_or_below_is_fault: true
+  floor: 5.0                 # % VWC; justified in reports/tables/phase1_fault_floor_justification.csv
+  floor_reference_sectors: [1, 2, 4]   # mineral-soil sectors with long unirrigated spells
+  isolated_drop_min: 10.0    # % VWC drop between consecutive 10-min bins
+  isolated_recover_within: 2 # intervals
+  isolated_recover_tol: 5.0  # recovered = back within this many points of the pre-drop value
+
+# pH/EC error codes -> missing in Track M (R-05)
+valid_ec: [0.0, 1000.0]
+valid_ph: [3.0, 9.0]
+
+# Season: up to the sector's last validated event end + this many hours (option C)
+season_margin_hours: 24
+
+# Option C split (R-03)
+split:
+  ratios_try: [[0.70, 0.85], [0.60, 0.80], [0.50, 0.75]]   # cumulative cut quantiles, tried in order per sector
+  gap_hours: 24
+  min_events: 3
+  pooled_exclusion_margin_hours: 24
+
+# Track R / L0-L2 grouped CV (A-06, R-07)
+cv:
+  n_splits: 5
+  block_days: 3
+  past_rows_trackR: 24       # water_vol_past_4h window in rows (published construction)
+  horizon_rows_trackR: 144   # target / water_vol_to window in rows (published construction)
+
+# Adamo's model (A-05): xgboost defaults written out, + monotone +1 on the decision variable
+adamo_xgb:
+  n_estimators: 100
+  max_depth: 6
+  learning_rate: 0.3
+  subsample: 1.0
+  colsample_bytree: 1.0
+  min_child_weight: 1
+  reg_lambda: 1.0
+  tree_method: hist
+  n_jobs: 4
+
+pdp_grid_points: 30
+figure_dpi: 300
+
+# Paper Table 3 (p. 11): 3-day Stratified Group CV, XGBoost per sector
+paper_table3:
+  1: {F1_macro: 0.97, Accuracy: 0.95, MAE: 1.71, R2: 0.89}
+  2: {F1_macro: 0.97, Accuracy: 0.96, MAE: 0.60, R2: 0.99}
+  3: {F1_macro: 0.66, Accuracy: 0.76, MAE: 3.69, R2: 0.65}
+  4: {F1_macro: 0.92, Accuracy: 0.87, MAE: 2.07, R2: 0.92}
+  5: {F1_macro: 0.98, Accuracy: 0.95, MAE: 2.08, R2: 0.98}
+
+primary_metric: MAE    # R-08 / D-07: Adamo's f_s is a moisture regressor
+pdp_max_rows: 2000
+test_phase_tag: phase1_adamo   # guards the single allowed Phase-1 test evaluation

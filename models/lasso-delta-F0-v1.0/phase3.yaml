@@ -1,0 +1,32 @@
+# Phase 3: the single final test evaluation (R-28 ... R-32; DECISIONS D-30 ... D-33).
+# Inherits Phase 2 (and through it Phase 1). Written and committed before the Phase 3 test run.
+base_config: configs/phase2.yaml
+
+phase3_tag: phase3                 # test_log.csv guard: exactly one Phase 3 run (R-32)
+
+# Frozen list (R-30, R-31). Hyperparameters come from the Phase 2 stage cache of (algo, target, fs, A_per_sector).
+phase3_models:
+  - {id: M1, name: lasso-delta-F0, algo: lasso, target: delta, fs: F0, stage: A,
+     role: "overall winner; best MILP-embeddable"}
+  - {id: M2, name: lasso-delta-F2, algo: lasso, target: delta, fs: F2_eng, stage: B, role: "best deployable"}
+  - {id: M3, name: lgbm-mono-delta-F0, algo: lgbm_mono, target: delta, fs: F0, stage: A,
+     role: "best decision-usable (not better than persistence on validation)"}
+  - {id: M4, name: adamo-type-xgb-timing, algo: xgb_mono, target: level, fs: F0_wt, stage: C,
+     role: "best Adamo: Adamo-type XGBoost, tuned, with our water-timing input: the strongest version of the paper's method we could build"}
+  - {id: M5, name: persistence, algo: persistence, target: level, fs: F0, stage: A, role: "naive baseline"}
+  - {id: M6, name: hybrid-v2, algo: hybrid_v2, target: delta, fs: F0_h, stage: C, role: "reported, no role (R-31)"}
+winner_id: M1
+best_adamo_id: M4
+persistence_id: M5
+adamo_repro_predictions: phase1_adamo_test_predictions.csv   # in data/processed (R-28: reused, not re-run)
+
+# Computed inside the single run (D-30)
+permutation: {repeats: 10}
+sensitivity_minutes: [10, 30, 60, 120, 180]     # paper Fig. 6 scenarios (p. 11)
+shap_max_rows: 2000
+
+# Analysis (D-31, D-33), from the saved prediction file only
+bootstrap: {block_hours: 24, n_boot: 2000}   # D-31 as amended before the test run: blocks in time (24 h = horizon)
+learning_curve_fractions: [0.2, 0.4, 0.6, 0.8, 1.0]
+borderline_rel: 0.10           # D-32
+borderline_slope_abs: 1.0e-4

@@ -1,0 +1,32 @@
+{
+  "1": {
+    "params": {
+      "alpha": 0.1695439134883414
+    },
+    "fixed_terms": {}
+  },
+  "2": {
+    "params": {
+      "alpha": 0.525410652177373
+    },
+    "fixed_terms": {}
+  },
+  "3": {
+    "params": {
+      "alpha": 2.1423021757741068
+    },
+    "fixed_terms": {}
+  },
+  "4": {
+    "params": {
+      "alpha": 4.717197399177793
+    },
+    "fixed_terms": {}
+  },
+  "5": {
+    "params": {
+      "alpha": 4.554054628743353
+    },
+    "fixed_terms": {}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "features": [
+    "soil_moisture",
+    "ec",
+    "ph",
+    "weather_temp",
+    "weather_humidity",
+    "weather_rain",
+    "weather_pressure",
+    "weather_wind_speed",
+    "weather_radiation",
+    "soil_temperature_0-7cm",
+    "soil_temperature_7-18cm",
+    "quarter",
+    "day_period",
+    "water_vol_past_4h",
+    "water_vol_0_12h",
+    "water_vol_12_24h"
+  ],
+  "target": "level",
+  "prediction": "moisture at t + 24 h (% VWC)"
+}
