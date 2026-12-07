@@ -61,8 +61,10 @@ def ff_view(d: pd.DataFrame, cols: list[str], max_hours: float) -> pd.DataFrame:
     return out
 
 
-def sector_data(cfg: dict, s: int, feats: list[str], asg: pd.DataFrame) -> dict[str, Any]:
-    """Train / validation views of one sector. Test rows never leave this function."""
+def sector_data(cfg: dict, s: int, feats: list[str], asg: pd.DataFrame,
+                keep: list[str] | None = None) -> dict[str, Any]:
+    """Train / validation views of one sector. Test rows never leave this function unless ``keep`` asks
+    for them, which only the single Phase 3 run does (R-32)."""
     d = load_trackm(cfg, s)
     for extra in ("eng", "wtime"):                          # D-20 engineered, D-22 water timing
         p = cfg["paths"]["processed_dir"] / f"trackM_{extra}_sector{s}.csv"
@@ -71,7 +73,7 @@ def sector_data(cfg: dict, s: int, feats: list[str], asg: pd.DataFrame) -> dict[
             d = d.merge(e[[c for c in e.columns if c == "ts" or c not in d.columns]], on="ts", how="left")
     a = asg[asg["sector"] == s][["ts", "split", "pooled_excluded_inseason"]]
     d = d.merge(a, on="ts", how="left")
-    d = d[d["split"].isin(KEEP_SPLITS)].sort_values("ts").reset_index(drop=True)
+    d = d[d["split"].isin(keep or KEEP_SPLITS)].sort_values("ts").reset_index(drop=True)
     for k in range(1, 6):
         d[f"sector_{k}"] = float(k == s)
     missing = [f for f in feats if f not in d.columns]

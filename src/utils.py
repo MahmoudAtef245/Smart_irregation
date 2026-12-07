@@ -22,16 +22,21 @@ def load_yaml(path: str | Path) -> dict[str, Any]:
         return yaml.safe_load(fh)
 
 
+def _load_with_base(path: str | Path) -> dict[str, Any]:
+    """YAML with its ``base_config`` chain resolved (phase 3 on phase 2 on phase 1); later files override."""
+    cfg = load_yaml(path)
+    if "base_config" in cfg:
+        cfg = _load_with_base(cfg["base_config"]) | cfg
+    return cfg
+
+
 def load_config(path: str | Path) -> dict[str, Any]:
     """Load a run config and attach the resolved path table under key ``paths``.
 
     Every entry of the paths config becomes an absolute :class:`Path`. If the config has a
     ``base_config`` key, the base is loaded first and this config's top-level keys override it.
     """
-    cfg = load_yaml(path)
-    if "base_config" in cfg:                       # overlay on a base config (phase 2 on phase 1)
-        base = load_yaml(cfg["base_config"])
-        cfg = base | cfg
+    cfg = _load_with_base(path)
     paths_cfg = load_yaml(cfg.get("paths_config", "configs/paths.yaml"))
     cfg["paths"] = {k: PROJECT_ROOT / v for k, v in paths_cfg.items()}
     cfg["config_file"] = str(Path(path).as_posix())

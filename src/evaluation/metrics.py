@@ -33,3 +33,13 @@ def regression_and_class_metrics(y_true: np.ndarray, y_pred: np.ndarray, th: dic
         "bias": float(np.mean(err)),
         "n": n,
     }
+
+
+def mape(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    """Mean absolute percentage error (%) of the moisture prediction.
+
+    Used only where the true moisture is far from zero (Track M readings are >= the 5 % VWC fault floor, A-19).
+    """
+    yt = np.asarray(y_true, dtype=float)
+    yp = np.asarray(y_pred, dtype=float)
+    return float(np.mean(np.abs(yp - yt) / np.abs(yt)) * 100.0) if len(yt) else float("nan")
