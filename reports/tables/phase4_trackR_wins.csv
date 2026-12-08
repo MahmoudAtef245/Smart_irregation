@@ -39,3 +39,8 @@ L1,xgb | level | F1,RMSE,2
 L1,xgb | level | F1,R2,2
 L1,xgb | level | F1,F1_macro,1
 L1,xgb | level | F1,Accuracy,2
+L1,persistence,MAE,0
+L1,persistence,RMSE,0
+L1,persistence,R2,0
+L1,persistence,F1_macro,0
+L1,persistence,Accuracy,0

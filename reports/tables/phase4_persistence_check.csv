@@ -1,0 +1,4 @@
+level,reference,compared,max_abs_diff_MAE,max_abs_diff_R2,max_abs_diff_F1_macro,max_abs_diff_Accuracy
+L0,"Phase 4 L0 recorded persistence tasks, per fold",125,0.0,0.0,0.0,0.0
+L0,"Phase 1 results.csv pooled out-of-fold rows, per (sector, seed)",25,0.0,0.0,0.0,0.0
+L1,"Phase 1 results.csv pooled out-of-fold rows, per (sector, seed)",25,0.0,0.0,0.0,0.0

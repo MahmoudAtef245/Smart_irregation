@@ -37,7 +37,71 @@ def load_level(cfg: dict, level: str) -> pd.DataFrame:
     out["n_folds"] = g.size()
     out["n_trials_mean"] = g["n_trials"].mean()
     out["time_s"] = g["time_s"].sum()
-    return out[out["n_folds"] == cfg["cv"]["n_splits"]].reset_index()
+    out = out[out["n_folds"] == cfg["cv"]["n_splits"]].reset_index()
+    if level == "L1" and not (out["algo"] == PERSIST).any():          # R-53: persistence floor row at L1
+        out = pd.concat([out, persistence_units(cfg, level)], ignore_index=True)
+    return out
+
+
+def persistence_fold_rows(cfg: dict, level: str) -> pd.DataFrame:
+    """R-53: persistence (ŷ = soil_moisture(t), no training) scored per (sector, seed, outer fold) on the
+    **recorded** outer test folds of ``level``: the test indices saved with the reproduction's tasks."""
+    from src.evaluation.metrics import regression_and_class_metrics
+    from src.models.phase4 import _data, stage_dir, task_key
+    rows = []
+    for s in cfg["sectors"]:
+        d = _data(cfg, s, "F0")
+        sm = d["df"]["soil_moisture"].to_numpy(float)
+        for seed in cfg["seeds"]:
+            for f in range(cfg["cv"]["n_splits"]):
+                k = task_key({"algo": REPRO, "target": "level", "fs": "F0", "s": s, "seed": seed, "fold": f})
+                te = np.load(stage_dir(cfg, level) / "pred" / f"{k}.npz")["te"]
+                rows.append({"level": level, "algo": PERSIST, "target": "level", "fs": "F0", "sector": s, "seed": seed,
+                             "fold": f, **regression_and_class_metrics(d["y"][te], sm[te], cfg["thresholds"][s])})
+    return pd.DataFrame(rows)
+
+
+def persistence_units(cfg: dict, level: str) -> pd.DataFrame:
+    """Seed-level CV means of ``persistence_fold_rows`` (same aggregation as ``load_level``)."""
+    r = persistence_fold_rows(cfg, level)
+    g = r.groupby(["level", "algo", "target", "fs", "sector", "seed"])
+    out = g[METRICS5].mean()
+    out["n_folds"] = g.size()
+    out["n_trials_mean"] = 0.0
+    out["time_s"] = 0.0
+    return out.reset_index()
+
+
+def persistence_check(cfg: dict) -> pd.DataFrame:
+    """R-53 cross-checks of the computed persistence.
+
+    (1) Per (sector, seed, fold), against the recorded Phase 4 L0 persistence tasks.
+    (2) Phase 1 logged persistence only as pooled out-of-fold rows per (sector, seed) (`eval = cv_oof_pooled`).
+    The 5 recorded test folds partition the sector's rows (phase4_4b_audit), so the pooled out-of-fold
+    persistence = the metrics over all rows; this is compared with the Phase 1 rows at L0 and L1.
+    """
+    from src.evaluation.metrics import regression_and_class_metrics
+    from src.models.phase4 import _data
+    res = pd.read_csv(cfg["paths"]["results_csv"], low_memory=False)
+    rec = read_tasks(cfg, "L0")
+    rec = rec[rec["algo"] == PERSIST].set_index(["sector", "seed", "fold"])
+    c = persistence_fold_rows(cfg, "L0").set_index(["sector", "seed", "fold"])
+    ref = rec.reindex(c.index)
+    out = [{"level": "L0", "reference": "Phase 4 L0 recorded persistence tasks, per fold",
+            "compared": int(ref["MAE"].notna().sum()),
+            **{f"max_abs_diff_{m}": float((c[m] - ref[m]).abs().max()) for m in METRICS4}}]
+    allrows = {}
+    for s in cfg["sectors"]:
+        d = _data(cfg, s, "F0")
+        allrows[s] = regression_and_class_metrics(d["y"], d["df"]["soil_moisture"].to_numpy(float), cfg["thresholds"][s])
+    for level in ("L0", "L1"):
+        p1 = res[(res["level"] == level) & (res["model"] == "persistence") & (res["subset"] == "all")
+                 & (res["eval"] == "cv_oof_pooled") & res["sector"].astype(str).str.isdigit()].copy()
+        p1["sector"] = p1["sector"].astype(int)
+        diffs = {m: max(abs(allrows[int(r.sector)][m] - getattr(r, m)) for r in p1.itertuples()) for m in METRICS4}
+        out.append({"level": level, "reference": "Phase 1 results.csv pooled out-of-fold rows, per (sector, seed)",
+                    "compared": len(p1), **{f"max_abs_diff_{m}": float(v) for m, v in diffs.items()}})
+    return pd.DataFrame(out)
 
 
 def level_finalists(cfg: dict, r: pd.DataFrame) -> list[tuple[str, str, str]]:
@@ -203,7 +267,7 @@ def figure(cfg: dict, levels: list[str]) -> None:
             ax.scatter(x, [cfg["paper_table3"][s]["MAE"] for s in cfg["sectors"]], marker="D", color="black",
                        zorder=5, label="paper Table 3 (indicative)")
         ax.set_xticks(x, [f"S{s}" for s in cfg["sectors"]])
-        ax.set_title({"L0": "L0: paper's CV (Track R)", "L1": "L1: purged CV, top 2 + reproduction (Track R)"}[level])
+        ax.set_title({"L0": "L0: paper's CV (Track R)", "L1": "L1: purged CV, top 2 + reproduction + persistence (Track R)"}[level])
         ax.set_xlabel("Sector")
         ax.legend(fontsize=7, loc="upper left")
     axes[0].set_ylabel("MAE (% VWC), mean ± std over 5 seeds")
@@ -395,7 +459,9 @@ def by_metric(cfg: dict, levels: list[str]) -> str:
     out = ["# Phase 4 Track R: per metric, per sector (mean ± std over 5 seeds; * = better than the reproduction "
            "in all 5 seeds, paired, R-45)\n",
            "Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, R-45). MAE and RMSE "
-           "in % VWC; lower is better for MAE and RMSE, higher for R², F1-macro and accuracy.\n"]
+           "in % VWC; lower is better for MAE and RMSE, higher for R², F1-macro and accuracy. **Aggregation "
+           "(R-55):** every cell is one sector; ± = std over the 5 seed-level CV means; nothing is averaged over "
+           "sectors. Persistence (R-53) = the no-training floor; at L1 computed on the recorded L1 folds.\n"]
     for level in levels:
         t, _ = comparison(cfg, level)
         confs = [c for c in t.columns if c not in ("level", "sector", "metric", "paper Table 3 (p. 11), indicative")
@@ -412,6 +478,110 @@ def by_metric(cfg: dict, levels: list[str]) -> str:
                                             for s in cfg["sectors"]}})
             out += [f"## {level}: {m}\n", df_to_markdown(pd.DataFrame(rows)), ""]
     return "\n".join(out)
+
+
+def vs_persistence(cfg: dict, levels: list[str]) -> pd.DataFrame:
+    """R-53: every model against persistence per level and sector: MAE (mean over 5 seeds), paired Δ =
+    model − persistence per seed (mean and range over 5 seeds), better in all 5 seeds, and skill =
+    1 − MAE_model / MAE_persistence (R-13 definition, on the seed means)."""
+    rows = []
+    for level in levels:
+        r = load_level(cfg, level)
+        pe = r[r["algo"] == PERSIST].set_index(["sector", "seed"])["MAE"]
+        confs = [(REPRO, "level", "F0")] + level_finalists(cfg, r)
+        for f in confs:
+            g = r[(r["algo"] == f[0]) & (r["target"] == f[1]) & (r["fs"] == f[2])].set_index(["sector", "seed"])["MAE"]
+            for s in cfg["sectors"]:
+                d = g.loc[s] - pe.loc[s].reindex(g.loc[s].index)
+                rows.append({"level": level, "configuration": name(*f), "sector": s, "MAE": g.loc[s].mean(),
+                             "MAE persistence": pe.loc[s].mean(), "Δ vs persistence": d.mean(),
+                             "range over 5 seeds": f"[{d.min():+.3f}, {d.max():+.3f}]",
+                             "better than persistence in all 5 seeds": "yes" if (d < 0).all() else f"no ({int((d < 0).sum())}/5)",
+                             "skill (1 − MAE/MAE_pers)": 1 - g.loc[s].mean() / pe.loc[s].mean()})
+    return pd.DataFrame(rows)
+
+
+def posthoc_screen(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """R-54, post hoc and descriptive (does not change the verdict).
+
+    The screen ran **outer seed 42 only** (D-41), so a range over 5 seeds does not exist for the screened
+    candidates; this table gives, per candidate, the seed-42 L0 MAE difference against the reproduction per
+    sector, its unweighted mean over the 5 sectors and its range over the sectors. ET and RF use their R-50
+    re-screen (the scores that chose the finalists). Returns (per-candidate table, summary, selection check);
+    the selection check compares, for the 5 finalists in the L0 finals (30 trials), the margin on seed 42
+    (the folds the screen chose on) with the margin on seeds 43-46 (folds not used for choosing)."""
+    sc, rs = load_level(cfg, "screen"), load_level(cfg, "rescreen")
+    rep = sc[sc["algo"] == REPRO].set_index("sector")["MAE"]
+    rs_keys = set(zip(rs["algo"], rs["target"], rs["fs"]))
+    cand = sc[~sc["algo"].isin([REPRO, PERSIST])]
+    cand = pd.concat([cand[~cand.apply(lambda x: (x.algo, x.target, x.fs) in rs_keys, axis=1)], rs])
+    fin = {name(*f) for f in finalists(cfg)}
+    rows = []
+    for (a, t, f), g in cand.groupby(["algo", "target", "fs"]):
+        d = g.set_index("sector")["MAE"] - rep
+        rows.append({"configuration": name(a, t, f), "feature set": f, "score source": "re-screen" if (a, t, f) in rs_keys else "screen",
+                     **{f"Δ S{s}": d[s] for s in cfg["sectors"]},
+                     "mean Δ (unweighted over sectors)": d.mean(), "min Δ over sectors": d.min(),
+                     "max Δ over sectors": d.max(), "sectors better": int((d < 0).sum()),
+                     "finalist": name(a, t, f) in fin})
+    tab = pd.DataFrame(rows).sort_values("mean Δ (unweighted over sectors)").reset_index(drop=True)
+    tab.insert(0, "rank", np.arange(1, len(tab) + 1))
+    m = "mean Δ (unweighted over sectors)"
+    summ = pd.DataFrame([{"group": grp, "candidates": len(q), "mean Δ < 0": int((q[m] < 0).sum()),
+                          "better in all 5 sectors (seed 42)": int((q["sectors better"] == 5).sum()),
+                          "median mean Δ": q[m].median(), "best mean Δ": q[m].min(), "worst mean Δ": q[m].max()}
+                         for grp, q in (("all screened", tab), ("F0", tab[tab["feature set"] == "F0"]),
+                                        ("F1", tab[tab["feature set"] == "F1"]),
+                                        ("F1 excluding the 5 finalists", tab[(tab["feature set"] == "F1") & ~tab["finalist"]]))])
+    p = paired(cfg, "L0")
+    p = p[(p["metric"] == "MAE") & (p["sector"] == "mean") & (p["configuration"] != "persistence")]
+    scr = tab.set_index("configuration")[m]
+    sel = pd.DataFrame([{"configuration": c, "screen Δ seed 42 (10 trials)": scr.get(c, np.nan),
+                         "finals Δ seed 42 (30 trials)": float(q.loc[q["seed"] == cfg["seed"], "diff"].iloc[0]),
+                         "finals Δ seeds 43-46, mean": float(q.loc[q["seed"] != cfg["seed"], "diff"].mean()),
+                         "finals Δ seeds 43-46, range": f"[{q.loc[q['seed'] != cfg['seed'], 'diff'].min():+.3f}, "
+                                                        f"{q.loc[q['seed'] != cfg['seed'], 'diff'].max():+.3f}]"}
+                        for c, q in p.groupby("configuration", sort=False)])
+    return tab, summ, sel
+
+
+def pooled_reconciliation(cfg: dict) -> pd.DataFrame:
+    """R-55: the two aggregations of the reproduction's (and persistence's) MAE.
+
+    ``unweighted`` (Phase 4 tables) = unweighted mean over the 5 sectors of the seed-level CV mean (mean of
+    the 5 outer-fold MAEs), averaged over seeds. ``pooled`` (Phase 1 ladder, Checkpoint 1) = MAE of the
+    out-of-fold predictions of all rows of all sectors together (row-weighted), averaged over seeds; computed
+    here from the Phase 4 prediction files and compared with the Phase 1 ladder value."""
+    from src.models.phase4 import _data, stage_dir, task_key
+    lad = pd.read_csv(cfg["paths"]["tables_dir"] / "phase1_ladder_summary_long.csv")
+    n = {s: len(_data(cfg, s, "F0")["y"]) for s in cfg["sectors"]}
+    rows = []
+    for level in ("L0", "L1"):
+        u = load_level(cfg, level)
+        for algo, lad_name in ((REPRO, "adamo_xgb"), (PERSIST, "persistence")):
+            g = u[u["algo"] == algo]
+            per_sector = g.groupby("sector")["MAE"].mean()
+            pooled = []
+            for seed in cfg["seeds"]:
+                err = []
+                for s in cfg["sectors"]:
+                    d = _data(cfg, s, "F0")
+                    for f in range(cfg["cv"]["n_splits"]):
+                        k = task_key({"algo": REPRO, "target": "level", "fs": "F0", "s": s, "seed": seed, "fold": f})
+                        z = np.load(stage_dir(cfg, level) / "pred" / f"{k}.npz")
+                        pr = z["p"] if algo == REPRO else d["df"]["soil_moisture"].to_numpy(float)[z["te"]]
+                        err.append(np.abs(pr - d["y"][z["te"]]))
+                pooled.append(float(np.concatenate(err).mean()))
+            ph1 = lad[(lad["level"] == level) & (lad["model"] == lad_name) & (lad["sector"].astype(str) == "all")
+                      & (lad["subset"] == "all")]["MAE_mean"]
+            rows.append({"level": level, "model": name(algo, "level", "F0"),
+                         "unweighted mean over sectors (Phase 4 tables)": per_sector.mean(),
+                         "row-weighted mean of the per-sector MAEs": float(sum(per_sector[s] * n[s] for s in n) / sum(n.values())),
+                         "pooled out-of-fold, all rows (computed here)": float(np.mean(pooled)),
+                         "pooled, Phase 1 ladder (Checkpoint 1)": float(ph1.iloc[0]) if len(ph1) else np.nan,
+                         **{f"MAE S{s}": per_sector[s] for s in cfg["sectors"]},
+                         **{f"rows S{s}": n[s] for s in cfg["sectors"]}})
+    return pd.DataFrame(rows)
 
 
 def write_tables(cfg: dict) -> None:
@@ -479,12 +649,30 @@ def write_tables(cfg: dict) -> None:
     runs = run_summary(cfg)
     runs.to_csv(T / "phase4_4b_runs.csv", index=False)
     (T / "phase4_trackR_by_metric.md").write_text(by_metric(cfg, levels), encoding="utf-8")
+    pchk = persistence_check(cfg)                                     # R-53
+    pchk.to_csv(T / "phase4_persistence_check.csv", index=False)
+    vp = vs_persistence(cfg, levels)
+    vp.to_csv(T / "phase4_trackR_vs_persistence.csv", index=False)
+    ph_tab, ph_sum, ph_sel = posthoc_screen(cfg)                      # R-54
+    ph_tab.to_csv(T / "phase4_posthoc_screen.csv", index=False)
+    ph_sum.to_csv(T / "phase4_posthoc_screen_summary.csv", index=False)
+    ph_sel.to_csv(T / "phase4_posthoc_selection.csv", index=False)
+    rec = pooled_reconciliation(cfg)                                  # R-55
+    rec.to_csv(T / "phase4_pooled_reconciliation.csv", index=False)
     md = ["# Phase 4: candidates vs the Adamo reproduction under the paper's protocol (Track R; R-42 ... R-47)\n",
           "Mean ± std over 5 seeds of the seed-level CV mean (mean of 5 outer-fold scores, R-22). Nested CV: "
           "hyperparameters tuned inside each outer training fold (3 inner grouped folds, 30 trials). *vs reproduction*: "
           "**better** only if the finalist beats the reproduction in all 5 seeds on the same outer folds (paired). "
           "The paper column is **indicative**: protocol details the paper does not state differ (R-22); the data are byte-identical to the public record (R-48). "
-          "Persistence is a reference row.\n",
+          "Brackets are the **range over 5 seeds**, never a confidence interval (R-52).\n",
+          "**Aggregation (R-55).** Per-sector cells are not aggregated over sectors. Every \"mean\" over sectors "
+          "in these tables is the **unweighted mean over the 5 sectors** (each sector counts once, whatever its "
+          "row count; D-41, D-48), unless a column says *row-weighted* or *pooled*.¹\n",
+          "**Persistence (R-53)** = ŷ = soil_moisture(t), no training: the floor row. At L0 it is the recorded "
+          "Phase 4 task; at L1 it is **computed on the recorded L1 outer test folds** (the test indices saved with "
+          "the reproduction's L1 tasks). Checks: " + "; ".join(
+              f"{r['level']} vs {r['reference']} ({r['compared']}): max |Δ| "
+              f"{max(r['max_abs_diff_' + m] for m in METRICS4):.1e}" for _, r in pchk.iterrows()) + ".\n",
           "**Caveats (R-47).** The paper's protocol has the issues found in Phase 1: a row-window target that can "
           "span far more than 24 h, a CV whose test windows leak into training (L0 → L1), and R² that mostly "
           "measures the season/plateau contrast. The Track M verdict (R-37, tag `v1.0-adamo-comparison`) remains "
@@ -498,20 +686,51 @@ def write_tables(cfg: dict) -> None:
           f"**Reproduction check:** the Phase 4 reproduction equals the Phase 1 numbers (max |difference| over "
           "units and metrics: " + ", ".join(f"{r['level']} {max(r['max_abs_diff_' + m] for m in METRICS4):.2e}"
                                             for _, r in chk.iterrows()) + ").\n",
-          "## Sectors won (better in all 5 seeds), per metric\n", df_to_markdown(wp), ""]
-    for level, title in (("L0", "L0: the paper's CV"), ("L1", "L1: purged CV (robustness, R-46 as amended by R-49 and R-51: ET-level-F1, the L0-final top 2 and the reproduction)")):
+          "## Sectors won (better than the reproduction in all 5 seeds), per metric\n",
+          "Count of sectors (0–5); per-sector decisions, no averaging over sectors.\n", df_to_markdown(wp), ""]
+    for level, title in (("L0", "L0: the paper's CV"), ("L1", "L1: purged CV (robustness, R-46 as amended by R-49 and R-51: ET-level-F1, the L0-final top 2 and the reproduction; persistence computed on the recorded folds, R-53)")):
         if level not in levels:
             continue
-        md += [f"## {title}\n", df_to_markdown(tab[tab["level"] == level].drop(columns="level")
-                                                .dropna(axis=1, how="all")), ""]
-    md += ["## Paired MAE difference, finalist − reproduction, per seed (% VWC; negative = finalist better)\n",
-           "Same outer folds for every model (paired). Sector `mean` = unweighted mean over the 5 sectors. "
-           "All metrics: `phase4_trackR_paired.csv`.\n", df_to_markdown(pw.round(3)), ""]
+        md += [f"## {title}\n", "Per sector; mean ± std over the 5 seed-level CV means; no averaging over sectors.\n",
+               df_to_markdown(tab[tab["level"] == level].drop(columns="level").dropna(axis=1, how="all")), ""]
+    md += ["## Paired MAE difference, model − reproduction, per seed (% VWC; negative = model better)\n",
+           "Same outer folds for every model (paired). Sector `mean` = **unweighted mean over the 5 sectors**. "
+           "`min Δ`, `max Δ` = range over 5 seeds. All metrics: `phase4_trackR_paired.csv`.\n", df_to_markdown(pw.round(3)), ""]
     if len(rob):
         md += ["## L1 robustness (R-46): does the L0 advantage survive purged CV?\n",
-               "Δ = finalist MAE − reproduction MAE, mean over the 5 seeds (negative = finalist better). "
-               "`retained` = Δ L1 / Δ L0.\n", df_to_markdown(rob.round(3)), ""]
+               "Δ = finalist MAE − reproduction MAE, mean over the 5 seeds (negative = finalist better). Sector "
+               "`mean` = **unweighted mean over the 5 sectors**. `retained` = Δ L1 / Δ L0.\n", df_to_markdown(rob.round(3)), ""]
+    md += ["## Each model against persistence (R-53)\n",
+           "Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per seed (range over 5 seeds); "
+           "skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors.\n", df_to_markdown(vp.round(3)), ""]
+    sm = ph_sum.round(3)
+    md += ["## Screening, post hoc, descriptive; does not change the verdict (R-54)\n",
+           "**What exists.** The screen ran **outer seed 42 only** (D-41, R-44), so a mean and range over 5 seeds "
+           "do not exist for the screened candidates and cannot be made without re-running (not allowed). Instead: "
+           "per candidate, the seed-42 L0 MAE difference against the reproduction in each sector, its **unweighted "
+           "mean over the 5 sectors** and its range over the sectors; \"better in all 5 sectors\" replaces \"in all "
+           "5 seeds\". ET and RF use their R-50 re-screen. The second table checks selection optimism on the 5 "
+           "finalists with the 5-seed finals: seed 42 = the folds the screen chose on; seeds 43–46 = folds not used "
+           "for choosing (same rows, different fold assignment).\n",
+           df_to_markdown(sm), "", df_to_markdown(ph_sel.round(3)), "",
+           df_to_markdown(ph_tab.round(3)), ""]
     md += ["## R-51 chain run summary\n", df_to_markdown(runs.round(2)), ""]
+    r0, r1 = (rec[(rec["level"] == lv) & (rec["model"] == "Adamo reproduction")].iloc[0] for lv in ("L0", "L1"))
+    md += ["---\n",
+           "¹ **Reconciliation with Checkpoint 1 (R-55).** The reproduction's MAE goes 2.182 → 3.465 (L0 → L1) "
+           "in these tables and 1.52 → 2.15 in the Checkpoint 1 ladder. The two use different aggregations. Here "
+           "it is the unweighted mean over the 5 sectors of the per-sector CV means. The ladder pooled the "
+           "out-of-fold predictions of all rows of all sectors (row-weighted). Sector S3 has the largest error "
+           f"(L0 {r0['MAE S3']:.3f}, L1 {r1['MAE S3']:.3f}) but only {int(r0['rows S3'])} of "
+           f"{int(sum(r0[f'rows S{s}'] for s in cfg['sectors']))} rows, so it counts for 1/5 in the unweighted mean "
+           "and much less when weighted by rows. Recomputed from the Phase 4 prediction files, the pooled values "
+           f"are {r0['pooled out-of-fold, all rows (computed here)']:.3f} (L0) and "
+           f"{r1['pooled out-of-fold, all rows (computed here)']:.3f} (L1), against the ladder's "
+           f"{r0['pooled, Phase 1 ladder (Checkpoint 1)']:.3f} and {r1['pooled, Phase 1 ladder (Checkpoint 1)']:.3f}; "
+           f"the row-weighted mean of the per-sector MAEs is {r0['row-weighted mean of the per-sector MAEs']:.3f} "
+           f"and {r1['row-weighted mean of the per-sector MAEs']:.3f}. Same predictions, same folds; only the "
+           "weighting differs. [phase4_pooled_reconciliation]\n",
+           df_to_markdown(rec.round(3)), ""]
     (T / "phase4_trackR.md").write_text("\n".join(md), encoding="utf-8")
     figure(cfg, levels)
     # plain ASCII console message: the markdown holds non-ASCII symbols that a cp1252 console cannot print

@@ -1,6 +1,6 @@
 # Phase 4 Track R: per metric, per sector (mean ± std over 5 seeds; * = better than the reproduction in all 5 seeds, paired, R-45)
 
-Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, R-45). MAE and RMSE in % VWC; lower is better for MAE and RMSE, higher for R², F1-macro and accuracy.
+Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, R-45). MAE and RMSE in % VWC; lower is better for MAE and RMSE, higher for R², F1-macro and accuracy. **Aggregation (R-55):** every cell is one sector; ± = std over the 5 seed-level CV means; nothing is averaged over sectors. Persistence (R-53) = the no-training floor; at L1 computed on the recorded L1 folds.
 
 ## L0: MAE
 
@@ -74,6 +74,7 @@ Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, 
 | Adamo reproduction | 2.017 ± 0.594 | 0.952 ± 0.025 | 9.415 ± 0.302 | 2.281 ± 0.108 | 2.660 ± 0.067 |
 | et \| level \| F1 | 1.671 ± 0.188 | 0.700 ± 0.011 * | 9.348 ± 0.291 | 1.930 ± 0.028 * | 2.041 ± 0.251 * |
 | xgb \| level \| F1 | 2.132 ± 0.405 | 0.787 ± 0.057 * | 9.175 ± 0.204 * | 2.230 ± 0.114 | 2.420 ± 0.159 * |
+| persistence | 3.307 ± 0.000 | 1.953 ± 0.001 | 13.250 ± 0.078 | 3.198 ± 0.008 | 4.074 ± 0.001 |
 
 ## L1: RMSE
 
@@ -82,6 +83,7 @@ Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, 
 | Adamo reproduction | 4.396 ± 0.970 | 2.228 ± 0.032 | 11.956 ± 0.468 | 3.605 ± 0.117 | 5.053 ± 0.098 |
 | et \| level \| F1 | 3.654 ± 0.274 | 1.702 ± 0.026 * | 11.404 ± 0.422 * | 3.140 ± 0.049 * | 4.120 ± 0.297 * |
 | xgb \| level \| F1 | 4.284 ± 0.631 | 1.813 ± 0.158 * | 11.570 ± 0.514 | 3.324 ± 0.080 | 4.495 ± 0.195 * |
+| persistence | 6.143 ± 0.006 | 4.192 ± 0.001 | 16.274 ± 0.073 | 5.099 ± 0.005 | 6.372 ± 0.009 |
 
 ## L1: R2
 
@@ -90,6 +92,7 @@ Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, 
 | Adamo reproduction | 0.874 ± 0.078 | 0.966 ± 0.001 | -0.252 ± 0.120 | 0.875 ± 0.007 | 0.945 ± 0.004 |
 | et \| level \| F1 | 0.930 ± 0.010 | 0.978 ± 0.001 * | -0.151 ± 0.080 * | 0.903 ± 0.004 * | 0.961 ± 0.010 * |
 | xgb \| level \| F1 | 0.862 ± 0.057 | 0.976 ± 0.004 * | -0.180 ± 0.119 | 0.888 ± 0.013 | 0.955 ± 0.007 * |
+| persistence | 0.817 ± 0.001 | 0.896 ± 0.001 | -1.704 ± 0.095 | 0.750 ± 0.005 | 0.933 ± 0.001 |
 
 ## L1: F1_macro
 
@@ -98,6 +101,7 @@ Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, 
 | Adamo reproduction | 0.853 ± 0.035 | 0.865 ± 0.010 | 0.368 ± 0.015 | 0.616 ± 0.030 | 0.927 ± 0.003 |
 | et \| level \| F1 | 0.927 ± 0.015 * | 0.846 ± 0.016 | 0.347 ± 0.057 | 0.698 ± 0.011 * | 0.928 ± 0.007 |
 | xgb \| level \| F1 | 0.883 ± 0.020 * | 0.877 ± 0.015 | 0.379 ± 0.031 | 0.646 ± 0.023 | 0.939 ± 0.007 |
+| persistence | 0.524 ± 0.001 | 0.597 ± 0.001 | 0.282 ± 0.002 | 0.389 ± 0.001 | 0.494 ± 0.000 |
 
 ## L1: Accuracy
 
@@ -106,3 +110,4 @@ Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, 
 | Adamo reproduction | 0.877 ± 0.029 | 0.926 ± 0.010 | 0.582 ± 0.013 | 0.806 ± 0.013 | 0.923 ± 0.003 |
 | et \| level \| F1 | 0.936 ± 0.014 * | 0.935 ± 0.004 | 0.580 ± 0.026 | 0.822 ± 0.014 | 0.929 ± 0.007 |
 | xgb \| level \| F1 | 0.884 ± 0.019 | 0.941 ± 0.010 * | 0.587 ± 0.033 | 0.786 ± 0.027 | 0.939 ± 0.007 * |
+| persistence | 0.780 ± 0.000 | 0.879 ± 0.001 | 0.390 ± 0.004 | 0.679 ± 0.001 | 0.802 ± 0.000 |

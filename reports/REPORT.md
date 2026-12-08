@@ -601,14 +601,200 @@ Source: [phase3_error_analysis; figures `phase3_timeseries.png`, `phase3_residua
 
 ---
 
-## 11 Phase 4: candidates under the paper's own protocol (Track R), in progress
+## 11 Phase 4: candidates under the paper's own protocol (Track R)
 
-*This section is added after tag `v1.0-adamo-comparison`. The Phase 4 numbers will cite tag `v1.1-trackR`. Results are added at Checkpoint 4 (R-42 … R-50).*
+*Added after tag `v1.0-adamo-comparison`; the Phase 4 numbers will cite tag `v1.1-trackR`. Decisions R-42 … R-57; DECISIONS D-39 … D-50. Tables: `reports/tables/phase4_*`. Nothing in this section touched the Phase 3 test set or `test_log.csv` (checked, `phase4_4b_audit.csv`).*
 
-**Protocol.** The protocol is that of the reproduction in §3: published files, the row-window target, 5-fold StratifiedGroupKFold with 3-day groups, 5 seeds, per-sector models and the four paper metrics. Hyperparameters are tuned by nested CV inside each outer training fold (R-43). The data are byte-identical to the public record (R-48).
+### 11.1 Purpose
+§3 reproduced Adamo's Table 3 approximately. This section asks the like-for-like question the reproduction leaves open: **under the paper's own protocol and data, can another model beat the paper's model?** The comparison uses exactly the setup of Table 3: the published files, the published target, the paper's CV and the paper's four metrics. It is a comparison on the paper's terms, not a test of usefulness for irrigation; that is the job of Track M (§6), whose verdict (R-37) stays the main result.
+
+### 11.2 Protocol, and its flaws (R-42, R-43, R-47)
+- **Data and target.** The published preprocessed files of the 5 sectors, as they are (published 1.1 L/min volumes, no fault rule), with the published target `target_mean_24h`.
+- **Dataset version.** Our copy is byte-identical to both versions of the public record (Version 1 and Version 2, DOI 10.17632/c837v6p8ph.2; SHA-256 of every file, R-48). The README inside the files says "Version: 1.0" while the record is at Version 2; the label does not identify the version (§2). Both public versions differ from the data the paper describes (end date in Fig. 4, class mix in Fig. 5), so the paper's exact training data appears unpublished (N-3). Every comparison with Table 3 is therefore **indicative**.
+- **Outer CV.** StratifiedGroupKFold, 5 folds, 3-day groups, classes from Table 2, 5 seeds (42–46): the identical call to the §3 reproduction, so every model is scored on **the same outer folds** (paired).
+- **Nested tuning.** Hyperparameters are tuned inside each outer training fold with 3 inner grouped folds (Optuna TPE, 30 trials in the finals); the outer folds are used only for scoring.
+- **Models.** The reproduction (§3, unchanged; it equals the Phase 1 numbers to 1e-15), persistence (ŷ = soil moisture at t, no training) and the 5 finalists of the screen (11.4). F1 = F0 + 21 features computed from past values only (moisture lags and rolling windows, weather means, recent water; D-39), checked by a test that changes future values.
+- **Metrics.** MAE (primary, % VWC), RMSE, R², F1-macro and accuracy on the Table 2 classes, computed per outer fold with the §3 code. A seed-level value is the mean of the 5 fold scores; tables give mean ± std over the 5 seeds.
+- **"Better" (R-45).** A model is better than the reproduction in a sector only if it is better **in all 5 seeds**, on the same folds. Track R has no confidence intervals: the 5 seeds re-split the same rows, so they are not independent samples, and statistical inference stays in Track M (R-52). Brackets below are the **range over 5 seeds**.
+- **Aggregation (R-55).** "Mean MAE" over sectors is the **unweighted mean over the 5 sectors** (each sector counts once).¹
+- **Robustness (L1, R-46).** The same nested procedure with every training set, outer and inner, purged of rows whose information window overlaps a test row's. For F1 the window starts 26 h before t, so purging covers the feature windows as well as the target window. L1 was run for ET-level-F1, XGB-level-F1 and the reproduction (R-49, R-51); persistence is not trained, so its L1 scores equal its L0 scores (the test folds are identical, checked).
+- **The protocol's flaws (found in Phase 1, §4).**
+  1. *Row-window target.* `target_mean_24h` averages the next rows of the file, and across gaps those rows can span far more than 24 h. It is not the 24-h-ahead moisture that an irrigation decision needs.
+  2. *Leaky CV.* With 3-day groups assigned at random, test rows sit next to training rows from neighbouring days. Purging raises the reproduction's mean MAE from 2.182 to 3.465 % VWC (× 1.59), and in S3 from 5.231 to 9.415.
+  3. *Season effect in R².* R² mostly measures the contrast between the irrigation season and the dry plateau. Once purged, S3 R² is below 0 for every model.
+  4. *No test set.* Every number here is a CV estimate.
 
 **Time budgets and machine load (R-50).**
 - *Screening* (66 configurations, seed 42, 10 trials) had a time cap per outer fold. On this 4-core laptop, running 7 jobs at once, slow models hit it: 190 tasks stopped before their 10 trials, among them every RF task. So **the screening ranks of capped configurations depend on machine load**: a faster or less loaded machine completes more trials and may rank them differently.
 - Two capped configurations ranked near the top (better than, or within 10 % of, 5th place): ExtraTrees and RF, both level, F1. They were re-screened with their full 10 trials, 4 workers and a cap that does not bind, before the top 5 were chosen.
 - Every other capped configuration is labelled "under-tuned in screening", with its trial counts (`reports/tables/phase4_screen.md`).
-- *The finals do not depend on machine load.* Their budget is the trial count (30), with fixed seeds. The only time limit is a per-trial safety net; a task that reaches it is logged and re-run without it. With one thread per model, results are bit-identical across worker counts (checked on three tasks, `phase4_identity_test.csv`).
+- *The finals do not depend on machine load.* Their budget is the trial count (30), with fixed seeds. The only time limit is a per-trial safety net (524 s), which was never reached; with one thread per model, results are bit-identical across worker counts (checked on three tasks, `phase4_identity_test.csv`).
+
+### 11.3 Run
+| step | stage | level | configurations | tasks | tasks_run | tasks_reused | wall_h | cpu_h_of_tasks_run | trials_below_designed | reruns |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | robust_first | L1 | Adamo reproduction, et \| level \| F1 | 250 | 250 | 0 | 1.22 | 4.87 | 0 | 0 |
+| 2 | final | L0 | Adamo reproduction, et \| level \| F1, hgb_mono \| level \| F1, lgbm \| level \| F1, persistence, rf \| level \| F1, xgb \| level \| F1 | 875 | 875 | 0 | 12.85 | 51.34 | 0 | 0 |
+| 3 | robust_top2 | L1 | Adamo reproduction, xgb \| level \| F1 | 250 | 125 | 125 | 0.73 | 2.92 | 0 | 0 |
+
+All 1,375 finals tasks are present exactly once, with finite metrics and their full 30 trials, and re-scoring the saved predictions gives the recorded metrics (`phase4_4b_audit.csv`).
+
+### 11.4 Screening and the choice of finalists (R-44, R-54)
+- **Screened:** 66 configurations (16 algorithms × {level, Δ} × {F0, F1}, plus the hybrid × {F0, F1}), outer seed 42 only, 10 inner trials, L0, plus the reproduction and persistence as references (`phase4_screen.md`).
+- **Finalists:** the best 5 by unweighted mean per-sector MAE: ET-, RF-, HGB-mono-, XGB- and LightGBM-level-F1. **For L1:** ET-level-F1 (rank 1 in the screen, named in advance by R-51) and XGB-level-F1 (rank 2 in the L0 finals reported below).
+- **Disclosure.** The seed-42 screening folds are the seed-42 outer folds of the finals, so the finalists were chosen on part of the data they are scored on, and the L1 candidates were chosen on L0 results. Picking the best of many on the same CV is optimistic, as was the paper's choice of XGBoost.
+
+**Post hoc, descriptive; does not change the verdict (R-54).** The screen ran one outer seed, so a range over 5 seeds does not exist for the screened candidates; the table gives the seed-42 L0 difference against the reproduction, as the unweighted mean over the 5 sectors, and counts the candidates that beat the reproduction in all 5 sectors.
+
+| group | candidates | mean Δ < 0 | better in all 5 sectors (seed 42) | median mean Δ | best mean Δ | worst mean Δ |
+|---|---|---|---|---|---|---|
+| all screened | 66 | 20 | 15 | 0.187 | -0.806 | 5.024 |
+| F0 | 33 | 2 | 1 | 0.221 | -0.192 | 5.024 |
+| F1 | 33 | 18 | 14 | -0.165 | -0.806 | 2.338 |
+| F1 excluding the 5 finalists | 28 | 13 | 9 | 0.16 | -0.533 | 2.338 |
+
+- The **median** screened candidate is **worse** than the reproduction (+0.187 % VWC). The finalists' margins are the top of a wide distribution, not typical of the candidates.
+- The advantage is a **feature-set effect**: 14 of the 15 candidates that beat the reproduction in all 5 sectors use F1; only one F0 candidate does (ET-level-F0, −0.192).
+- **Selection on the same folds.** For the 5 finalists, the margin on seeds 43–46, whose fold assignments the screen did not see, is as large as on seed 42 or larger:
+
+| configuration | screen Δ seed 42 (10 trials) | finals Δ seed 42 (30 trials) | finals Δ seeds 43-46, mean | finals Δ seeds 43-46, range |
+|---|---|---|---|---|
+| et \| level \| F1 | -0.806 | -0.793 | -0.838 | [-0.911, -0.777] |
+| rf \| level \| F1 | -0.558 | -0.494 | -0.542 | [-0.603, -0.516] |
+| hgb_mono \| level \| F1 | -0.548 | -0.556 | -0.647 | [-0.691, -0.576] |
+| xgb \| level \| F1 | -0.538 | -0.57 | -0.673 | [-0.777, -0.597] |
+| lgbm \| level \| F1 | -0.533 | -0.557 | -0.596 | [-0.653, -0.547] |
+
+  So there is no sign that choosing on the seed-42 folds inflated the finalists' margins. All seeds re-split the same rows, however, so this cannot rule out that the choice fits these particular data. Full table: `phase4_posthoc_screen.csv`.
+
+### 11.5 Main results, with the paper's Table 3 and persistence (L0)
+Per sector, mean ± std over 5 seeds. `*` = better than the reproduction in all 5 seeds. Paper row = Table 3 (p. 11), **indicative** (11.2). RMSE and the full table: `phase4_trackR.md`, `phase4_trackR_by_metric.md`.
+
+**L0: MAE**
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 1.71 | 0.6 | 3.69 | 2.07 | 2.08 |
+| Adamo reproduction | 1.192 ± 0.212 | 0.765 ± 0.013 | 5.231 ± 0.406 | 1.764 ± 0.055 | 1.958 ± 0.068 |
+| et \| level \| F1 | 0.800 ± 0.103 * | 0.515 ± 0.011 * | 2.764 ± 0.165 * | 1.318 ± 0.068 * | 1.369 ± 0.165 * |
+| rf \| level \| F1 | 0.699 ± 0.048 * | 0.504 ± 0.018 * | 3.908 ± 0.289 * | 1.373 ± 0.057 * | 1.765 ± 0.080 * |
+| hgb_mono \| level \| F1 | 0.683 ± 0.054 * | 0.566 ± 0.021 * | 3.544 ± 0.280 * | 1.355 ± 0.043 * | 1.617 ± 0.133 * |
+| xgb \| level \| F1 | 0.796 ± 0.092 * | 0.550 ± 0.030 * | 3.582 ± 0.318 * | 1.255 ± 0.069 * | 1.466 ± 0.127 * |
+| lgbm \| level \| F1 | 0.819 ± 0.109 * | 0.563 ± 0.038 * | 3.583 ± 0.276 * | 1.327 ± 0.065 * | 1.677 ± 0.100 * |
+| persistence | 3.307 ± 0.000 | 1.953 ± 0.001 | 13.250 ± 0.078 | 3.198 ± 0.008 | 4.074 ± 0.001 |
+
+**L0: R2**
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 0.89 | 0.99 | 0.65 | 0.92 | 0.98 |
+| Adamo reproduction | 0.957 ± 0.018 | 0.970 ± 0.001 | 0.510 ± 0.091 | 0.905 ± 0.003 | 0.977 ± 0.003 |
+| et \| level \| F1 | 0.979 ± 0.003 * | 0.984 ± 0.001 * | 0.867 ± 0.020 * | 0.946 ± 0.004 * | 0.984 ± 0.007 |
+| rf \| level \| F1 | 0.990 ± 0.002 * | 0.989 ± 0.001 * | 0.718 ± 0.055 * | 0.944 ± 0.003 * | 0.969 ± 0.008 |
+| hgb_mono \| level \| F1 | 0.990 ± 0.001 * | 0.983 ± 0.001 * | 0.765 ± 0.048 * | 0.951 ± 0.005 * | 0.977 ± 0.008 |
+| xgb \| level \| F1 | 0.988 ± 0.002 * | 0.983 ± 0.003 * | 0.764 ± 0.049 * | 0.957 ± 0.005 * | 0.988 ± 0.003 * |
+| lgbm \| level \| F1 | 0.980 ± 0.004 * | 0.983 ± 0.003 * | 0.763 ± 0.053 * | 0.952 ± 0.001 * | 0.970 ± 0.012 |
+| persistence | 0.817 ± 0.001 | 0.896 ± 0.001 | -1.704 ± 0.095 | 0.750 ± 0.005 | 0.933 ± 0.001 |
+
+**L0: F1_macro**
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 0.97 | 0.97 | 0.66 | 0.92 | 0.98 |
+| Adamo reproduction | 0.914 ± 0.008 | 0.890 ± 0.007 | 0.584 ± 0.023 | 0.725 ± 0.022 | 0.943 ± 0.002 |
+| et \| level \| F1 | 0.959 ± 0.005 * | 0.892 ± 0.014 | 0.725 ± 0.020 * | 0.816 ± 0.005 * | 0.974 ± 0.005 * |
+| rf \| level \| F1 | 0.969 ± 0.001 * | 0.937 ± 0.003 * | 0.665 ± 0.009 * | 0.812 ± 0.006 * | 0.974 ± 0.003 * |
+| hgb_mono \| level \| F1 | 0.966 ± 0.003 * | 0.902 ± 0.008 * | 0.685 ± 0.009 * | 0.809 ± 0.014 * | 0.976 ± 0.007 * |
+| xgb \| level \| F1 | 0.953 ± 0.022 | 0.910 ± 0.022 * | 0.669 ± 0.025 * | 0.798 ± 0.025 * | 0.976 ± 0.003 * |
+| lgbm \| level \| F1 | 0.947 ± 0.023 * | 0.918 ± 0.007 * | 0.673 ± 0.027 * | 0.804 ± 0.009 * | 0.976 ± 0.002 * |
+| persistence | 0.524 ± 0.001 | 0.597 ± 0.001 | 0.282 ± 0.002 | 0.389 ± 0.001 | 0.494 ± 0.000 |
+
+**L0: Accuracy**
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 0.95 | 0.96 | 0.76 | 0.87 | 0.95 |
+| Adamo reproduction | 0.925 ± 0.010 | 0.943 ± 0.005 | 0.701 ± 0.009 | 0.846 ± 0.008 | 0.939 ± 0.002 |
+| et \| level \| F1 | 0.962 ± 0.004 * | 0.953 ± 0.004 * | 0.830 ± 0.020 * | 0.905 ± 0.005 * | 0.972 ± 0.004 * |
+| rf \| level \| F1 | 0.973 ± 0.001 * | 0.972 ± 0.002 * | 0.776 ± 0.011 * | 0.897 ± 0.005 * | 0.974 ± 0.003 * |
+| hgb_mono \| level \| F1 | 0.971 ± 0.002 * | 0.960 ± 0.001 * | 0.795 ± 0.015 * | 0.895 ± 0.008 * | 0.974 ± 0.006 * |
+| xgb \| level \| F1 | 0.960 ± 0.015 * | 0.957 ± 0.012 | 0.782 ± 0.026 * | 0.892 ± 0.013 * | 0.974 ± 0.003 * |
+| lgbm \| level \| F1 | 0.954 ± 0.017 * | 0.962 ± 0.001 * | 0.790 ± 0.020 * | 0.884 ± 0.011 * | 0.975 ± 0.003 * |
+| persistence | 0.780 ± 0.000 | 0.879 ± 0.001 | 0.390 ± 0.004 | 0.679 ± 0.001 | 0.802 ± 0.000 |
+
+- **Against the reproduction:** every finalist has lower MAE in all 5 sectors and all 5 seeds. ET-level-F1 lowers the unweighted mean MAE from 2.182 to 1.353 % VWC (−38.0 %; range over 5 seeds −0.911 to −0.777).
+- **Against Table 3 (indicative):** the reproduction is below the paper's MAE in S1, S4 and S5 and above it in S2 and S3; every finalist is below it in S1, S2, S4 and S5, and four of the five in S3 (RF is not). On F1-macro the paper's values stay above all of ours in S1, S2 and S4. This cannot show that we beat the paper: the paper's hyperparameters, CV details and training data are not available (11.2).
+- **Against persistence:** every model beats it in every sector and seed. On this row-window target persistence is a weak floor (unweighted mean MAE 5.156), the opposite of Track M.
+
+### 11.6 Robustness under purged CV (L1)
+Δ = model − reproduction MAE, mean over 5 seeds; `mean` rows = unweighted mean over the 5 sectors; `retained` = Δ L1 / Δ L0.
+
+| configuration | sector | repro MAE L0 | MAE L0 | Δ L0 | better all 5 seeds L0 | repro MAE L1 | MAE L1 | Δ L1 | better all 5 seeds L1 | Δ L1 range over seeds | retained (Δ L1 / Δ L0) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| et \| level \| F1 | 1 | 1.192 | 0.8 | -0.392 | yes | 2.017 | 1.671 | -0.346 | no (4/5) | [-1.141, +0.028] | 0.883 |
+| et \| level \| F1 | 2 | 0.765 | 0.515 | -0.25 | yes | 0.952 | 0.7 | -0.252 | yes | [-0.274, -0.217] | 1.008 |
+| et \| level \| F1 | 3 | 5.231 | 2.764 | -2.467 | yes | 9.415 | 9.348 | -0.068 | no (3/5) | [-0.881, +0.439] | 0.027 |
+| et \| level \| F1 | 4 | 1.764 | 1.318 | -0.446 | yes | 2.281 | 1.93 | -0.351 | yes | [-0.471, -0.161] | 0.787 |
+| et \| level \| F1 | 5 | 1.958 | 1.369 | -0.589 | yes | 2.66 | 2.041 | -0.619 | yes | [-0.815, -0.382] | 1.052 |
+| et \| level \| F1 | mean | 2.182 | 1.353 | -0.829 | yes | 3.465 | 3.138 | -0.327 | yes | [-0.495, -0.193] | 0.395 |
+| xgb \| level \| F1 | 1 | 1.192 | 0.796 | -0.396 | yes | 2.017 | 2.132 | 0.115 | no (2/5) | [-0.248, +0.440] | -0.289 |
+| xgb \| level \| F1 | 2 | 0.765 | 0.55 | -0.214 | yes | 0.952 | 0.787 | -0.164 | yes | [-0.261, -0.103] | 0.767 |
+| xgb \| level \| F1 | 3 | 5.231 | 3.582 | -1.649 | yes | 9.415 | 9.175 | -0.241 | yes | [-0.391, -0.096] | 0.146 |
+| xgb \| level \| F1 | 4 | 1.764 | 1.255 | -0.509 | yes | 2.281 | 2.23 | -0.051 | no (4/5) | [-0.224, +0.273] | 0.1 |
+| xgb \| level \| F1 | 5 | 1.958 | 1.466 | -0.492 | yes | 2.66 | 2.42 | -0.24 | yes | [-0.356, -0.158] | 0.488 |
+| xgb \| level \| F1 | mean | 2.182 | 1.53 | -0.652 | yes | 3.465 | 3.349 | -0.116 | yes | [-0.177, -0.047] | 0.178 |
+
+**L1: MAE**
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Adamo reproduction | 2.017 ± 0.594 | 0.952 ± 0.025 | 9.415 ± 0.302 | 2.281 ± 0.108 | 2.660 ± 0.067 |
+| et \| level \| F1 | 1.671 ± 0.188 | 0.700 ± 0.011 * | 9.348 ± 0.291 | 1.930 ± 0.028 * | 2.041 ± 0.251 * |
+| xgb \| level \| F1 | 2.132 ± 0.405 | 0.787 ± 0.057 * | 9.175 ± 0.204 * | 2.230 ± 0.114 | 2.420 ± 0.159 * |
+| persistence | 3.307 ± 0.000 | 1.953 ± 0.001 | 13.250 ± 0.078 | 3.198 ± 0.008 | 4.074 ± 0.001 |
+
+**L1: R2**
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Adamo reproduction | 0.874 ± 0.078 | 0.966 ± 0.001 | -0.252 ± 0.120 | 0.875 ± 0.007 | 0.945 ± 0.004 |
+| et \| level \| F1 | 0.930 ± 0.010 | 0.978 ± 0.001 * | -0.151 ± 0.080 * | 0.903 ± 0.004 * | 0.961 ± 0.010 * |
+| xgb \| level \| F1 | 0.862 ± 0.057 | 0.976 ± 0.004 * | -0.180 ± 0.119 | 0.888 ± 0.013 | 0.955 ± 0.007 * |
+| persistence | 0.817 ± 0.001 | 0.896 ± 0.001 | -1.704 ± 0.095 | 0.750 ± 0.005 | 0.933 ± 0.001 |
+
+**ET-level-F1 against persistence at L1 (R-53)** (skill = 1 − MAE / MAE_persistence, R-13):
+
+| sector | MAE | MAE persistence | Δ vs persistence | range over 5 seeds | better than persistence in all 5 seeds | skill (1 − MAE/MAE_pers) |
+|---|---|---|---|---|---|---|
+| 1 | 1.671 | 3.307 | -1.636 | [-1.933, -1.426] | yes | 0.495 |
+| 2 | 0.7 | 1.953 | -1.253 | [-1.262, -1.234] | yes | 0.642 |
+| 3 | 9.348 | 13.25 | -3.902 | [-4.391, -3.544] | yes | 0.295 |
+| 4 | 1.93 | 3.198 | -1.268 | [-1.305, -1.231] | yes | 0.396 |
+| 5 | 2.041 | 4.074 | -2.034 | [-2.304, -1.745] | yes | 0.499 |
+
+- **ET-level-F1** keeps 39 % of its L0 margin (−0.829 → −0.327 % VWC, −9.4 %; range over 5 seeds −0.495 to −0.193). It stays better in all 5 seeds in S2, S4 and S5; in S1 in 4 of 5 seeds; in S3 in 3 of 5.
+- **XGB-level-F1** keeps 18 % (−0.652 → −0.116, range −0.177 to −0.047); it is better in all 5 seeds in S2, S3 and S5 and worse on average in S1 (+0.115).
+- **ET-level-F1 beats persistence in all five sectors at L1, in all 5 seeds** (skill 0.30 to 0.64).
+- So a real but much smaller F1 advantage survives purging; most of the L0 margin came from training rows that overlap the test windows.
+
+### 11.7 Sector S3
+S3 is the potted, soilless sector, with the fewest rows (1,118 of 47,068). Under L1 every model fails there: MAE 9.2–9.4 % VWC and R² below 0 for the reproduction (−0.252), ET (−0.151), XGB (−0.180) and persistence (−1.704). R² < 0 means no model predicts S3 better than the mean of its test fold; every model still beats persistence (ET skill 0.295), because persistence is particularly poor on this target. The reproduction's L0 R² in S3 (0.510; the paper reports 0.65) is therefore almost entirely season contrast plus leak. This matches the folds and numbers of Phase 1 L1 exactly; it is not a code error.
+
+### 11.8 Verdict (R-56)
+1. Under the paper's own protocol (published target, 3-day stratified group CV, 5 seeds), all five of our finalists have lower MAE than our reproduction of Adamo's XGBoost in every sector and every seed; the best, Extra Trees with past-data features (ET-level-F1), lowers mean MAE (unweighted over sectors) from 2.182 to 1.353 % VWC (−38.0 %; range over 5 seeds −0.911 to −0.777).
+2. When neighbouring 3-day blocks are purged from the CV, the margin falls to −0.327 % VWC (−9.4 %) and holds in all 5 seeds only in S2, S4 and S5; in S3 no model explains the variance (R² < 0, persistence included), and ET-level-F1 still beats persistence in all five sectors and all 5 seeds (skill 0.30 to 0.64), on a target where persistence is a weak floor.
+3. Since most of this advantage comes from the same CV leak that inflates the published scores (61 % of ET's L0 margin and 82 % of XGB's disappear under purging), and the finalists were chosen on these same data (although the post hoc check finds their margins on the four seeds not used for selection as large as on the selection seed), the leak-free Track M comparison remains our main result: our best model is significantly more accurate than the strongest Adamo-type model but not distinguishable from persistence.
+
+### 11.9 What can and cannot be claimed
+- **Can:** on the paper's protocol and published data, F1 models (past moisture and weather history) beat the paper's model in every sector; part of that advantage, about 39 % for ET, survives a purged CV; the paper's protocol inflates scores, the reproduction's own MAE included (× 1.59 under purging).
+- **Cannot:** that any of these models beats the paper's published numbers (indicative only, 11.2); that the advantage holds on new data (no test set, selection on the same data); that any model predicts S3; that the Track R ranking says anything about irrigation decisions. On the true 24-h target with a chronological split (Track M), no model beat persistence (R-37), and Phase 4 does not change that.
+
+---
+¹ **Mean MAE: unweighted vs pooled (R-55).** The reproduction's MAE is 2.182 → 3.465 (L0 → L1) in this section and 1.52 → 2.15 in the Phase 1 ladder (§4). This section averages the per-sector CV means with equal weight per sector; the ladder pooled the out-of-fold predictions of all rows of all sectors (row-weighted). S3 has by far the largest error but only 1,118 of 47,068 rows, so it counts for 1/5 here and for about 2 % in the pooled value. Recomputed from the Phase 4 prediction files, the pooled values are 1.516 and 2.149, equal to the ladder's; same predictions, same folds, only the weighting differs (`phase4_pooled_reconciliation.csv`):
+
+| level | model | unweighted mean over sectors (Phase 4 tables) | row-weighted mean of the per-sector MAEs | pooled out-of-fold, all rows (computed here) | pooled, Phase 1 ladder (Checkpoint 1) | MAE S1 | MAE S2 | MAE S3 | MAE S4 | MAE S5 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| L0 | Adamo reproduction | 2.182 | 1.526 | 1.516 | 1.516 | 1.192 | 0.765 | 5.231 | 1.764 | 1.958 |
+| L0 | persistence | 5.156 | 3.363 | 3.349 | 3.349 | 3.307 | 1.953 | 13.25 | 3.198 | 4.074 |
+| L1 | Adamo reproduction | 3.465 | 2.155 | 2.149 | 2.149 | 2.017 | 0.952 | 9.415 | 2.281 | 2.66 |
+| L1 | persistence | 5.156 | 3.363 | 3.349 | 3.349 | 3.307 | 1.953 | 13.25 | 3.198 | 4.074 |
