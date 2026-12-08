@@ -39,10 +39,47 @@ def name(algo: str, target: str, fs: str) -> str:
 
 
 def screen_table(cfg: dict) -> pd.DataFrame:
-    r = load_level(cfg, "screen")
-    r["configuration"] = [name(a, t, f) for a, t, f in zip(r["algo"], r["target"], r["fs"])]
+    """Every screened configuration (seed 42) next to the reproduction, plus the R-50 re-screen rows.
+
+    ``rank_final`` = rank used to choose the finalists (re-screen score for re-screened configurations, R-50);
+    ``rank_screen`` = rank on the screen score alone; ``r50_status`` = not capped / re-screened / under-tuned.
+    """
+    from src.models.phase4 import rescreen_list
+    s = _screen_part(cfg, load_level(cfg, "screen"), None)
+    rs = load_level(cfg, "rescreen")
+    if len(rs):
+        s = pd.concat([s, _screen_part(cfg, rs, load_level(cfg, "screen"))], ignore_index=True)
+    lst = rescreen_list(cfg)
+    st = {name(r.algo, r.target, r.fs): r.r50_status for r in lst.itertuples()}
+    s["r50_status"] = [("" if c in ("Adamo reproduction", "persistence") else st.get(c.replace(RS_TAG, ""), "not capped"))
+                       for c in s["configuration"]]
+    cfgs = ~s["configuration"].isin(["Adamo reproduction", "persistence"])
+    s["rank_screen"] = np.nan
+    first = cfgs & ~s["configuration"].str.endswith(RS_TAG)
+    s.loc[first, "rank_screen"] = s.loc[first, "mean_sector_MAE"].rank(method="min")
+    rk = pd.read_csv(cfg["paths"]["tables_dir"] / "phase4_screen_rank.csv")
+    rk["configuration"] = [name(a, t, f) + (RS_TAG if src.startswith("re-screen") else "")
+                           for a, t, f, src in zip(rk["algo"], rk["target"], rk["fs"], rk["source"])]
+    s = s.merge(rk[["configuration", "rank"]].rename(columns={"rank": "rank_final"}), on="configuration", how="left")
+    fin = {name(*f) for f in finalists(cfg)}
+    s["finalist"] = [c.replace(RS_TAG, "") in fin and not pd.isna(r) for c, r in zip(s["configuration"], s["rank_final"])]
+    s = s.sort_values(["rank_final", "mean_sector_MAE"], na_position="last").reset_index(drop=True)
+    front = ["rank_final", "rank_screen", "configuration", "r50_status", "finalist"]
+    return s[front + [c for c in s.columns if c not in front]]
+
+
+RS_TAG = " [re-screen, full 10 trials]"
+
+
+def _screen_part(cfg: dict, r: pd.DataFrame, screen: pd.DataFrame | None) -> pd.DataFrame:
+    """Per-configuration screening row: means over sectors, per-sector MAE and MAE minus the reproduction's
+    (the reproduction comes from the screen level, seed 42, same outer folds)."""
+    r = r.copy()
+    r["configuration"] = [name(a, t, f) + (RS_TAG if screen is not None else "")
+                          for a, t, f in zip(r["algo"], r["target"], r["fs"])]
+    ref = screen if screen is not None else r
+    rep = ref[ref["algo"] == REPRO].set_index("sector")["MAE"]
     w = r.pivot_table(index="configuration", columns="sector", values="MAE")
-    rep = w.loc["Adamo reproduction"]
     d = w.sub(rep, axis=1)
     w.columns = [f"MAE_S{c}" for c in w.columns]
     d.columns = [f"minus_repro_S{c}" for c in d.columns]
@@ -52,11 +89,7 @@ def screen_table(cfg: dict) -> pd.DataFrame:
                                          mean_F1_macro=("F1_macro", "mean"), mean_Accuracy=("Accuracy", "mean"),
                                          trials_run_mean=("n_trials_mean", "mean"), cpu_min=("time_s", "sum"))
     agg["cpu_min"] = agg["cpu_min"] / 60
-    t = agg.join(w).sort_values("mean_sector_MAE").reset_index()
-    fin = {name(*f) for f in finalists(cfg)}
-    t.insert(0, "rank", np.arange(1, len(t) + 1))
-    t["finalist"] = t["configuration"].isin(fin)
-    return t
+    return agg.join(w).reset_index()
 
 
 def trials_tables(cfg: dict, level: str, designed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -164,19 +197,39 @@ def write_tables(cfg: dict) -> None:
     T = cfg["paths"]["tables_dir"]
     sc = screen_table(cfg)
     tw, capped = trials_tables(cfg, "screen", cfg["phase4"]["screen_trials"])
+    if len(load_level(cfg, "rescreen")):
+        tw2, capped2 = trials_tables(cfg, "rescreen", cfg["phase4"]["screen_trials"])
+        tw2["configuration"] = tw2["configuration"] + RS_TAG
+        tw = pd.concat([tw, tw2], ignore_index=True)
+    else:
+        capped2 = pd.DataFrame()
     sc = sc.merge(tw, on="configuration", how="left")
     sc.to_csv(T / "phase4_screen.csv", index=False)
     capped.to_csv(T / "phase4_screen_capped.csv", index=False)
+    show = ["rank_final", "rank_screen", "configuration", "r50_status", "finalist", "mean_sector_MAE"] + \
+        [f"MAE_S{k}" for k in cfg["sectors"]] + [f"minus_repro_S{k}" for k in cfg["sectors"]] + \
+        ["sectors_below_repro"] + [f"trials_S{k}" for k in cfg["sectors"]] + ["capped_tasks"]
+    other = ["rank_final", "rank_screen", "configuration", "mean_R2", "mean_F1_macro", "mean_Accuracy",
+             "trials_run_mean", "cpu_min"]
     (T / "phase4_screen.md").write_text(
-        "# Phase 4 screening (Track R, L0, nested CV, outer seed 42, 10 inner trials; D-41)\n\n"
-        "Every screened configuration, ranked by the unweighted mean over sectors of the seed-42 CV-mean MAE "
-        "(% VWC). The top 5 go to the finals. References (no tuning): Adamo reproduction, persistence. "
-        "`minus_repro_Sk` = configuration MAE − reproduction MAE in sector k (negative = better). "
-        "`trials_Sk` = inner trials completed over the 5 outer folds / designed (10 per fold; `linear` 1), "
-        f"with the number of folds stopped at the {cfg['phase4']['screen_timeout_s']} s cap.\n\n"
-        + df_to_markdown(sc.round(3)) + "\n\n"
-        f"## Tasks stopped at the time cap before their designed trials ({len(capped)})\n\n"
-        + (df_to_markdown(capped.round(1)) if len(capped) else "None.") + "\n", encoding="utf-8")
+        "# Phase 4 screening (Track R, L0 protocol, nested CV, outer seed 42, 10 inner trials; D-41, R-50)\n\n"
+        "- **Ranking.** Configurations are ranked by `mean_sector_MAE`: the unweighted mean over sectors of the "
+        "seed-42 CV-mean MAE (% VWC). The top 5 by `rank_final` go to the finals.\n"
+        "- **R-50.** Capped configurations scoring within 10 % of 5th place were re-screened with the full 10 trials "
+        "(rows marked *[re-screen]*). `rank_final` uses their re-screen score; `rank_screen` is the rank on the "
+        "original screen alone. Other capped configurations are marked *under-tuned in screening*. Screening ranks "
+        "of capped configurations depend on machine load.\n"
+        "- **Columns.** `minus_repro_Sk` = configuration MAE − reproduction MAE in sector k, on the same outer "
+        "folds (negative = better). `trials_Sk` = inner trials completed over the 5 outer folds / designed (10 per "
+        f"fold; `linear` 1), with the number of folds stopped at the {cfg['phase4']['screen_timeout_s']} s cap.\n"
+        "- **References** (no tuning): Adamo reproduction, persistence.\n\n"
+        + df_to_markdown(sc[[c for c in show if c in sc.columns]].round(3)) + "\n\n"
+        "## Other metrics (means over sectors) and compute\n\n"
+        + df_to_markdown(sc[[c for c in other if c in sc.columns]].round(3)) + "\n\n"
+        f"## Screen tasks stopped at the time cap before their designed trials ({len(capped)})\n\n"
+        + (df_to_markdown(capped.round(1)) if len(capped) else "None.") + "\n\n"
+        f"## Re-screen tasks stopped at the cap ({len(capped2)})\n\n"
+        + (df_to_markdown(capped2.round(1)) if len(capped2) else "None.") + "\n", encoding="utf-8")
     chk = repro_check(cfg)
     chk.to_csv(T / "phase4_repro_check.csv", index=False)
     print(chk.to_string())

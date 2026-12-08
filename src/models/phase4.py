@@ -544,6 +544,49 @@ def identity_test(cfg: dict) -> pd.DataFrame:
     return out
 
 
+def finals_estimate(cfg: dict) -> pd.DataFrame:
+    """R-50: finals wall-time estimate (L0: top 5 + references; L1: top 2 + reproduction), 30 trials, no
+    binding cap, ``final_n_jobs`` workers; and the per-trial safety cap.
+
+    Per-trial time per (configuration, sector) = mean over outer folds of task time / trials run (it includes
+    the refit, so it is conservative). Configurations re-screened with 4 workers use those timings; the others
+    use the 7-worker screen timings times the measured 4-vs-7-worker ratio (re-screen vs screen, same tasks).
+    """
+    P4 = cfg["phase4"]
+    scr, rs = read_tasks(cfg, "screen"), read_tasks(cfg, "rescreen")
+    for t in (scr, rs):
+        t["per_trial_s"] = t["time_s"] / t["n_trials"].clip(lower=1)
+    m = scr.merge(rs, on="key", suffixes=("_7", "_4"))
+    ratio = float((m["per_trial_s_4"] / m["per_trial_s_7"]).median()) if len(m) else 1.0
+    rs_confs = set(zip(rs["algo"], rs["target"], rs["fs"])) if len(rs) else set()
+    n_f, n_seed, nj = cfg["cv"]["n_splits"], len(cfg["seeds"]), P4["final_n_jobs"]
+    rows = []
+    for rank, (a, tg, fs) in enumerate(finalists(cfg), 1):
+        for s in cfg["sectors"]:
+            src = rs if (a, tg, fs) in rs_confs else scr
+            g = src[(src["algo"] == a) & (src["target"] == tg) & (src["fs"] == fs) & (src["sector"] == s)]
+            pt = float(g["per_trial_s"].mean()) * (1.0 if src is rs else ratio)
+            task_s = pt * (1 if a == "linear" else P4["final_trials"])
+            rows.append({"finalist_rank": rank, "algo": a, "target": tg, "fs": fs, "sector": s,
+                         "timing_source": "re-screen (4 workers)" if src is rs else f"screen x {ratio:.2f}",
+                         "per_trial_s": pt, "task_s_30_trials": task_s,
+                         "L0_cpu_h": task_s * n_f * n_seed / 3600,
+                         "L1_cpu_h": task_s * n_f * n_seed / 3600 if rank <= P4["robust_top_k"] else 0.0})
+    est = pd.DataFrame(rows)
+    ref_h = 2 * len(cfg["sectors"]) * n_f * n_seed * float(scr[scr["algo"] == REPRO]["time_s"].mean()) / 3600
+    longest = max(float(rs["trial_s_max"].max()) if "trial_s_max" in rs else 0.0, float(scr["per_trial_s"].max()))
+    summ = {"ratio_4_vs_7_workers_per_trial": ratio, "L0_wall_h": (est["L0_cpu_h"].sum() + ref_h) / nj,
+            "L1_wall_h": (est["L1_cpu_h"].sum() + ref_h / 2) / nj, "longest_trial_s": longest,
+            "safety_cap_s": P4["final_cap_factor"] * longest}
+    summ["total_wall_h"] = summ["L0_wall_h"] + summ["L1_wall_h"]
+    est.to_csv(cfg["paths"]["tables_dir"] / "phase4_finals_estimate.csv", index=False)
+    pd.Series(summ).to_csv(cfg["paths"]["tables_dir"] / "phase4_finals_estimate_summary.csv", header=["value"])
+    print(est.groupby(["finalist_rank", "algo", "target", "fs"])[["task_s_30_trials", "L0_cpu_h"]].agg(
+        {"task_s_30_trials": "max", "L0_cpu_h": "sum"}).round(2).to_string())
+    print({k: round(v, 2) for k, v in summ.items()})
+    return est
+
+
 def run_stage(cfg: dict, stage: str) -> None:
     """Run (or resume) a stage; when every task is finished, log results.csv rows (and rank, for the screen).
 
@@ -592,7 +635,8 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/phase4.yaml")
     ap.add_argument("--stage", required=True,
-                    choices=["pilot", "screen", "rescreen", "rank", "identity", "final", "robust", "tables", "status"])
+                    choices=["pilot", "screen", "rescreen", "rank", "identity", "estimate", "final", "robust",
+                             "tables", "status"])
     ap.add_argument("--of", default="screen", choices=list(STAGE_LEVEL), help="stage to report with --stage status")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
@@ -606,6 +650,8 @@ def main(argv: list[str] | None = None) -> None:
         screen_rank(cfg)
     elif args.stage == "identity":
         identity_test(cfg)
+    elif args.stage == "estimate":
+        finals_estimate(cfg)
     elif args.stage in STAGE_LEVEL:
         run_stage(cfg, args.stage)
     else:
