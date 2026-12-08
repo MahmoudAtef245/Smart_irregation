@@ -43,7 +43,7 @@
 | Differences against the reproduction, "better in all 5 seeds", sectors won, retained margin | **SO** | `phase4_trackR_paired*`, `_wins`, `_L1_robustness` |
 | R-56 Track R verdict; R-37 Track M verdict | **SO** | REPORT §11.8, §6.3 |
 | Post hoc screen table (differences against the reproduction) and the XGB tuning-vs-features decomposition | **SO** | `phase4_posthoc_*`, `phase4_4a_xgb_decomposition.csv` |
-| Phase 2/3 Track M results (Adamo-type models, M1–M6, the test set) | **SO**, except as a qualitative limitation if approved (open question 1) | REPORT §6 |
+| Phase 2/3 Track M results (Adamo-type models, M1–M6, the test set) | **SO** for every number and model name. Only the qualitative sentence in §6 item 7 goes in the paper (P-01) | REPORT §6 |
 | Findings about the published setup: authors' code, flow rate, class mix vs Fig. 5, target vs the paper's definition | **SO**, except as needed to describe the data (open question 2) | SUPERVISOR_COMPARISON §5 |
 
 ## 3. Describing the target (PS, exact wording)
@@ -102,11 +102,10 @@
 4. **The model needs the planned irrigation volume** over the target window as an input.
 5. **One farm, one season (2025), reanalysis weather.** Nothing is shown about other sites or Egyptian open-field conditions.
 6. **The 3-day group CV leaks.** Unpurged (L0) scores are optimistic: ET's mean MAE is 1.353 at L0 against 3.138 at L1. Report L1.
+7. **No skill over persistence at a fixed 24 h (P-01).** Use this sentence, qualitative and with no numbers, model names or Adamo comparison: *"On a fixed 24-h clock-time target with a chronological split (not reported here), our models did not outperform persistence."* It stops readers taking the window target for a forecast. ET-level-F1 itself was not evaluated on that target, which had different data cleaning and features; do not write that it was.
 
 ## 7. Open questions for the member
-1. **The Track M result.** On a true 24-h clock-time target with a chronological split, none of our Track M models beat persistence (REPORT §6). ET-level-F1 itself was not evaluated on Track M (different features and data).
-   - **Recommendation:** add one qualitative limitation sentence, with no Adamo comparison: "On a fixed 24-h clock-time target with a chronological split (not reported here), our models did not outperform persistence."
-   - **Why:** readers will otherwise read the window target as a forecast. Currently labelled SO until you decide.
+1. **The Track M result. Resolved (P-01, 2026-12-08):** the qualitative sentence goes in the paper as limitation 7 (§6). Every Track M number stays supervisor-only.
 2. **The data-versus-source-paper discrepancy.** Should the paper note that the published window counts rows, whereas the source paper defines the target over [t, t + 24 h] (p. 8)? Describing our target exactly (section 3) does not need this sentence.
    - **Recommendation:** one neutral data-description sentence, with no comparison of model accuracy.
 3. **Wording in REPORT §11 and REVIEW_PACKET (tag v1.1).** These use the R-59 phrase "144 rows ahead". The exact description is "the mean of rows i … i+143".
