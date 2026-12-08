@@ -1,0 +1,5 @@
+2026-12-08 02:58:24  START stage identity: 3 tasks, 0 already done, 3 to run, n_jobs 4, model threads 1, PID 28816
+2026-12-08 02:58:38  1/3 done (33.3 %)  last hgb__level__F0__s3__seed42__fold0 10 s  elapsed 0.2 min  ETA 0 min
+2026-12-08 02:59:01  2/3 done (66.7 %)  last xgb__delta__F1__s2__seed42__fold0 33 s  elapsed 0.6 min  ETA 0 min
+2026-12-08 02:59:48  3/3 done (100.0 %)  last mlp_ts__delta__F0__s1__seed42__fold0 81 s  elapsed 1.4 min  ETA 0 min
+2026-12-08 02:59:48  ALL TASKS DONE for stage identity (3)
