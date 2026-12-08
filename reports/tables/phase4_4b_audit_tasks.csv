@@ -1,0 +1,4 @@
+step,stage,level,expected_tasks,found,missing,duplicated,nonfinite_metric,trials_below_designed,reruns,pred_file_problems,metric_recompute_mismatch,units,units_folds_not_partition,test_folds_not_paired,records_in_file_not_in_any_step,configurations
+1,robust_first,L1,250,250,0,0,0,0,0,0,0,50,0,0,0,adamo_repro-level-F0; et-level-F1
+2,final,L0,875,875,0,0,0,0,0,0,0,175,0,0,0,adamo_repro-level-F0; et-level-F1; hgb_mono-level-F1; lgbm-level-F1; persistence-level-F0; rf-level-F1; xgb-level-F1
+3,robust_top2,L1,250,250,0,0,0,0,0,0,0,50,0,0,0,adamo_repro-level-F0; xgb-level-F1
