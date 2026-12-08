@@ -16,6 +16,8 @@
 | **SO** | **Supervisor-only.** Never in the paper |
 | **MUST** | A disclosure the paper must make whenever it uses PS numbers |
 
+> **On hold (B-02, 2026-12-08).** The purge check found that the L1 CV still shares target readings between training and test rows in every fold. Until the member decides how to handle it, **every L1 number below is on hold for the paper.** See `reports/BUG_LOG.md` B-02 and `reports/tables/p5_purge_check.md`.
+
 ## 1. Headline (PS)
 
 > Under purged grouped cross-validation (5 folds of 3-day blocks, 5 seeds, hyperparameters tuned by nested CV), ET-level-F1 predicts the published target with MAE **3.138 ± 0.094 % VWC**. This is the unweighted mean over the 5 sectors, mean ± std over 5 seeds; the range over 5 seeds is 3.020 to 3.270. Per sector the MAE runs from **0.700 (S2)** to **9.348 (S3)**, and R² from 0.978 (S2) to −0.151 (S3).
@@ -50,6 +52,7 @@
 
 - **What it is.** The published column `target_mean_24h` is the **mean soil moisture (% VWC) over 144 consecutive rows of the published preprocessed file, rows i to i+143, row i included** (DATA_AUDIT §2).
 - **Why it is not a 24-h value.** The file is gappy, so these rows are not 24 h of clock time. Row i+144 is exactly 24 h after row i in only 48.3 / 60.1 / 0 / 30.1 / 19.1 % of rows (S1–S5). The median span is 24.0–28.3 h in S1, S2, S4 and S5 and 335.7 h in S3. The 90th percentile is 115–552 h (`p5_dataset.csv`).
+- **Required data-description sentence (P-02).** Use it for reproducibility, with no judgement of the source paper: *"In the published preprocessed files the 144-value window is counted in rows of the file, which has gaps after cleaning; row i+144 lies exactly 24 h after row i in 48.3 %, 60.1 %, 0 %, 30.1 % and 19.1 % of the rows of sectors 1 to 5."*
 - **Forbidden wording.** Never "24 h forecast", "24-hour-ahead" or "next-day moisture".
 - **Suggested wording:** "a 144-row moving-window mean of soil moisture in the published files".
 - **Column names.** Avoid `target_mean_24h` and `water_vol_to_24h` in the text, or explain them; they suggest 24 h.
@@ -88,7 +91,7 @@
 ## 5. Citations (MUST; CC BY 4.0, attribution and indication of changes)
 
 - **Dataset:** Adamo, Tommaso; Colizzi, Lucio; Dimauro, Giovanni; Guerriero, Emanuela; Lomonte, Nunzia (2026), "Soil Moisture, Irrigation Actuator and Weather Dataset from a Multi-Sector Precision-Irrigation", Mendeley Data, V2, doi: 10.17632/c837v6p8ph.2. Licence CC BY 4.0.
-  - This citation was *constructed from the record metadata*. Check it against the record's "Cite this dataset" text before submission (data/README.md).
+  - **Checked (P-04, 2026-12-08):** identical to the record page's "Cite this dataset" text, character for character; the page states CC BY 4.0.
 - **Source paper of the dataset:** Adamo, T., Colizzi, L., Dimauro, G., Guerriero, E., Lomonte, N. (2026). Empirical decision model learning for multi-sector greenhouse irrigation under water supply restrictions. *Smart Agricultural Technology* 15, 102558. https://doi.org/10.1016/j.atech.2026.102558.
 - **Weather data inside the dataset:** Open-Meteo Historical Weather API (CC BY 4.0), based on ERA5 reanalysis (ECMWF / Copernicus Climate Change Service).
 - **Changes (CC BY 4.0 §3(a)(1)(B)).** We used the published preprocessed files unchanged. The 21 F1 features are derived from them; no original file was modified.
@@ -106,9 +109,9 @@
 
 ## 7. Open questions for the member
 1. **The Track M result. Resolved (P-01, 2026-12-08):** the qualitative sentence goes in the paper as limitation 7 (§6). Every Track M number stays supervisor-only.
-2. **The data-versus-source-paper discrepancy.** Should the paper note that the published window counts rows, whereas the source paper defines the target over [t, t + 24 h] (p. 8)? Describing our target exactly (section 3) does not need this sentence.
+2. **Resolved (P-02):** the neutral sentence is in §3. Original question: should the paper note that the published window counts rows, whereas the source paper defines the target over [t, t + 24 h] (p. 8)? Describing our target exactly (section 3) does not need this sentence.
    - **Recommendation:** one neutral data-description sentence, with no comparison of model accuracy.
-3. **Wording in REPORT §11 and REVIEW_PACKET (tag v1.1).** These use the R-59 phrase "144 rows ahead". The exact description is "the mean of rows i … i+143".
+3. **Resolved (P-03):** corrected after the tag. Original question: wording in REPORT §11 and REVIEW_PACKET (tag v1.1). These use the R-59 phrase "144 rows ahead". The exact description is "the mean of rows i … i+143".
    - **Recommendation:** use the exact wording in the paper. Correct REPORT §11 in a later commit, if you agree; the tag stays as it is.
 
 ---

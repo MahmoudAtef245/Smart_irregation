@@ -1,0 +1,6 @@
+sector,folds (5 seeds x 5),folds with any overlap,recorded rule: overlaps,train rows with any overlap (mean rows per fold),train target x test target (mean rows per fold),train target x test input (mean rows per fold),train input x test target (mean rows per fold),train input x test input (mean rows per fold),% of train rows (mean),max test-target reach past block end (h)
+1,25,25,0,1373.6,421.1,514.8,944.6,24.2,23.7,501.3
+2,25,25,0,1618.5,471.3,624.0,1094.5,31.7,21.4,597.2
+3,25,25,0,200.3,177.9,46.2,194.5,0.0,98.4,651.2
+4,25,25,0,1906.8,488.4,737.8,1264.1,35.4,24.3,407.7
+5,25,25,0,1613.7,486.9,637.2,1115.3,14.0,22.4,625.7

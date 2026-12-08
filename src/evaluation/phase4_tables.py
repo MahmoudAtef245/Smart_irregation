@@ -703,7 +703,7 @@ def write_tables(cfg: dict) -> None:
     md += ["## Each model against persistence, on the published target (R-53, R-59)\n",
            "Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per seed (range over 5 seeds); "
            "skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors. All of this is **on the published "
-           "target (144 rows ahead, often far more than 24 h)**, where persistence is a weak floor; on Track M's "
+           "target (the mean of rows i to i+143 of the file, often spanning far more than 24 h)**, where persistence is a weak floor; on Track M's "
            "true 24-h target no model beat persistence (R-37).\n", df_to_markdown(vp.round(3)), ""]
     sm = ph_sum.round(3)
     _g = ph_sum.set_index("group")

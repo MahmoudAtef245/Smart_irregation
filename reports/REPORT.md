@@ -726,7 +726,7 @@ Per sector, mean ± std over 5 seeds. `*` = better than the reproduction in all 
 
 - **Against the reproduction:** every finalist has lower MAE in all 5 sectors and all 5 seeds. ET-level-F1 lowers the unweighted mean MAE from 2.182 to 1.353 % VWC (−38.0 %; range over 5 seeds −0.911 to −0.777).
 - **Against Table 3 (indicative):** the reproduction is below the paper's MAE in S1, S4 and S5 and above it in S2 and S3; every finalist is below it in S1, S2, S4 and S5, and four of the five in S3 (RF is not). On F1-macro the paper's values stay above all of ours in S1, S2 and S4. This cannot show that we beat the paper: the paper's hyperparameters, CV details and training data are not available (11.2).
-- **Against persistence:** on the published target (144 rows ahead, often far more than 24 h), every model beats it in every sector and seed. On this row-window target persistence is a weak floor (unweighted mean MAE 5.156), the opposite of Track M.
+- **Against persistence:** on the published target (the mean of rows i to i+143 of the file, often spanning far more than 24 h), every model beats it in every sector and seed. On this row-window target persistence is a weak floor (unweighted mean MAE 5.156), the opposite of Track M.
 
 ### 11.6 Robustness under purged CV (L1)
 Δ = model − reproduction MAE, mean over 5 seeds; `mean` rows = unweighted mean over the 5 sectors; `retained` = Δ L1 / Δ L0.
@@ -764,7 +764,7 @@ Per sector, mean ± std over 5 seeds. `*` = better than the reproduction in all 
 | xgb \| level \| F1 | 0.862 ± 0.057 | 0.976 ± 0.004 * | -0.180 ± 0.119 | 0.888 ± 0.013 | 0.955 ± 0.007 * |
 | persistence | 0.817 ± 0.001 | 0.896 ± 0.001 | -1.704 ± 0.095 | 0.750 ± 0.005 | 0.933 ± 0.001 |
 
-**ET-level-F1 against persistence at L1, on the published target (144 rows ahead, often far more than 24 h)** (R-53, R-59; skill = 1 − MAE / MAE_persistence, R-13):
+**ET-level-F1 against persistence at L1, on the published target (the mean of rows i to i+143 of the file, often spanning far more than 24 h)** (R-53, R-59; skill = 1 − MAE / MAE_persistence, R-13):
 
 | sector | MAE | MAE persistence | Δ vs persistence | range over 5 seeds | better than persistence in all 5 seeds | skill (1 − MAE/MAE_pers) |
 |---|---|---|---|---|---|---|
@@ -776,16 +776,16 @@ Per sector, mean ± std over 5 seeds. `*` = better than the reproduction in all 
 
 - **ET-level-F1** keeps 39 % of its L0 margin (−0.829 → −0.327 % VWC, −9.4 %; range over 5 seeds −0.495 to −0.193). It stays better in all 5 seeds in S2, S4 and S5; in S1 in 4 of 5 seeds; in S3 in 3 of 5.
 - **XGB-level-F1** keeps 18 % (−0.652 → −0.116, range −0.177 to −0.047); it is better in all 5 seeds in S2, S3 and S5 and worse on average in S1 (+0.115).
-- **On the published target (144 rows ahead, often far more than 24 h), ET-level-F1 beats persistence in all five sectors at L1, in all 5 seeds** (skill 0.30 to 0.64).
+- **On the published target (the mean of rows i to i+143 of the file, often spanning far more than 24 h), ET-level-F1 beats persistence in all five sectors at L1, in all 5 seeds** (skill 0.30 to 0.64).
 - **Contrast with Track M (R-59).** On Track M's true 24-h target, with a chronological split and a held-out test set, no model beat persistence: the winner was +0.16 % VWC behind it (95 % CI [−0.23, +0.31], not distinguishable; R-37).
 - So a real but much smaller F1 advantage survives purging; most of the L0 margin came from training rows that overlap the test windows.
 
 ### 11.7 Sector S3
-S3 is the potted, soilless sector, with the fewest rows (1,118 of 47,068). Under L1 every model fails there: MAE 9.2–9.4 % VWC and R² below 0 for the reproduction (−0.252), ET (−0.151), XGB (−0.180) and persistence (−1.704). R² < 0 means no model predicts S3 better than the mean of its test fold; on the published target (144 rows ahead, often far more than 24 h), every model still beats persistence (ET skill 0.295), because persistence is particularly poor on this target. The reproduction's L0 R² in S3 (0.510; the paper reports 0.65) is therefore almost entirely season contrast plus leak. This matches the folds and numbers of Phase 1 L1 exactly; it is not a code error.
+S3 is the potted, soilless sector, with the fewest rows (1,118 of 47,068). Under L1 every model fails there: MAE 9.2–9.4 % VWC and R² below 0 for the reproduction (−0.252), ET (−0.151), XGB (−0.180) and persistence (−1.704). R² < 0 means no model predicts S3 better than the mean of its test fold; on the published target (the mean of rows i to i+143 of the file, often spanning far more than 24 h), every model still beats persistence (ET skill 0.295), because persistence is particularly poor on this target. The reproduction's L0 R² in S3 (0.510; the paper reports 0.65) is therefore almost entirely season contrast plus leak. This matches the folds and numbers of Phase 1 L1 exactly; it is not a code error.
 
 ### 11.8 Verdict (R-56)
 1. Under the paper's own protocol (published target, 3-day stratified group CV, 5 seeds), all five of our finalists have lower MAE than our reproduction of Adamo's XGBoost in every sector and every seed; the best, Extra Trees with past-data features (ET-level-F1), lowers mean MAE (unweighted over sectors) from 2.182 to 1.353 % VWC (−38.0 %; range over 5 seeds −0.911 to −0.777).
-2. When neighbouring 3-day blocks are purged from the CV, the margin falls to −0.327 % VWC (−9.4 %) and holds in all 5 seeds only in S2, S4 and S5; in S3 no model explains the variance (R² < 0, persistence included), and on the published target (144 rows ahead, often far more than 24 h), where persistence is a weak floor, ET-level-F1 still beats persistence in all five sectors and all 5 seeds (skill 0.30 to 0.64).
+2. When neighbouring 3-day blocks are purged from the CV, the margin falls to −0.327 % VWC (−9.4 %) and holds in all 5 seeds only in S2, S4 and S5; in S3 no model explains the variance (R² < 0, persistence included), and on the published target (the mean of rows i to i+143 of the file, often spanning far more than 24 h), where persistence is a weak floor, ET-level-F1 still beats persistence in all five sectors and all 5 seeds (skill 0.30 to 0.64).
 3. Since most of this advantage comes from the same CV leak that inflates the published scores (61 % of ET's L0 margin and 82 % of XGB's disappear under purging), and the finalists were chosen on these same data (although the post hoc check finds their margins on the four seeds not used for selection as large as on the selection seed), the leak-free Track M comparison remains our main result: our best model is significantly more accurate than the strongest Adamo-type model but not distinguishable from persistence.
 
 ### 11.9 What can and cannot be claimed

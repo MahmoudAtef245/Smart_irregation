@@ -174,7 +174,7 @@ Same outer folds for every model (paired). Sector `mean` = **unweighted mean ove
 
 ## Each model against persistence, on the published target (R-53, R-59)
 
-Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per seed (range over 5 seeds); skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors. All of this is **on the published target (144 rows ahead, often far more than 24 h)**, where persistence is a weak floor; on Track M's true 24-h target no model beat persistence (R-37).
+Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per seed (range over 5 seeds); skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors. All of this is **on the published target (the mean of rows i to i+143 of the file, often spanning far more than 24 h)**, where persistence is a weak floor; on Track M's true 24-h target no model beat persistence (R-37).
 
 | level | configuration | sector | MAE | MAE persistence | Δ vs persistence | range over 5 seeds | better than persistence in all 5 seeds | skill (1 − MAE/MAE_pers) |
 |---|---|---|---|---|---|---|---|---|
