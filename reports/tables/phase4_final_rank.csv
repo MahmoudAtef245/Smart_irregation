@@ -1,0 +1,6 @@
+rank_L0,algo,target,fs,screen_rank,mean_sector_MAE_L0
+1,et,level,F1,1,1.3530431240589367
+2,xgb,level,F1,4,1.5297790395069644
+3,hgb_mono,level,F1,3,1.5529727910323898
+4,lgbm,level,F1,5,1.5936958732004975
+5,rf,level,F1,2,1.6498510898012806

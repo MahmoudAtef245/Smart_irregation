@@ -1,0 +1,9 @@
+2026-12-08 05:59:12  CHAIN START (PID 35024)
+2026-12-08 05:59:12  STEP 1 (robust_first, level L1) start
+2026-12-08 07:12:34  STEP 1 (robust_first) done
+2026-12-08 07:12:34  STEP 2 (final, level L0) start
+2026-12-08 20:03:17  L0-final ranking: ['et-level-F1', 'xgb-level-F1', 'hgb_mono-level-F1', 'lgbm-level-F1', 'rf-level-F1']; step 3 runs L1 for ['xgb-level-F1']
+2026-12-08 20:03:17  STEP 2 (final) done
+2026-12-08 20:03:17  STEP 3 (robust_top2, level L1) start
+2026-12-08 20:47:15  STEP 3 (robust_top2) done
+2026-12-08 20:47:15  CHAIN DONE. Next, in a new session: --stage tables, then CHECKPOINT 4b (R-51)
