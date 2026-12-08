@@ -131,10 +131,12 @@ def fit_predict(c: Candidate, data: dict, tr: np.ndarray, te: np.ndarray) -> np.
 
 
 def tune(cfg: dict, algo: str, target: str, data: dict, tr: np.ndarray, s: int, seed: int, trials: int,
-         timeout: float | None, purge: bool) -> tuple[dict, int, float]:
+         timeout: float | None, purge: bool, trial_cap: float | None = None) -> tuple[dict, int, float]:
     """Optuna TPE on the inner folds of one outer training fold (R-43).
 
-    Returns the best parameters, the number of trials run and the longest trial's duration (s, R-50).
+    ``timeout`` caps the whole study (screen). ``trial_cap`` (finals, R-50 / D-47) is a per-trial safety net:
+    if one trial takes longer, the study stops after it, so the task shows fewer trials than designed and is
+    re-run without a cap. Returns the best parameters, the number of trials run and the longest trial (s).
     """
     folds = inner_folds(cfg, data, tr, seed, purge)
     feats = data["feats"]
@@ -153,7 +155,11 @@ def tune(cfg: dict, algo: str, target: str, data: dict, tr: np.ndarray, s: int, 
         return float(np.mean(maes))
 
     study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=seed))
-    study.optimize(objective, n_trials=1 if algo == "linear" else trials, timeout=timeout)
+    def guard(st: optuna.Study, tr_: optuna.trial.FrozenTrial) -> None:
+        if trial_cap is not None and tr_.duration is not None and tr_.duration.total_seconds() > trial_cap:
+            st.stop()
+
+    study.optimize(objective, n_trials=1 if algo == "linear" else trials, timeout=timeout, callbacks=[guard])
     longest = max((t.duration.total_seconds() for t in study.trials if t.duration is not None), default=0.0)
     return dict(study.best_params), len(study.trials), float(longest)
 
@@ -183,7 +189,7 @@ def _num(v: Any) -> Any:
 
 
 def run_task(cfg: dict, level: str, algo: str, target: str, fs: str, s: int, seed: int, fold: int,
-             trials: int, timeout: float | None, rerun: int = 0) -> dict:
+             trials: int, timeout: float | None, rerun: int = 0, trial_cap: float | None = None) -> dict:
     """One (configuration, sector, seed, outer fold) of the nested CV (R-49 resumable unit).
 
     Tunes on the outer training fold (inner CV), refits, scores the outer test fold, saves the fold's
@@ -201,7 +207,7 @@ def run_task(cfg: dict, level: str, algo: str, target: str, fs: str, s: int, see
     elif algo == PERSIST:
         p, params, n_tr, longest = data["df"]["soil_moisture"].to_numpy(float)[te], {}, 0, 0.0
     else:
-        params, n_tr, longest = tune(cfg, algo, target, data, tr, s, seed, trials, timeout, purge)
+        params, n_tr, longest = tune(cfg, algo, target, data, tr, s, seed, trials, timeout, purge, trial_cap)
         p = fit_predict(make_candidate(cfg, algo, target, params, data["feats"], seed, s), data, tr, te)
     rec = {"level": level, "algo": algo, "target": target, "fs": fs, "sector": s, "seed": seed, "fold": fold}
     key = task_key(rec | {"s": s})
@@ -211,7 +217,8 @@ def run_task(cfg: dict, level: str, algo: str, target: str, fs: str, s: int, see
     met = regression_and_class_metrics(data["y"][te], p, cfg["thresholds"][s])
     designed = 0 if algo in (REPRO, PERSIST) else (1 if algo == "linear" else int(trials))
     return rec | {"key": key, "train_rows": int(len(tr)), "test_rows": int(len(te)), "n_trials": int(n_tr),
-                  "trials_designed": designed, "trial_s_max": longest, "timeout_s": timeout, "rerun": int(rerun),
+                  "trials_designed": designed, "trial_s_max": longest, "timeout_s": timeout, "trial_cap_s": trial_cap,
+                  "rerun": int(rerun),
                   "params": {k: _num(v) for k, v in params.items()}, "time_s": time.time() - t0,
                   **{k: _num(v) for k, v in met.items()}}
 
@@ -300,7 +307,8 @@ def run_tasks(cfg: dict, level: str, tasks: list[dict], n_jobs: int | None = Non
                     with (d / "cap_hits.jsonl").open("a", encoding="utf-8") as fh:
                         fh.write(json.dumps(r) + "\n")
                     _log(plog, f"CAP HIT {r['key']}: {r['n_trials']}/{r['trials_designed']} trials in "
-                               f"{r['time_s']:.0f} s (cap {r['timeout_s']} s, rerun {r['rerun']})")
+                               f"{r['time_s']:.0f} s (study cap {r['timeout_s']} s, trial cap {r.get('trial_cap_s')} s, "
+                               f"longest trial {r['trial_s_max']:.0f} s, rerun {r['rerun']})")
                 k += 1
                 el = time.time() - t0
                 eta = el / k * (len(todo) - k)
@@ -423,13 +431,14 @@ def stage_tasks(cfg: dict, stage: str) -> list[dict]:
                              "Checkpoint 4a (N-2 identity test, R-50) before the finals")
         confs = finalists(cfg)[: P4["robust_top_k"]] if stage == "robust" else finalists(cfg)
         refs = [REPRO] if stage == "robust" else [REPRO, PERSIST]
-        seeds, trials, cap = cfg["seeds"], P4["final_trials"], P4["final_safety_cap_s"]
+        seeds, trials, cap = cfg["seeds"], P4["final_trials"], None       # R-50: budget = trials, no study cap
     units = [(a, t, fs, trials, cap) for a, t, fs in confs] + [(r, "level", "F0", 0, 0) for r in refs]
+    tcap = P4.get("final_safety_cap_s") if stage in ("final", "robust") else None
     timing = cfg["paths"]["tables_dir"] / "phase4_pilot_timing.csv"
     cost = (pd.read_csv(timing).set_index(["algo", "target", "fs"])["trial_s"].to_dict() if timing.exists() else {})
     size = {s: len(load_published(cfg, s)) for s in cfg["sectors"]}
     tasks = [{"level": level, "algo": a, "target": t, "fs": fs, "s": s, "seed": seed, "fold": k,
-              "trials": tr, "timeout": cap}
+              "trials": tr, "timeout": cap, "trial_cap": tcap if tr else None}
              for a, t, fs, tr, cap in units for s in cfg["sectors"] for seed in seeds
              for k in range(cfg["cv"]["n_splits"])]
     tasks.sort(key=lambda t: -cost.get((t["algo"], t["target"], t["fs"]), 0.0) * size[t["s"]])
@@ -551,7 +560,8 @@ def run_stage(cfg: dict, stage: str) -> None:
         hit = t[(t["trials_designed"] > 0) & (t["n_trials"] < t["trials_designed"]) & (t["rerun"] == 0)]
         if len(hit):
             byk = {task_key(x): x for x in tasks}
-            run_tasks(cfg, level, [byk[k] | {"timeout": None, "rerun": 1} for k in hit["key"]], n_jobs=nj)
+            run_tasks(cfg, level, [byk[k] | {"timeout": None, "trial_cap": None, "rerun": 1} for k in hit["key"]],
+                      n_jobs=nj)
     done = set(read_tasks(cfg, level)["key"])
     if all(task_key(t) in done for t in tasks):
         log_results(cfg, level)

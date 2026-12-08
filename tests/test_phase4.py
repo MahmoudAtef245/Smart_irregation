@@ -81,3 +81,18 @@ def test_screen_task_list() -> None:
     assert len(t) == (66 + 2) * 5 * 5
     assert len({phase4.task_key(x) for x in t}) == len(t)
     assert {x["seed"] for x in t} == {42}
+
+
+def test_trial_cap_hit_logged_and_rerun_supersedes(tmp_path) -> None:
+    """R-50 / D-47: a trial longer than the per-trial cap stops the study and is logged as a cap hit;
+    the uncapped re-run (rerun = 1) supersedes the capped record."""
+    cfg = _tmp_cfg(tmp_path)
+    t = {"level": "L0", "algo": "ridge", "target": "level", "fs": "F0", "s": 3, "seed": 42, "fold": 0,
+         "trials": 3, "timeout": None, "trial_cap": 1e-9}
+    phase4.run_tasks(cfg, "L0", [t])
+    first = phase4.read_tasks(cfg, "L0").iloc[0]
+    assert first["n_trials"] == 1 and first["trials_designed"] == 3
+    assert (phase4.stage_dir(cfg, "L0") / "cap_hits.jsonl").exists()
+    phase4.run_tasks(cfg, "L0", [t | {"trial_cap": None, "rerun": 1}])
+    again = phase4.read_tasks(cfg, "L0")
+    assert len(again) == 1 and again.iloc[0]["n_trials"] == 3 and again.iloc[0]["rerun"] == 1

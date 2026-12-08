@@ -598,3 +598,17 @@ Source: [phase3_error_analysis; figures `phase3_timeseries.png`, `phase3_residua
 5. **Detect the dry-down.** All learned models fail when irrigation stops. A rule-based "no irrigation planned → use persistence or a drying curve" switch, or an explicit drying-rate feature, should be added before deployment.
 6. **Revisit sequence models only with live data.** LSTM, GRU and 1D-CNN models were ruled out here (R-16) because the in-season series are short and gappy. They become reasonable once AquaGuard has months of continuous, gap-free logs per field.
 7. **Re-validate on Egyptian field data before any claim of transfer.** The pipeline (`src/`, `configs/`) can be re-run on new data with one command per phase (README.md).
+
+---
+
+## 11 Phase 4: candidates under the paper's own protocol (Track R), in progress
+
+*This section is added after tag `v1.0-adamo-comparison`. The Phase 4 numbers will cite tag `v1.1-trackR`. Results are added at Checkpoint 4 (R-42 … R-50).*
+
+**Protocol.** The protocol is that of the reproduction in §3: published files, the row-window target, 5-fold StratifiedGroupKFold with 3-day groups, 5 seeds, per-sector models and the four paper metrics. Hyperparameters are tuned by nested CV inside each outer training fold (R-43). The data are byte-identical to the public record (R-48).
+
+**Time budgets and machine load (R-50).**
+- *Screening* (66 configurations, seed 42, 10 trials) had a time cap per outer fold. On this 4-core laptop, running 7 jobs at once, slow models hit it: 190 tasks stopped before their 10 trials, among them every RF task. So **the screening ranks of capped configurations depend on machine load**: a faster or less loaded machine completes more trials and may rank them differently.
+- Two capped configurations ranked near the top (better than, or within 10 % of, 5th place): ExtraTrees and RF, both level, F1. They were re-screened with their full 10 trials, 4 workers and a cap that does not bind, before the top 5 were chosen.
+- Every other capped configuration is labelled "under-tuned in screening", with its trial counts (`reports/tables/phase4_screen.md`).
+- *The finals do not depend on machine load.* Their budget is the trial count (30), with fixed seeds. The only time limit is a per-trial safety net; a task that reaches it is logged and re-run without it. With one thread per model, results are bit-identical across worker counts (checked on three tasks, `phase4_identity_test.csv`).
