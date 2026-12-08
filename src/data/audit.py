@@ -34,7 +34,7 @@ def df_to_markdown(df: pd.DataFrame, floatfmt: str = "{:.4g}") -> str:
     def fmt(v: Any) -> str:
         if isinstance(v, (float, np.floating)):
             return "" if np.isnan(v) else floatfmt.format(v)
-        return str(v)
+        return str(v).replace("|", "\\|")      # a bare '|' inside a cell would split the column
 
     cols = [str(c) for c in df.columns]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]

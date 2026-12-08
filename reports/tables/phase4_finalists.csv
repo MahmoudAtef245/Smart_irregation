@@ -1,6 +1,6 @@
-rank,algo,target,fs,mean_sector_MAE_seed42
-1,et,level,F1,1.2129661487702497
-2,hgb_mono,level,F1,1.4710402527984447
-3,rf,level,F1,1.47854034894908
-4,xgb,level,F1,1.4804000714135204
-5,lgbm,level,F1,1.485471895885125
+rank,algo,target,fs,score_screen,source,mean_sector_MAE_seed42,r50_status
+1,et,level,F1,1.2129661487702497,"re-screen (full trials, R-50)",1.2129661487702497,re-screened with full trials
+2,rf,level,F1,1.47854034894908,"re-screen (full trials, R-50)",1.4606409993867777,re-screened with full trials
+3,hgb_mono,level,F1,1.4710402527984447,screen,1.4710402527984447,
+4,xgb,level,F1,1.4804000714135204,screen,1.4804000714135204,
+5,lgbm,level,F1,1.485471895885125,screen,1.485471895885125,

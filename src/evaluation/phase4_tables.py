@@ -193,6 +193,88 @@ def figure(cfg: dict, levels: list[str]) -> None:
     save(fig, cfg["paths"]["figures_dir"] / "phase4_trackR_mae", dpi=cfg["figure_dpi"], pdf=True)
 
 
+def top5_extras(cfg: dict, sc: pd.DataFrame) -> str:
+    """Checkpoint 4a extras (member's instructions, 2026-12-08), all from the screening table (seed 42, L0):
+    (1) per-sector MAE margin of each finalist against the reproduction; (2) feature sets of the top 5;
+    (3) XGBoost decomposition: reproduction (XGB, F0, fixed paper-type hyperparameters) -> XGB F0 tuned ->
+    XGB F1 tuned, so the gain from tuning and the gain from the F1 features are shown separately.
+    Writes phase4_4a_top5_margins.csv and phase4_4a_xgb_decomposition.csv; returns the markdown section."""
+    T, secs = cfg["paths"]["tables_dir"], cfg["sectors"]
+    row = sc.set_index("configuration")
+    rep = row.loc["Adamo reproduction"]
+    fin = sc[sc["finalist"]].sort_values("rank_final")
+    m = []
+    for _, r in fin.iterrows():
+        for k in secs:
+            m.append({"rank_final": int(r["rank_final"]), "configuration": r["configuration"].replace(RS_TAG, ""),
+                      "score_source": "re-screen" if r["configuration"].endswith(RS_TAG) else "screen",
+                      "sector": k, "MAE": r[f"MAE_S{k}"], "MAE_repro": rep[f"MAE_S{k}"],
+                      "margin": r[f"MAE_S{k}"] - rep[f"MAE_S{k}"],
+                      "margin_pct": 100 * (r[f"MAE_S{k}"] / rep[f"MAE_S{k}"] - 1)})
+    m = pd.DataFrame(m)
+    m.to_csv(T / "phase4_4a_top5_margins.csv", index=False)
+    wide = m.pivot_table(index=["rank_final", "configuration"], columns="sector", values=["margin", "margin_pct"])
+    wide.columns = [f"{'Δ' if a == 'margin' else 'Δ%'}_S{s}" for a, s in wide.columns]
+    wide = wide[[f"Δ_S{k}" for k in secs] + [f"Δ%_S{k}" for k in secs]].reset_index()
+    wide["mean_Δ"] = m.groupby("rank_final")["margin"].mean().values
+    wide["sectors_better"] = m.groupby("rank_final")["margin"].apply(lambda v: int((v < 0).sum())).values
+    ref = pd.DataFrame([{"configuration": c, **{f"MAE_S{k}": row.loc[c, f"MAE_S{k}"] for k in secs},
+                         "mean_sector_MAE": row.loc[c, "mean_sector_MAE"]}
+                        for c in ("Adamo reproduction", "persistence")])
+
+    cfgs = sc[~sc["configuration"].isin(["Adamo reproduction", "persistence"]) & sc["rank_final"].notna()]
+    fs = cfgs["configuration"].str.replace(RS_TAG, "").str.split(" | ", regex=False).str[-1]
+    best_f0 = cfgs[fs == "F0"].sort_values("rank_final").iloc[0]
+    n_f1_lead = int((fs.loc[cfgs.sort_values("rank_final").index] == "F1").cummin().sum())
+
+    names = {"reproduction (XGB, F0, fixed)": "Adamo reproduction", "XGB level F0, tuned": "xgb | level | F0",
+             "XGB level F1, tuned": "xgb | level | F1"}
+    xg = pd.DataFrame([{"model": n, **{f"MAE_S{k}": row.loc[c, f"MAE_S{k}"] for k in secs},
+                        "mean_sector_MAE": row.loc[c, "mean_sector_MAE"]} for n, c in names.items()])
+    a, b, c = (xg.iloc[i] for i in range(3))
+    cols = [f"MAE_S{k}" for k in secs] + ["mean_sector_MAE"]
+    dec = pd.DataFrame([{"step": "tuning (XGB F0 tuned − reproduction)", **(b[cols] - a[cols]).to_dict()},
+                        {"step": "F1 features (XGB F1 − XGB F0, both tuned)", **(c[cols] - b[cols]).to_dict()},
+                        {"step": "total (XGB F1 − reproduction)", **(c[cols] - a[cols]).to_dict()}])
+    pd.concat([xg, dec.rename(columns={"step": "model"})]).to_csv(T / "phase4_4a_xgb_decomposition.csv", index=False)
+    in_top5 = any(c_.replace(RS_TAG, "") == "xgb | level | F1" for c_ in fin["configuration"])
+    share = float(dec.iloc[1]["mean_sector_MAE"] / dec.iloc[2]["mean_sector_MAE"]) if dec.iloc[2]["mean_sector_MAE"] else np.nan
+
+    return "\n".join([
+        "## Checkpoint 4a extras\n",
+        "All numbers: screening level (L0 protocol, outer seed 42, 10 inner trials; re-screen rows for ET and RF, "
+        "R-50). MAE in % VWC. Single seed: the finals (5 seeds) decide; these are screening margins only.\n",
+        "### (1) Per-sector L0 margin of the top 5 against the reproduction\n",
+        "Δ = finalist MAE − reproduction MAE on the same outer folds (negative = finalist better); Δ% relative "
+        "to the reproduction.\n",
+        df_to_markdown(wide.round(3)), "", "Reference rows (same folds):\n", df_to_markdown(ref.round(3)), "",
+        "### (2) All top configurations use F1: the L1 purged check is decisive\n",
+        f"- The top {n_f1_lead} configurations by `rank_final` all use **F1** (past-only moisture history and "
+        "weather features, D-20 / D-39). The best F0 configuration is "
+        f"`{best_f0['configuration']}` at rank {int(best_f0['rank_final'])} (mean MAE "
+        f"{best_f0['mean_sector_MAE']:.3f} vs reproduction {rep['mean_sector_MAE']:.3f}).\n"
+        "- Under L0, test rows sit next to training rows from the same days (3-day groups, random fold "
+        "assignment; Phase 1 ladder). F1's lagged moisture and rolling windows describe exactly the stretch of "
+        "series that neighbouring training rows also cover, so part of F1's advantage may be the model "
+        "matching test rows to overlapping training rows (the CV leak), not better generalisation.\n"
+        "- The L1 check (D-43) purges every training row whose information interval overlaps a test row's, "
+        "and for F1 that interval starts at t − 26 h, so it **covers the feature windows as well as the "
+        "target window**. L1 is therefore the decisive test of whether the F1 advantage is real. An advantage "
+        "that holds under L0 but shrinks or disappears under L1 would point to the leak. L1 is run for the top 2 "
+        "finalists and the reproduction (R-49).\n",
+        "### (3) XGBoost F1: the gain comes from the features, not the algorithm\n",
+        ("`xgb | level | F1` is finalist rank "
+         f"{int(fin.loc[fin['configuration'].str.replace(RS_TAG, '') == 'xgb | level | F1', 'rank_final'].iloc[0])}. "
+         if in_top5 else "`xgb | level | F1` is not among the finalists. ") +
+        "The reproduction is itself XGBoost on F0 (xgboost defaults + the paper's monotone constraint, A-05). Tuning "
+        "XGBoost on F0 changes the mean MAE by "
+        f"{dec.iloc[0]['mean_sector_MAE']:+.3f}; adding the F1 features changes it by "
+        f"{dec.iloc[1]['mean_sector_MAE']:+.3f} (share of the total gain: {100 * share:.0f} %). Same algorithm, "
+        "so the improvement over the reproduction is a feature-set effect, and it is subject to the same L1 "
+        "caveat as (2).\n",
+        df_to_markdown(pd.concat([xg, dec.rename(columns={"step": "model"})]).round(3)), ""])
+
+
 def write_tables(cfg: dict) -> None:
     T = cfg["paths"]["tables_dir"]
     sc = screen_table(cfg)
@@ -229,7 +311,8 @@ def write_tables(cfg: dict) -> None:
         f"## Screen tasks stopped at the time cap before their designed trials ({len(capped)})\n\n"
         + (df_to_markdown(capped.round(1)) if len(capped) else "None.") + "\n\n"
         f"## Re-screen tasks stopped at the cap ({len(capped2)})\n\n"
-        + (df_to_markdown(capped2.round(1)) if len(capped2) else "None.") + "\n", encoding="utf-8")
+        + (df_to_markdown(capped2.round(1)) if len(capped2) else "None.") + "\n\n"
+        + top5_extras(cfg, sc) + "\n", encoding="utf-8")
     chk = repro_check(cfg)
     chk.to_csv(T / "phase4_repro_check.csv", index=False)
     print(chk.to_string())

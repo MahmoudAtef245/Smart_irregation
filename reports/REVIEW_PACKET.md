@@ -45,6 +45,136 @@
 
 ---
 
+## Checkpoint 4a: screen + R-50 re-screen finished, top 5 proposed, finals not started (2026-12-08)
+
+D-47 approved by the member. No finals task has run. No Phase 3 file and no test_log row was read or written.
+
+### What I did
+- **Screen:** 1,700 / 1,700 tasks, finished 7 Dec 23:52.
+- **R-50 re-screen** of ET-level-F1 and RF-level-F1:
+  - 50 / 50 tasks, 4 workers, finished 8 Dec 03:33 after 33.1 min.
+  - **0 re-screen tasks stopped at the cap**; every task ran its full 10 trials (50/50 per sector).
+  - 10 results.csv rows, level `rescreen`.
+- **Ranking:** `--stage rank` → `phase4_screen_rank.csv`, `phase4_finalists.csv`.
+- **Tables:** `--stage tables` → `phase4_screen.{csv,md}`, `phase4_screen_capped.csv`, `phase4_repro_check.csv`, plus the new 4a extras `phase4_4a_top5_margins.csv` and `phase4_4a_xgb_decomposition.csv`.
+- **Reproduction check:** the Phase 4 reproduction equals Phase 1 (max |difference| 8.9e-16 in MAE).
+- **Finals estimate:** `--stage estimate` → `phase4_finals_estimate{,_summary}.csv`.
+- **Safety cap:** `final_safety_cap_s: 524` set in `configs/phase4.yaml` = 5 × the longest trial, 104.73 s, rounded up (D-47(3)).
+- **Fix:** `df_to_markdown` (`src/data/audit.py`) now escapes `|` inside cells. Configuration names such as `et | level | F1` had been splitting the columns of the markdown tables. Only rendering changes; no number changes.
+- 31 tests pass.
+
+### Re-screen outcome (R-50)
+
+| Configuration | Screen score (capped) | Re-screen score (full 10 trials) | Rank before → after |
+|---|---|---|---|
+| ET-level-F1 | 1.213 (6 tasks stopped at 7–8 trials) | **1.213, identical** | 1 → 1 |
+| RF-level-F1 | 1.479 (20 tasks stopped at 3 trials) | **1.461** | 3 → 2 |
+
+- **Why ET is identical (checked, not a cache error).**
+  - Optuna's `TPESampler(seed=…)` uses its default 10 random start-up trials, so all 10 screening trials are seeded random draws, and the first 7–8 are the same in both runs.
+  - In all 6 capped ET tasks the selected hyperparameters are identical in screen and re-screen. Trials 8–10 never beat the earlier best.
+- **Top 5 for the finals** (`phase4_finalists.csv`):
+  1. ET-level-F1
+  2. RF-level-F1
+  3. HGB-mono-level-F1
+  4. XGB-level-F1
+  5. LightGBM-level-F1
+- 5th place = 1.485, so the R-50 band ends at 1.10 × 1.485 = 1.634.
+- **Labelled "under-tuned in screening"** (capped, outside the band). Trials run are the mean per outer fold, out of 10:
+
+| Rank | Configuration | Mean MAE | Capped tasks | Trials run |
+|---|---|---|---|---|
+| 15 | ET-Δ-F1 | 1.815 | 6 | 9.64 |
+| 17 | RF-Δ-F1 | 1.836 | 20 | 4.40 |
+| 19 | MLP-Δ-F1 | 1.919 | 18 | 8.64 |
+| 23 | RF-level-F0 | 2.071 | 20 | 6.40 |
+| 26 | MLP-Δ-F0 | 2.112 | 15 | 7.60 |
+| 34 | RF-Δ-F0 | 2.213 | 20 | 5.52 |
+| 35 | SVR-level-F1 | 2.214 | 15 | 6.92 |
+| 38 | SVR-Δ-F1 | 2.308 | 15 | 6.80 |
+| 40 | MLP-level-F0 | 2.357 | 5 | 9.52 |
+| 50 | SVR-level-F0 | 2.684 | 15 | 7.12 |
+| 53 | SVR-Δ-F0 | 2.899 | 15 | 7.88 |
+
+### (1) Per-sector L0 margin of the top 5 against the reproduction [phase4_4a_top5_margins]
+
+All values come from the screening level: L0 protocol, outer seed 42 only, 10 trials. They are indicative; the 5-seed finals decide.
+- Δ = finalist MAE − reproduction MAE (% VWC), on the same outer folds; negative means the finalist is better.
+- Reproduction MAE: S1 1.103 · S2 0.774 · S3 4.511 · S4 1.668 · S5 2.037 (mean 2.019).
+- Persistence: mean 5.183.
+
+| Rank | Configuration | Δ S1 | Δ S2 | Δ S3 | Δ S4 | Δ S5 | Mean Δ | Δ% range | Sectors better |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | ET-level-F1 | −0.466 | −0.258 | −2.047 | −0.409 | −0.850 | −0.806 | −24 % to −45 % | 5 |
+| 2 | RF-level-F1 | −0.471 | −0.290 | −1.136 | −0.328 | −0.567 | −0.558 | −20 % to −43 % | 5 |
+| 3 | HGB-mono-level-F1 | −0.402 | −0.213 | −1.366 | −0.340 | −0.417 | −0.548 | −20 % to −36 % | 5 |
+| 4 | XGB-level-F1 | −0.366 | −0.228 | −1.213 | −0.390 | −0.495 | −0.538 | −23 % to −33 % | 5 |
+| 5 | LightGBM-level-F1 | −0.224 | −0.195 | −1.250 | −0.410 | −0.587 | −0.533 | −20 % to −29 % | 5 |
+
+### (2) Flag: every top configuration uses F1, so the L1 purged check is decisive
+- **The top 15 configurations all use F1.** The best F0 configuration is ET-level-F0 at rank 16 (1.827, against the reproduction's 2.019).
+- **Why L0 cannot settle this.** Under L0, test rows sit beside training rows from the same days (3-day groups, random fold assignment). F1's lagged moisture and rolling windows describe the same stretch of the series that those neighbouring training rows cover. Part of F1's advantage may therefore be the CV leak, not real generalisation.
+- **What L1 does.** L1 (D-43) purges every training row whose information interval overlaps a test row's. For F1 that interval starts at t − 26 h, so the purge covers the **feature windows as well as the target window**.
+- **Consequence.** L1 is the decisive test of whether the F1 advantage is real. An advantage that holds under L0 but shrinks under L1 points to the leak.
+- **Context.** On Track M (leak-free, chronological), persistence was not beaten (R-37).
+
+### (3) XGBoost-F1 (finalist 4): the gain comes from the features, not the algorithm [phase4_4a_xgb_decomposition]
+
+The reproduction is itself XGBoost on F0 (A-05), so the gain splits into a tuning step and a feature step:
+
+| Step | Mean MAE | Change |
+|---|---|---|
+| Reproduction (XGB, F0, defaults + monotone) | 2.019 | — |
+| XGB-level-F0, tuned | 2.006 | −0.013 (tuning; per sector between −0.174 and +0.109) |
+| XGB-level-F1, tuned | 1.480 | −0.525 (F1 features; better in all 5 sectors) |
+
+About 98 % of XGB-F1's gain over the reproduction comes from the F1 features. Because that gain is a feature effect, it carries the same L1 caveat as (2).
+
+### Finals time estimate (R-50): 18.3 h, above the 14-h limit, so here are the options
+- **Basis.**
+  - The trial-count budget is 30 trials, with no binding cap and 4 workers.
+  - Per-trial times are measured: re-screen timings for ET and RF, and screen timings × 0.56 (the measured 4-vs-7-worker ratio) for the others.
+  - These times include the refit, so they lean conservative. TPE may also pick costlier settings over 30 trials than over 10 random ones, so read the estimate as ±30 %.
+  - More workers would not help: 7 workers run each trial 1.8× slower, which gives the same throughput as 4.
+
+| | L0 (top 5 + references) | L1 (purged) | Total |
+|---|---|---|---|
+| CPU-h by finalist, L0 | ET 8.3 · **RF 24.6** · HGB-mono 2.6 · XGB 3.5 · LGBM 1.35 | | |
+| **As specified** (L1 = top 2: ET, RF) | 10.1 h | 8.2 h | **18.3 h** |
+
+RF costs about two thirds of the total: 24.6 CPU-h at L0, and the same again at L1.
+
+| Option | What changes | Total | Cost |
+|---|---|---|---|
+| **A (recommended)** | Nothing. Run L0 (≈ 10.1 h) and L1 (≈ 8.2 h) as **two separate standalone runs**, e.g. on two nights. Each is resumable and under 14 h | 18.3 h | Wall time only; no rule changes |
+| B | L1 for the top 1 (ET) + reproduction only | 12.2 h | Amends R-49 again. The decisive F1 check (2) then covers only one F1 model and one algorithm family |
+| C | L1 for ET + HGB-mono (the next non-RF finalist) instead of ET + RF | 12.8 h | Still two F1 models, from bagging and boosting. Changes the "top 2" rule to a cost-based choice, which must be disclosed |
+
+I do not propose fewer seeds for RF (that breaks "better in all 5 seeds"), a smaller RF search space (that breaks the equal budget), or dropping RF (that overturns the R-50 outcome).
+
+### Anything suspicious
+- **The L0 margins are large:** 20–45 % better than the reproduction in every sector, for every F1 configuration. Phase 1 showed L0 rewards leakage, so I treat these margins as *not yet evidence*. See (2); L1 decides.
+- **ET's identical re-screen score** was checked and explained above.
+
+### Commands
+```
+.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage rescreen   # done (resumable)
+.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage rank
+.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage tables
+.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage estimate
+```
+
+### Open questions for the reviewer
+1. Finals schedule: option A, B or C?
+2. Approve the top 5 as listed?
+3. Approve the safety cap of 524 s?
+
+### What I plan next (after approval)
+- Start `--stage final` (L0) as a standalone process; then `--stage robust` (L1) according to the chosen option.
+- Give the member the start, progress-check and resume commands.
+
+---
+
 ## R-48 / R-49 carried out; Phase 4 screen running (2026-12-07)
 
 R-48 and R-49 were committed in `b84cd74` before anything else was done.
