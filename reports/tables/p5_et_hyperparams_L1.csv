@@ -1,0 +1,5 @@
+hyperparameter,search space,tuned min,tuned median,tuned max,fits
+n_estimators,"100–500, step 50",100.0,300.0,500.0,125
+max_depth,3–16,3.0,11.0,16.0,125
+min_samples_leaf,1–50 (log scale),1.0,4.0,48.0,125
+max_features,0.3–1.0 (fraction of inputs),0.3,0.535,0.999,125

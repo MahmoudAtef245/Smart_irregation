@@ -1,0 +1,7 @@
+sector,"MAE L0 (leaky, do not cite alone)",MAE L1 (purged),"R² L0 (leaky, do not cite alone)",R² L1 (purged)
+S1,0.8,1.671,0.979,0.93
+S2,0.515,0.7,0.984,0.978
+S3,2.764,9.348,0.867,-0.151
+S4,1.318,1.93,0.946,0.903
+S5,1.369,2.041,0.984,0.961
+mean (unweighted over 5 sectors),1.353,3.138,0.952,0.724

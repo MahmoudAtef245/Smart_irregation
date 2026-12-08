@@ -1,0 +1,6 @@
+sector,ET MAE,persistence MAE,ET − persistence (mean over 5 seeds),range over 5 seeds,ET better in all 5 seeds,skill 1 − MAE/MAE_pers
+S1,1.671,3.307,-1.636,-1.933 to -1.426,yes,0.495
+S2,0.7,1.953,-1.253,-1.262 to -1.234,yes,0.642
+S3,9.348,13.25,-3.902,-4.391 to -3.544,yes,0.295
+S4,1.93,3.198,-1.268,-1.305 to -1.231,yes,0.396
+S5,2.041,4.074,-2.034,-2.304 to -1.745,yes,0.499
