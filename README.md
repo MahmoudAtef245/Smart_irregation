@@ -67,6 +67,11 @@ Get-Content data\interim\phase4\screen\progress.log -Tail 5 -Wait     # live vie
 
 **Finish.** When every task is done, the process writes the results.csv rows once and, for the screen, `reports/tables/phase4_screen_rank.csv` and `phase4_finalists.csv`. Then run `--stage tables` to build the tables and the figure.
 
+**Checkpoint 4b audit** (read-only, about 30 s): checks that every finals task is present exactly once, consistent and paired, that the reused L1 tasks match, and that test_log.csv is unchanged since `v1.0-adamo-comparison`:
+```
+.\.venv\Scripts\python.exe -m src.evaluation.phase4_audit --config configs/phase4.yaml
+```
+
 **Two notes for the laptop.**
 - Keep it plugged in. Sleep pauses the run; a restart stops it (resume as above).
 - Do not start the same stage twice: a lock file makes the second process refuse.

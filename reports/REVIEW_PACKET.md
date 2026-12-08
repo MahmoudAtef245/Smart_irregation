@@ -45,6 +45,378 @@
 
 ---
 
+## Checkpoint 4b: R-51 finals finished, Track R tables (2026-12-08)
+
+The R-51 chain ran as one standalone process from 05:59:12 to 20:47:15 Cairo time, 14.8 h in total. It ended with `CHAIN DONE`, completed 1,375 / 1,375 tasks, had no safety-cap hits and wrote no `cap_hits.jsonl`. Nothing was re-run. **No Phase 3 file and no test_log row was read or written. Nothing is tagged or pushed.**
+
+### Draft verdict (R-37 style, Track R only)
+1. "Under the paper's own protocol (Track R, L0, nested CV), every finalist beats the Adamo reproduction on MAE in all 5 sectors and all 5 seeds. The best, ET-level-F1, lowers the mean per-sector MAE from 2.182 to 1.353 % VWC (paired difference −0.829, range over seeds [−0.911, −0.777]; 5 of 5 sectors)."
+2. "Under purged CV (L1), ET's advantage falls to −0.327 ([−0.495, −0.193]), 39 % of its L0 margin, and holds in all 5 seeds in 3 of 5 sectors. XGB-level-F1 keeps −0.116 ([−0.177, −0.047]), 18 % of its margin, also in 3 of 5 sectors."
+3. "So the F1 models beat the reproduction under the paper's protocol, but most of the L0 margin is the CV leak. This does not change the Track M verdict (R-37), which remains the more reliable test."
+
+- **No confidence interval** (D-49(2)). The R-45 rule is "better in all 5 seeds, paired". The bracket is the range of the 5 seed-level differences, not a CI. The five seeds re-split the same rows, so they are not independent samples.
+
+### Honest wording on the protocol (R-47)
+- **The target is the paper's row-window mean.** On these files it can span far more than 24 h (Phase 1, §4). It is not the 24-h-ahead moisture that an irrigation decision needs.
+- **The paper's CV leaks.** With 3-day groups assigned at random, test rows sit next to training rows. Purging (L1) raises the reproduction's mean MAE from 2.182 to 3.465 (× 1.59); in S3 it goes from 5.231 to 9.415. The paper's Table 3 values were produced under the leaky protocol (as far as the paper describes it).
+- **R² mostly measures the season contrast.** Once purged, S3 R² is negative for every model (reproduction −0.252, ET −0.151, XGB −0.180).
+- **Track R has no test set.** All numbers here are CV estimates. The finalists were also selected on CV folds that overlap the reported ones (see the screening disclosure below).
+- **Persistence.**
+  - On this row-window target, persistence is far worse than every model: mean MAE 5.156 at L0, and its L1 scores equal its L0 scores (D-49(5)).
+  - On Track M's true 24-h target, persistence was the model nobody beat (R-37).
+  - The Track R ranking therefore says more about the target and the CV than about usefulness for irrigation.
+- **No candidate or sector was dropped.**
+
+### What I did
+- **(1a) Completeness**, `src/evaluation/phase4_audit.py`, read-only:
+  - Every expected task was found exactly once: 250 / 875 / 250 per step.
+  - No missing, duplicated or extra records; every metric is finite.
+  - Every task ran its 30 trials (the linear model 1); no re-runs.
+  - Every prediction file was re-scored and equals the recorded metrics (tolerance 1e-9).
+  - Per (configuration, sector, seed), the 5 outer test folds partition the rows.
+  - All configurations share identical outer test folds, so the comparison is paired.
+- **(1b) Reuse.**
+  - **What was reused.** The 125 step-3 tasks reused from step 1 are the **Adamo reproduction L1 tasks** (5 sectors × 5 seeds × 5 folds). Step 3 ran only the 125 XGB-level-F1 tasks; `L1/progress.log` shows "250 tasks, 125 already done, 125 to run".
+  - **Task specification.** Step 1's and step 3's specifications are equal for all 125: algorithm, target, features, sector, seed, fold, trials 0, no cap.
+  - **Folds.** The purged outer folds were recomputed with the current code and equal the recorded ones: test indices, training and test row counts, all 125.
+  - **Data.** The SHA-256 of the 5 published preprocessed files (the only inputs of the F0 reproduction) equals the R-48 manifest. The files were last modified on 2026-09-18, before the chain started.
+  - **Code.** The chain started 10 s after commit `0b1aa08` (05:59:02), with no uncommitted change in `src/` or `configs/`. Every new results.csv row carries `git_commit = 0b1aa08`.
+- **(1c) test_log.** `reports/test_log.csv` is byte-identical to tag `v1.0-adamo-comparison` (152 rows); no commit has touched it since.
+- **Extra check.** The L0 and L1 outer test folds are identical (purging removes training rows only).
+- **(1d) Commits** (not pushed):
+  - `5ca05a4` raw results: `data/interim/phase4/{L0,L1}` (tasks.jsonl, 1,250 prediction files, progress logs) and the chain logs, force-added because `data/interim/` is ignored. Also results.csv (+250 rows: P4-L0 175, P4-L1 75; append-only, no duplicate run_id) and `phase4_final_rank.csv`.
+  - `2620cb8` the audit script and its tables.
+- **(2) Tables.** `--stage tables` (command below). The screening tables regenerate byte-identically. The reproduction again equals Phase 1 at screen, L0 and L1 (max |difference| ≤ 8.9e-16).
+- **New in the tables module** (D-49):
+  - RMSE next to the paper's four metrics.
+  - Per-seed paired differences: `phase4_trackR_paired.csv` and `phase4_trackR_paired_MAE_wide.csv`.
+  - L1 robustness: `phase4_trackR_L1_robustness.csv`.
+  - Compact per-metric view: `phase4_trackR_by_metric.md`.
+  - Run summary: `phase4_4b_runs.csv`.
+- **Fixes found while building the tables.** All were caught before any number was reported, and no metric changed.
+  - The final console echo of `--stage tables` crashed on "→" under the Windows cp1252 console. It now prints a plain ASCII line. This path is new: at 4a there were no L0/L1 rows.
+  - `df_to_markdown` now escapes `|` in column headers as well as cells. Headers such as `et | level | F1` had split the columns.
+  - The run summary first counted step 2's L0 tasks as "reused", because task keys do not contain the level. It now keys on (level, key).
+- **Tests.** 33 pass (`pytest tests`).
+
+### Raw-result checks [phase4_4b_audit, phase4_4b_audit_tasks]
+| check | result |
+|---|---|
+| a. every expected task present exactly once, finite metrics, full trials, no re-run, prediction files consistent, folds partition the rows, identical (paired) outer test folds across configurations | pass |
+| b. 125 step-3 tasks reused from step 1 (adamo_repro) | pass |
+| c. reports/test_log.csv identical to tag v1.0-adamo-comparison | pass |
+| extra. L0 and L1 outer test folds identical (125 reproduction folds) | pass |
+
+| step | stage | level | expected_tasks | found | missing | duplicated | nonfinite_metric | trials_below_designed | reruns | pred_file_problems | metric_recompute_mismatch | units | units_folds_not_partition | test_folds_not_paired | records_in_file_not_in_any_step |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | robust_first | L1 | 250 | 250 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 50 | 0 | 0 | 0 |
+| 2 | final | L0 | 875 | 875 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 175 | 0 | 0 | 0 |
+| 3 | robust_top2 | L1 | 250 | 250 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 50 | 0 | 0 | 0 |
+
+### Run summary [phase4_4b_runs]
+| step | stage | level | configurations | tasks | tasks_run | tasks_reused | start | end | wall_h | cpu_h_of_tasks_run | trials_below_designed | reruns | cap_hits_file_lines |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | robust_first | L1 | Adamo reproduction, et \| level \| F1 | 250 | 250 | 0 | 2026-12-08 05:59:12 | 2026-12-08 07:12:34 | 1.22 | 4.87 | 0 | 0 | 0 |
+| 2 | final | L0 | Adamo reproduction, et \| level \| F1, hgb_mono \| level \| F1, lgbm \| level \| F1, persistence, rf \| level \| F1, xgb \| level \| F1 | 875 | 875 | 0 | 2026-12-08 07:12:34 | 2026-12-08 20:03:17 | 12.85 | 51.34 | 0 | 0 | 0 |
+| 3 | robust_top2 | L1 | Adamo reproduction, xgb \| level \| F1 | 250 | 125 | 125 | 2026-12-08 20:03:17 | 2026-12-08 20:47:15 | 0.73 | 2.92 | 0 | 0 | 0 |
+
+Estimates given at R-51 launch (±30 %), against actual wall time:
+
+| Step | Estimate | Actual | Difference |
+|---|---|---|---|
+| 1 | 2.1 h | 1.22 h | under |
+| 2 | 10.1 h | 12.85 h | +27 %, inside ±30 % |
+| 3 (XGB) | 0.9 h | 0.73 h | under |
+
+Safety-cap hits: **none**. No `cap_hits.jsonl` in L0 or L1, 0 tasks below their designed trials, 0 re-runs. The step-2 CPU time includes the reproduction and persistence tasks, which take seconds each.
+
+### Decisions R-48 to R-51 as applied
+
+| ID | Applied as |
+|---|---|
+| R-48 | Outcome (a), D-45. Record versions 1 and 2 are byte-identical to our copy, so Phase 4 ran on our copy. The SHA-256 of the 5 preprocessed files was re-checked against the manifest at 4b |
+| R-49 | Screen first, then Checkpoint 4a. Standalone, resumable stages (one record per task, flush + fsync, lock file, progress log), D-46. L1 robustness for the top 2 only, as amended by R-51 |
+| R-50 | Re-screen of ET and RF before choosing the top 5 (D-47). Finals budget = 30 trials, no study cap. Per-trial safety cap 524 s with uncapped re-run: **never triggered**. 4 workers after the N-2 identity test |
+| R-51 | One chained job (D-48). Step 1: L1 for ET-level-F1 + reproduction. Step 2: L0 for the 5 finalists + reproduction + persistence. Step 3: L1 for the rest of the L0-final top 2. **L0-final ranking** [phase4_final_rank]: ET 1.353 · XGB 1.530 · HGB-mono 1.553 · LightGBM 1.594 · RF 1.650. Step 3 therefore ran **XGB-level-F1** (L0-final rank 2; screen rank 4). RF went from screen rank 2 to L0-final rank 5 |
+
+**New assumptions and deviations since 4a** (D-49):
+1. RMSE was added to the tables; it is not one of the paper's metrics.
+2. The verdict uses the seed range, not a CI.
+3. Persistence's L1 scores equal its L0 scores by construction; it was not run under L1.
+4. The raw interim files are committed.
+
+No ASSUMPTIONS entry is new.
+
+### Per sector, per metric: reproduction and finalists, mean ± std over 5 seeds [phase4_trackR_by_metric]
+- **Cells.** `*` = better than the reproduction in all 5 seeds, on the same outer folds (R-45).
+- **Paper row.** Table 3 (p. 11), **indicative** (R-22, R-45).
+- **Units.** MAE and RMSE in % VWC.
+- **Full table** with both columns per finalist: `phase4_trackR.md`.
+
+#### L0: MAE
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 1.71 | 0.6 | 3.69 | 2.07 | 2.08 |
+| Adamo reproduction | 1.192 ± 0.212 | 0.765 ± 0.013 | 5.231 ± 0.406 | 1.764 ± 0.055 | 1.958 ± 0.068 |
+| et \| level \| F1 | 0.800 ± 0.103 * | 0.515 ± 0.011 * | 2.764 ± 0.165 * | 1.318 ± 0.068 * | 1.369 ± 0.165 * |
+| rf \| level \| F1 | 0.699 ± 0.048 * | 0.504 ± 0.018 * | 3.908 ± 0.289 * | 1.373 ± 0.057 * | 1.765 ± 0.080 * |
+| hgb_mono \| level \| F1 | 0.683 ± 0.054 * | 0.566 ± 0.021 * | 3.544 ± 0.280 * | 1.355 ± 0.043 * | 1.617 ± 0.133 * |
+| xgb \| level \| F1 | 0.796 ± 0.092 * | 0.550 ± 0.030 * | 3.582 ± 0.318 * | 1.255 ± 0.069 * | 1.466 ± 0.127 * |
+| lgbm \| level \| F1 | 0.819 ± 0.109 * | 0.563 ± 0.038 * | 3.583 ± 0.276 * | 1.327 ± 0.065 * | 1.677 ± 0.100 * |
+| persistence | 3.307 ± 0.000 | 1.953 ± 0.001 | 13.250 ± 0.078 | 3.198 ± 0.008 | 4.074 ± 0.001 |
+
+#### L0: RMSE
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | not stated in the paper | not stated in the paper | not stated in the paper | not stated in the paper | not stated in the paper |
+| Adamo reproduction | 2.649 ± 0.468 | 2.006 ± 0.019 | 6.835 ± 0.605 | 3.066 ± 0.056 | 3.325 ± 0.126 |
+| et \| level \| F1 | 1.848 ± 0.156 * | 1.316 ± 0.031 * | 3.480 ± 0.196 * | 2.272 ± 0.046 * | 2.405 ± 0.253 * |
+| rf \| level \| F1 | 1.442 ± 0.108 * | 1.185 ± 0.046 * | 4.961 ± 0.351 * | 2.337 ± 0.038 * | 3.419 ± 0.179 |
+| hgb_mono \| level \| F1 | 1.349 ± 0.079 * | 1.396 ± 0.028 * | 4.558 ± 0.391 * | 2.197 ± 0.085 * | 2.920 ± 0.310 * |
+| xgb \| level \| F1 | 1.531 ± 0.131 * | 1.379 ± 0.078 * | 4.581 ± 0.379 * | 2.078 ± 0.056 * | 2.521 ± 0.300 * |
+| lgbm \| level \| F1 | 1.764 ± 0.171 * | 1.432 ± 0.110 * | 4.579 ± 0.360 * | 2.195 ± 0.048 * | 3.242 ± 0.322 |
+| persistence | 6.143 ± 0.006 | 4.192 ± 0.001 | 16.274 ± 0.073 | 5.099 ± 0.005 | 6.372 ± 0.009 |
+
+#### L0: R2
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 0.89 | 0.99 | 0.65 | 0.92 | 0.98 |
+| Adamo reproduction | 0.957 ± 0.018 | 0.970 ± 0.001 | 0.510 ± 0.091 | 0.905 ± 0.003 | 0.977 ± 0.003 |
+| et \| level \| F1 | 0.979 ± 0.003 * | 0.984 ± 0.001 * | 0.867 ± 0.020 * | 0.946 ± 0.004 * | 0.984 ± 0.007 |
+| rf \| level \| F1 | 0.990 ± 0.002 * | 0.989 ± 0.001 * | 0.718 ± 0.055 * | 0.944 ± 0.003 * | 0.969 ± 0.008 |
+| hgb_mono \| level \| F1 | 0.990 ± 0.001 * | 0.983 ± 0.001 * | 0.765 ± 0.048 * | 0.951 ± 0.005 * | 0.977 ± 0.008 |
+| xgb \| level \| F1 | 0.988 ± 0.002 * | 0.983 ± 0.003 * | 0.764 ± 0.049 * | 0.957 ± 0.005 * | 0.988 ± 0.003 * |
+| lgbm \| level \| F1 | 0.980 ± 0.004 * | 0.983 ± 0.003 * | 0.763 ± 0.053 * | 0.952 ± 0.001 * | 0.970 ± 0.012 |
+| persistence | 0.817 ± 0.001 | 0.896 ± 0.001 | -1.704 ± 0.095 | 0.750 ± 0.005 | 0.933 ± 0.001 |
+
+#### L0: F1_macro
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 0.97 | 0.97 | 0.66 | 0.92 | 0.98 |
+| Adamo reproduction | 0.914 ± 0.008 | 0.890 ± 0.007 | 0.584 ± 0.023 | 0.725 ± 0.022 | 0.943 ± 0.002 |
+| et \| level \| F1 | 0.959 ± 0.005 * | 0.892 ± 0.014 | 0.725 ± 0.020 * | 0.816 ± 0.005 * | 0.974 ± 0.005 * |
+| rf \| level \| F1 | 0.969 ± 0.001 * | 0.937 ± 0.003 * | 0.665 ± 0.009 * | 0.812 ± 0.006 * | 0.974 ± 0.003 * |
+| hgb_mono \| level \| F1 | 0.966 ± 0.003 * | 0.902 ± 0.008 * | 0.685 ± 0.009 * | 0.809 ± 0.014 * | 0.976 ± 0.007 * |
+| xgb \| level \| F1 | 0.953 ± 0.022 | 0.910 ± 0.022 * | 0.669 ± 0.025 * | 0.798 ± 0.025 * | 0.976 ± 0.003 * |
+| lgbm \| level \| F1 | 0.947 ± 0.023 * | 0.918 ± 0.007 * | 0.673 ± 0.027 * | 0.804 ± 0.009 * | 0.976 ± 0.002 * |
+| persistence | 0.524 ± 0.001 | 0.597 ± 0.001 | 0.282 ± 0.002 | 0.389 ± 0.001 | 0.494 ± 0.000 |
+
+#### L0: Accuracy
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| paper Table 3 (indicative) | 0.95 | 0.96 | 0.76 | 0.87 | 0.95 |
+| Adamo reproduction | 0.925 ± 0.010 | 0.943 ± 0.005 | 0.701 ± 0.009 | 0.846 ± 0.008 | 0.939 ± 0.002 |
+| et \| level \| F1 | 0.962 ± 0.004 * | 0.953 ± 0.004 * | 0.830 ± 0.020 * | 0.905 ± 0.005 * | 0.972 ± 0.004 * |
+| rf \| level \| F1 | 0.973 ± 0.001 * | 0.972 ± 0.002 * | 0.776 ± 0.011 * | 0.897 ± 0.005 * | 0.974 ± 0.003 * |
+| hgb_mono \| level \| F1 | 0.971 ± 0.002 * | 0.960 ± 0.001 * | 0.795 ± 0.015 * | 0.895 ± 0.008 * | 0.974 ± 0.006 * |
+| xgb \| level \| F1 | 0.960 ± 0.015 * | 0.957 ± 0.012 | 0.782 ± 0.026 * | 0.892 ± 0.013 * | 0.974 ± 0.003 * |
+| lgbm \| level \| F1 | 0.954 ± 0.017 * | 0.962 ± 0.001 * | 0.790 ± 0.020 * | 0.884 ± 0.011 * | 0.975 ± 0.003 * |
+| persistence | 0.780 ± 0.000 | 0.879 ± 0.001 | 0.390 ± 0.004 | 0.679 ± 0.001 | 0.802 ± 0.000 |
+
+#### L1: MAE
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Adamo reproduction | 2.017 ± 0.594 | 0.952 ± 0.025 | 9.415 ± 0.302 | 2.281 ± 0.108 | 2.660 ± 0.067 |
+| et \| level \| F1 | 1.671 ± 0.188 | 0.700 ± 0.011 * | 9.348 ± 0.291 | 1.930 ± 0.028 * | 2.041 ± 0.251 * |
+| xgb \| level \| F1 | 2.132 ± 0.405 | 0.787 ± 0.057 * | 9.175 ± 0.204 * | 2.230 ± 0.114 | 2.420 ± 0.159 * |
+
+#### L1: RMSE
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Adamo reproduction | 4.396 ± 0.970 | 2.228 ± 0.032 | 11.956 ± 0.468 | 3.605 ± 0.117 | 5.053 ± 0.098 |
+| et \| level \| F1 | 3.654 ± 0.274 | 1.702 ± 0.026 * | 11.404 ± 0.422 * | 3.140 ± 0.049 * | 4.120 ± 0.297 * |
+| xgb \| level \| F1 | 4.284 ± 0.631 | 1.813 ± 0.158 * | 11.570 ± 0.514 | 3.324 ± 0.080 | 4.495 ± 0.195 * |
+
+#### L1: R2
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Adamo reproduction | 0.874 ± 0.078 | 0.966 ± 0.001 | -0.252 ± 0.120 | 0.875 ± 0.007 | 0.945 ± 0.004 |
+| et \| level \| F1 | 0.930 ± 0.010 | 0.978 ± 0.001 * | -0.151 ± 0.080 * | 0.903 ± 0.004 * | 0.961 ± 0.010 * |
+| xgb \| level \| F1 | 0.862 ± 0.057 | 0.976 ± 0.004 * | -0.180 ± 0.119 | 0.888 ± 0.013 | 0.955 ± 0.007 * |
+
+#### L1: F1_macro
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Adamo reproduction | 0.853 ± 0.035 | 0.865 ± 0.010 | 0.368 ± 0.015 | 0.616 ± 0.030 | 0.927 ± 0.003 |
+| et \| level \| F1 | 0.927 ± 0.015 * | 0.846 ± 0.016 | 0.347 ± 0.057 | 0.698 ± 0.011 * | 0.928 ± 0.007 |
+| xgb \| level \| F1 | 0.883 ± 0.020 * | 0.877 ± 0.015 | 0.379 ± 0.031 | 0.646 ± 0.023 | 0.939 ± 0.007 |
+
+#### L1: Accuracy
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| Adamo reproduction | 0.877 ± 0.029 | 0.926 ± 0.010 | 0.582 ± 0.013 | 0.806 ± 0.013 | 0.923 ± 0.003 |
+| et \| level \| F1 | 0.936 ± 0.014 * | 0.935 ± 0.004 | 0.580 ± 0.026 | 0.822 ± 0.014 | 0.929 ± 0.007 |
+| xgb \| level \| F1 | 0.884 ± 0.019 | 0.941 ± 0.010 * | 0.587 ± 0.033 | 0.786 ± 0.027 | 0.939 ± 0.007 * |
+
+### Sectors won (better in all 5 seeds), per metric [phase4_trackR_wins]
+| level | configuration | MAE | RMSE | R2 | F1_macro | Accuracy |
+|---|---|---|---|---|---|---|
+| L0 | et \| level \| F1 | 5 | 5 | 4 | 4 | 5 |
+| L0 | hgb_mono \| level \| F1 | 5 | 5 | 4 | 5 | 5 |
+| L0 | lgbm \| level \| F1 | 5 | 4 | 4 | 5 | 5 |
+| L0 | persistence | 0 | 0 | 0 | 0 | 0 |
+| L0 | rf \| level \| F1 | 5 | 4 | 4 | 5 | 5 |
+| L0 | xgb \| level \| F1 | 5 | 5 | 5 | 4 | 4 |
+| L1 | et \| level \| F1 | 3 | 4 | 4 | 2 | 1 |
+| L1 | xgb \| level \| F1 | 3 | 2 | 2 | 1 | 2 |
+
+### Paired MAE difference against the reproduction, per seed and per sector [phase4_trackR_paired_MAE_wide]
+- Δ = finalist − reproduction (% VWC; negative = finalist better), on identical outer folds.
+- Sector `mean` = the unweighted mean over the 5 sectors (the D-41 / D-48 scale).
+- All 5 metrics are in `phase4_trackR_paired.csv`.
+
+| level | configuration | sector | seed 42 | seed 43 | seed 44 | seed 45 | seed 46 | mean Δ | min Δ | max Δ | seeds better | better in all 5 seeds (R-45) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| L0 | et \| level \| F1 | 1 | -0.387 | -0.336 | -0.299 | -0.591 | -0.349 | -0.392 | -0.591 | -0.299 | 5/5 | yes |
+| L0 | et \| level \| F1 | 2 | -0.256 | -0.246 | -0.244 | -0.259 | -0.245 | -0.25 | -0.259 | -0.244 | 5/5 | yes |
+| L0 | et \| level \| F1 | 3 | -2.041 | -2.676 | -2.535 | -2.5 | -2.583 | -2.467 | -2.676 | -2.041 | 5/5 | yes |
+| L0 | et \| level \| F1 | 4 | -0.414 | -0.516 | -0.474 | -0.366 | -0.46 | -0.446 | -0.516 | -0.366 | 5/5 | yes |
+| L0 | et \| level \| F1 | 5 | -0.865 | -0.784 | -0.333 | -0.523 | -0.439 | -0.589 | -0.865 | -0.333 | 5/5 | yes |
+| L0 | et \| level \| F1 | mean | -0.793 | -0.911 | -0.777 | -0.848 | -0.815 | -0.829 | -0.911 | -0.777 | 5/5 | yes |
+| L0 | rf \| level \| F1 | 1 | -0.43 | -0.432 | -0.398 | -0.789 | -0.417 | -0.493 | -0.789 | -0.398 | 5/5 | yes |
+| L0 | rf \| level \| F1 | 2 | -0.265 | -0.272 | -0.238 | -0.246 | -0.282 | -0.261 | -0.282 | -0.238 | 5/5 | yes |
+| L0 | rf \| level \| F1 | 3 | -1.091 | -1.492 | -1.45 | -1.145 | -1.436 | -1.323 | -1.492 | -1.091 | 5/5 | yes |
+| L0 | rf \| level \| F1 | 4 | -0.337 | -0.467 | -0.423 | -0.344 | -0.38 | -0.39 | -0.467 | -0.337 | 5/5 | yes |
+| L0 | rf \| level \| F1 | 5 | -0.348 | -0.353 | -0.073 | -0.121 | -0.071 | -0.193 | -0.353 | -0.071 | 5/5 | yes |
+| L0 | rf \| level \| F1 | mean | -0.494 | -0.603 | -0.516 | -0.529 | -0.517 | -0.532 | -0.603 | -0.494 | 5/5 | yes |
+| L0 | hgb_mono \| level \| F1 | 1 | -0.454 | -0.417 | -0.44 | -0.799 | -0.438 | -0.51 | -0.799 | -0.417 | 5/5 | yes |
+| L0 | hgb_mono \| level \| F1 | 2 | -0.205 | -0.194 | -0.164 | -0.188 | -0.242 | -0.199 | -0.242 | -0.164 | 5/5 | yes |
+| L0 | hgb_mono \| level \| F1 | 3 | -1.291 | -1.783 | -1.612 | -1.6 | -2.146 | -1.686 | -2.146 | -1.291 | 5/5 | yes |
+| L0 | hgb_mono \| level \| F1 | 4 | -0.327 | -0.458 | -0.461 | -0.425 | -0.373 | -0.409 | -0.461 | -0.327 | 5/5 | yes |
+| L0 | hgb_mono \| level \| F1 | 5 | -0.504 | -0.604 | -0.202 | -0.198 | -0.197 | -0.341 | -0.604 | -0.197 | 5/5 | yes |
+| L0 | hgb_mono \| level \| F1 | mean | -0.556 | -0.691 | -0.576 | -0.642 | -0.679 | -0.629 | -0.691 | -0.556 | 5/5 | yes |
+| L0 | xgb \| level \| F1 | 1 | -0.365 | -0.328 | -0.337 | -0.615 | -0.334 | -0.396 | -0.615 | -0.328 | 5/5 | yes |
+| L0 | xgb \| level \| F1 | 2 | -0.227 | -0.236 | -0.207 | -0.173 | -0.228 | -0.214 | -0.236 | -0.173 | 5/5 | yes |
+| L0 | xgb \| level \| F1 | 3 | -1.368 | -2.021 | -1.595 | -1.373 | -1.888 | -1.649 | -2.021 | -1.368 | 5/5 | yes |
+| L0 | xgb \| level \| F1 | 4 | -0.445 | -0.53 | -0.543 | -0.411 | -0.616 | -0.509 | -0.616 | -0.411 | 5/5 | yes |
+| L0 | xgb \| level \| F1 | 5 | -0.446 | -0.77 | -0.449 | -0.415 | -0.383 | -0.492 | -0.77 | -0.383 | 5/5 | yes |
+| L0 | xgb \| level \| F1 | mean | -0.57 | -0.777 | -0.626 | -0.597 | -0.69 | -0.652 | -0.777 | -0.57 | 5/5 | yes |
+| L0 | lgbm \| level \| F1 | 1 | -0.318 | -0.242 | -0.316 | -0.579 | -0.412 | -0.374 | -0.579 | -0.242 | 5/5 | yes |
+| L0 | lgbm \| level \| F1 | 2 | -0.192 | -0.212 | -0.141 | -0.198 | -0.264 | -0.201 | -0.264 | -0.141 | 5/5 | yes |
+| L0 | lgbm \| level \| F1 | 3 | -1.307 | -2.014 | -1.645 | -1.407 | -1.866 | -1.648 | -2.014 | -1.307 | 5/5 | yes |
+| L0 | lgbm \| level \| F1 | 4 | -0.454 | -0.403 | -0.464 | -0.403 | -0.458 | -0.436 | -0.464 | -0.403 | 5/5 | yes |
+| L0 | lgbm \| level \| F1 | 5 | -0.515 | -0.395 | -0.168 | -0.171 | -0.16 | -0.282 | -0.515 | -0.16 | 5/5 | yes |
+| L0 | lgbm \| level \| F1 | mean | -0.557 | -0.653 | -0.547 | -0.552 | -0.632 | -0.588 | -0.653 | -0.547 | 5/5 | yes |
+| L0 | persistence | 1 | 2.203 | 2.211 | 2.237 | 1.737 | 2.185 | 2.115 | 1.737 | 2.237 | 0/5 | no |
+| L0 | persistence | 2 | 1.18 | 1.203 | 1.202 | 1.182 | 1.175 | 1.188 | 1.175 | 1.203 | 0/5 | no |
+| L0 | persistence | 3 | 8.877 | 7.707 | 7.823 | 7.869 | 7.82 | 8.019 | 7.707 | 8.877 | 0/5 | no |
+| L0 | persistence | 4 | 1.521 | 1.426 | 1.405 | 1.417 | 1.404 | 1.435 | 1.404 | 1.521 | 0/5 | no |
+| L0 | persistence | 5 | 2.039 | 2.046 | 2.168 | 2.172 | 2.153 | 2.116 | 2.039 | 2.172 | 0/5 | no |
+| L0 | persistence | mean | 3.164 | 2.919 | 2.967 | 2.875 | 2.947 | 2.975 | 2.875 | 3.164 | 0/5 | no |
+| L1 | et \| level \| F1 | 1 | -0.209 | 0.028 | -0.317 | -1.141 | -0.093 | -0.346 | -1.141 | 0.028 | 4/5 | no |
+| L1 | et \| level \| F1 | 2 | -0.266 | -0.217 | -0.264 | -0.274 | -0.239 | -0.252 | -0.274 | -0.217 | 5/5 | yes |
+| L1 | et \| level \| F1 | 3 | -0.881 | 0.439 | -0.042 | 0.285 | -0.14 | -0.068 | -0.881 | 0.439 | 3/5 | no |
+| L1 | et \| level \| F1 | 4 | -0.304 | -0.407 | -0.471 | -0.161 | -0.411 | -0.351 | -0.471 | -0.161 | 5/5 | yes |
+| L1 | et \| level \| F1 | 5 | -0.815 | -0.807 | -0.513 | -0.579 | -0.382 | -0.619 | -0.815 | -0.382 | 5/5 | yes |
+| L1 | et \| level \| F1 | mean | -0.495 | -0.193 | -0.321 | -0.374 | -0.253 | -0.327 | -0.495 | -0.193 | 5/5 | yes |
+| L1 | xgb \| level \| F1 | 1 | 0.194 | 0.44 | -0.034 | -0.248 | 0.221 | 0.115 | -0.248 | 0.44 | 2/5 | no |
+| L1 | xgb \| level \| F1 | 2 | -0.261 | -0.105 | -0.192 | -0.16 | -0.103 | -0.164 | -0.261 | -0.103 | 5/5 | yes |
+| L1 | xgb \| level \| F1 | 3 | -0.391 | -0.138 | -0.262 | -0.318 | -0.096 | -0.241 | -0.391 | -0.096 | 5/5 | yes |
+| L1 | xgb \| level \| F1 | 4 | -0.105 | -0.141 | -0.224 | 0.273 | -0.057 | -0.051 | -0.224 | 0.273 | 4/5 | no |
+| L1 | xgb \| level \| F1 | 5 | -0.325 | -0.356 | -0.158 | -0.162 | -0.199 | -0.24 | -0.356 | -0.158 | 5/5 | yes |
+| L1 | xgb \| level \| F1 | mean | -0.177 | -0.06 | -0.174 | -0.123 | -0.047 | -0.116 | -0.177 | -0.047 | 5/5 | yes |
+
+- **R-45 at L0.** Every finalist is better in all 5 seeds in **all 5 sectors** on MAE.
+- **R-45 at L1.**
+  - ET is better in all 5 seeds in S2, S4 and S5. In S1 it is better in 4 of 5 seeds (seed 43: +0.028). In S3, 3 of 5.
+  - XGB is better in all 5 seeds in S2, S3 and S5. In S4, 4 of 5. In S1, 2 of 5 (mean +0.115, worse).
+  - On the sector mean, both are better in all 5 seeds.
+
+### Our values next to the paper's Table 3 (indicative)
+The paper rows are in the per-metric tables above. On MAE:
+- **Reproduction:**
+  - Below the paper's value in S1 (1.192 vs 1.71), S4 (1.764 vs 2.07) and S5 (1.958 vs 2.08).
+  - Above it in S2 (0.765 vs 0.60) and S3 (5.231 vs 3.69).
+- **The 5 L0 finalists:**
+  - Below the paper's value in S1, S2, S4 and S5.
+  - In S3 four of them are below 3.69; RF is not (3.908).
+- **Classification metrics.** On F1-macro, the paper's values stay above every one of ours in S1 (0.97), S2 (0.97) and S4 (0.92).
+- **Why this is indicative.** The paper does not state its hyperparameters or CV details. The published files also differ from the data the paper describes (N-3). This comparison cannot show that we beat the paper.
+
+### L1 robustness (R-46): does the L0 advantage survive purged CV? [phase4_trackR_L1_robustness]
+| configuration | sector | repro MAE L0 | MAE L0 | Δ L0 | better all 5 seeds L0 | repro MAE L1 | MAE L1 | Δ L1 | better all 5 seeds L1 | Δ L1 range over seeds | retained (Δ L1 / Δ L0) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| et \| level \| F1 | 1 | 1.192 | 0.8 | -0.392 | yes | 2.017 | 1.671 | -0.346 | no (4/5) | [-1.141, +0.028] | 0.883 |
+| et \| level \| F1 | 2 | 0.765 | 0.515 | -0.25 | yes | 0.952 | 0.7 | -0.252 | yes | [-0.274, -0.217] | 1.008 |
+| et \| level \| F1 | 3 | 5.231 | 2.764 | -2.467 | yes | 9.415 | 9.348 | -0.068 | no (3/5) | [-0.881, +0.439] | 0.027 |
+| et \| level \| F1 | 4 | 1.764 | 1.318 | -0.446 | yes | 2.281 | 1.93 | -0.351 | yes | [-0.471, -0.161] | 0.787 |
+| et \| level \| F1 | 5 | 1.958 | 1.369 | -0.589 | yes | 2.66 | 2.041 | -0.619 | yes | [-0.815, -0.382] | 1.052 |
+| et \| level \| F1 | mean | 2.182 | 1.353 | -0.829 | yes | 3.465 | 3.138 | -0.327 | yes | [-0.495, -0.193] | 0.395 |
+| xgb \| level \| F1 | 1 | 1.192 | 0.796 | -0.396 | yes | 2.017 | 2.132 | 0.115 | no (2/5) | [-0.248, +0.440] | -0.289 |
+| xgb \| level \| F1 | 2 | 0.765 | 0.55 | -0.214 | yes | 0.952 | 0.787 | -0.164 | yes | [-0.261, -0.103] | 0.767 |
+| xgb \| level \| F1 | 3 | 5.231 | 3.582 | -1.649 | yes | 9.415 | 9.175 | -0.241 | yes | [-0.391, -0.096] | 0.146 |
+| xgb \| level \| F1 | 4 | 1.764 | 1.255 | -0.509 | yes | 2.281 | 2.23 | -0.051 | no (4/5) | [-0.224, +0.273] | 0.1 |
+| xgb \| level \| F1 | 5 | 1.958 | 1.466 | -0.492 | yes | 2.66 | 2.42 | -0.24 | yes | [-0.356, -0.158] | 0.488 |
+| xgb \| level \| F1 | mean | 2.182 | 1.53 | -0.652 | yes | 3.465 | 3.349 | -0.116 | yes | [-0.177, -0.047] | 0.178 |
+
+- **ET-level-F1.**
+  - Overall: about 39 % of the L0 margin survives (−0.829 → −0.327).
+  - S2, S4, S5: the margin survives almost fully (retained 1.01, 0.79, 1.05); better in all 5 seeds.
+  - S3: it almost vanishes (−2.467 → −0.068; 3 of 5 seeds). S3 is the potted, soilless sector, where every model fails under L1 (MAE ≈ 9.2–9.4, R² < 0).
+  - S1: it largely survives on average (−0.346) but not in every seed.
+- **XGB-level-F1.**
+  - Overall: only 18 % survives (−0.652 → −0.116).
+  - S1: the margin reverses (+0.115).
+  - S3, S4: it shrinks to 15 % and 10 % of the L0 margin.
+- **Answer.** Partly. Under purging, a real but much smaller F1 advantage remains for ET in 3 sectors and for XGB in 3 sectors. Most of the L0 margin, especially in S3, came from training rows that overlap the test windows.
+- **What is not shown.** This is still Track R's row-window target with random 3-day groups. It does not show that the F1 models beat persistence on the true 24-h target. On Track M they did not (R-37).
+
+### Screening disclosure (R-44)
+- **Screened.** 66 configurations (`phase4_screen_rank.csv`), plus the reproduction and persistence as references, over 1,700 screen tasks.
+  - Algorithms: 16 Stage A algorithms × {level, Δ} × {F0, F1}, plus the hybrid × {F0, F1}.
+  - Budget: outer seed 42, 10 inner trials, L0.
+- **Re-screened (R-50).** ET-level-F1 and RF-level-F1, with full trials. 11 other capped configurations are labelled "under-tuned in screening".
+- **The top 5** are the best 5 by seed-42 mean per-sector MAE. They are all F1 and all level-target.
+- **How ET-level-F1 was picked for L1.** It ranked 1st in the screen and the re-screen (1.213), and R-51 step 1 named it in advance.
+- **How XGB-level-F1 was picked for L1.** It ranked 2nd in the **L0 finals** (1.530); its screen rank was 4. That ranking uses the same 5-seed L0 results reported above.
+- **Optimism.**
+  - The seed-42 screening folds are the seed-42 outer folds of the finals, so the finalists were chosen on part of the data they are scored on.
+  - The L1 candidates were chosen on L0 results.
+  - Both effects make the finalists look slightly better than they would on new data, as did the paper's choice of XGBoost. The L1 numbers are less affected, because L1 was never used for any choice.
+
+### New figure
+- `reports/figures/phase4_trackR_mae.{png,pdf}`: MAE per sector, mean ± std over 5 seeds.
+  - Left panel: L0, with the 5 finalists, the reproduction, persistence and the paper's Table 3 markers.
+  - Right panel: L1, with ET, XGB and the reproduction.
+
+### Anything suspicious
+- **The L0 margins are large.** They run from 10 % to 47 % of the reproduction's MAE, per finalist and sector. As flagged at 4a, they were not evidence on their own. L1 cuts the overall margin to 39 % (ET) and 18 % (XGB) of its L0 size; per sector the L1 margins run from 26 % better to 6 % worse.
+- **S3 under L1:**
+  - MAE about 9.4 % VWC and R² below 0 for all three models.
+  - The reproduction's L0 R² of 0.510 was therefore almost entirely season contrast plus leak.
+  - Not a code error: the folds are identical to Phase 1's L1 folds, and the reproduction's L1 numbers equal Phase 1's.
+- **The reproduction's L1 S1 std is large** (MAE 2.017 ± 0.594). ET's S1 difference ranges from −1.141 (seed 45) to +0.028 (seed 43), so S1 is seed-sensitive.
+- **The L0-final ranking differs from the screen ranking.** RF went from 2 to 5 and XGB from 4 to 2. One seed and 10 trials were a noisy screen; this is why R-51 defined "top 2" on the L0 finals.
+
+### Commands
+```
+.\.venv\Scripts\python.exe -m src.evaluation.phase4_audit --config configs/phase4.yaml   # checks 1a-1c (read-only, ~30 s)
+.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage tables   # every 4b table + figure (~15 s)
+.\.venv\Scripts\python.exe -m pytest tests
+```
+
+### Open questions for the reviewer
+1. Approve the draft verdict wording, or should Track R carry its own CI? If so, I propose a bootstrap over 3-day groups of the pooled out-of-fold predictions. It would be new and is not pre-set.
+2. D-44 asks for a Phase 4 section in REPORT.md (and DEFENSE_NOTES). Should I write it after this review and before tagging `v1.1-trackR`?
+3. Should the screen and re-screen raw files (`data/interim/phase4/{screen,rescreen,identity}`, about 29 MB) also be committed, so all of Phase 4 can be checked from git?
+
+### What I plan next (after approval)
+- Write the REPORT.md Phase 4 section, DEFENSE_NOTES additions and the R-47 wording, from these tables only.
+- Tag `v1.1-trackR` locally.
+- Push nothing until "push approved".
+
+---
+
 ## R-51: finals launched as one chained job (2026-12-08)
 
 R-51 and its implementation D-48 were committed in `1b38258` before any code changed.

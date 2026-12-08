@@ -5,6 +5,9 @@ Outputs:
     reports/tables/phase4_trackR.{csv,md}     L0 and L1: paper Table 3 · reproduction · finalists (mean ± std),
                                               paired "better" (all 5 seeds), sectors won per metric
     reports/tables/phase4_repro_check.csv     Phase 4 reproduction vs the Phase 1 L0 numbers (must be equal)
+    reports/tables/phase4_trackR_paired.csv   per level x finalist x sector x seed x metric: finalist − reproduction
+    reports/tables/phase4_trackR_L1_robustness.csv   L0 vs L1 margins for the configurations run under L1 (R-46)
+    reports/tables/phase4_4b_runs.csv          R-51 chain: tasks, reused tasks, wall and CPU time, cap hits per step
     reports/figures/phase4_trackR_mae.{png,pdf}
 
 Usage:
@@ -16,12 +19,25 @@ import numpy as np
 import pandas as pd
 
 from src.data.audit import df_to_markdown
-from src.models.phase4 import HIGHER_BETTER, METRICS4, PERSIST, REPRO, finalists, read_tasks, unit_rows
+from src.models.phase4 import HIGHER_BETTER, METRICS4, PERSIST, REPRO, finalists, read_tasks
+
+# Checkpoint 4b (member's request): RMSE is shown next to the paper's four metrics; MAE stays primary (R-42)
+METRICS5 = ["MAE", "RMSE", "R2", "F1_macro", "Accuracy"]
+HIGHER5 = HIGHER_BETTER | {"RMSE": False}
 
 
 def load_level(cfg: dict, level: str) -> pd.DataFrame:
-    """Seed-level CV means of every complete (configuration, sector, seed) of a level (from tasks.jsonl)."""
-    return unit_rows(cfg, level)
+    """Seed-level CV means (mean of the outer-fold scores, R-22) of every complete (configuration, sector,
+    seed) of a level, from tasks.jsonl; as ``phase4.unit_rows`` plus RMSE."""
+    t = read_tasks(cfg, level)
+    if t.empty:
+        return t
+    g = t.groupby(["level", "algo", "target", "fs", "sector", "seed"])
+    out = g[METRICS5].mean()
+    out["n_folds"] = g.size()
+    out["n_trials_mean"] = g["n_trials"].mean()
+    out["time_s"] = g["time_s"].sum()
+    return out[out["n_folds"] == cfg["cv"]["n_splits"]].reset_index()
 
 
 def level_finalists(cfg: dict, r: pd.DataFrame) -> list[tuple[str, str, str]]:
@@ -124,22 +140,23 @@ def comparison(cfg: dict, level: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     rows, won = [], []
     fins = level_finalists(cfg, r) + ([(PERSIST, "level", "F0")] if (r["algo"] == PERSIST).any() else [])
     for s in cfg["sectors"]:
-        for m in METRICS4:
+        for m in METRICS5:
+            pv = cfg["paper_table3"][s].get(m, "not stated in the paper") if level == "L0" else np.nan
             rec = {"level": level, "sector": s, "metric": m,
-                   "paper Table 3 (p. 11), indicative": cfg["paper_table3"][s][m] if level == "L0" else np.nan,
+                   "paper Table 3 (p. 11), indicative": pv,
                    "Adamo reproduction": ms(rep.loc[s][m])}
             for f in fins:
                 g = r[(r["algo"] == f[0]) & (r["target"] == f[1]) & (r["fs"] == f[2]) & (r["sector"] == s)].set_index("seed")
                 nm = name(*f)
                 diff = (g[m] - rep.loc[s][m].reindex(g.index))
-                better = (diff > 0).all() if HIGHER_BETTER[m] else (diff < 0).all()
+                better = (diff > 0).all() if HIGHER5[m] else (diff < 0).all()
                 rec[nm] = ms(g[m])
-                rec[f"{nm}: vs reproduction"] = ("better" if better else "not better") + f" ({int((diff > 0).sum() if HIGHER_BETTER[m] else (diff < 0).sum())}/{len(diff)} seeds)"
+                rec[f"{nm}: vs reproduction"] = ("better" if better else "not better") + f" ({int((diff > 0).sum() if HIGHER5[m] else (diff < 0).sum())}/{len(diff)} seeds)"
             rows.append(rec)
     t = pd.DataFrame(rows)
     for f in fins:
         nm = name(*f)
-        for m in METRICS4:
+        for m in METRICS5:
             k = t[(t["metric"] == m)][f"{nm}: vs reproduction"].str.startswith("better").sum()
             won.append({"level": level, "configuration": nm, "metric": m, "sectors_better_all_5_seeds": int(k)})
     return t, pd.DataFrame(won)
@@ -275,6 +292,128 @@ def top5_extras(cfg: dict, sc: pd.DataFrame) -> str:
         df_to_markdown(pd.concat([xg, dec.rename(columns={"step": "model"})]).round(3)), ""])
 
 
+def paired(cfg: dict, level: str) -> pd.DataFrame:
+    """R-45 paired differences: per finalist, sector, seed and metric, finalist − reproduction of the
+    seed-level CV means on the same outer folds; ``better`` per seed in the metric's own direction. Rows with
+    sector = "mean" hold the unweighted mean over the 5 sectors per seed (the D-41 / D-48 scale)."""
+    r = load_level(cfg, level)
+    rep_ = r[r["algo"] == REPRO].set_index(["sector", "seed"])
+    fins = level_finalists(cfg, r) + ([(PERSIST, "level", "F0")] if (r["algo"] == PERSIST).any() else [])
+    rows = []
+    for f in fins:
+        g = r[(r["algo"] == f[0]) & (r["target"] == f[1]) & (r["fs"] == f[2])].set_index(["sector", "seed"])
+        for m in METRICS5:
+            d = (g[m] - rep_[m].reindex(g.index))
+            for (s, seed), v in d.items():
+                rows.append({"level": level, "configuration": name(*f), "metric": m, "sector": str(s), "seed": seed,
+                             "finalist": g.loc[(s, seed), m], "reproduction": rep_.loc[(s, seed), m], "diff": v,
+                             "better": bool(v > 0) if HIGHER5[m] else bool(v < 0)})
+            for seed, v in d.groupby(level="seed").mean().items():
+                rows.append({"level": level, "configuration": name(*f), "metric": m, "sector": "mean", "seed": seed,
+                             "finalist": g[m].xs(seed, level="seed").mean(),
+                             "reproduction": rep_[m].xs(seed, level="seed").mean(), "diff": v,
+                             "better": bool(v > 0) if HIGHER5[m] else bool(v < 0)})
+    return pd.DataFrame(rows)
+
+
+def paired_wide(p: pd.DataFrame, metric: str = "MAE") -> pd.DataFrame:
+    """MAE difference per seed (columns) for each level × configuration × sector, with the all-5-seeds flag."""
+    q = p[p["metric"] == metric]
+    w = q.pivot_table(index=["level", "configuration", "sector"], columns="seed", values="diff")
+    w.columns = [f"seed {c}" for c in w.columns]
+    b = q.groupby(["level", "configuration", "sector"])["better"].agg(["sum", "size"])
+    w["mean Δ"] = w.mean(axis=1)
+    w["min Δ"] = w[[c for c in w.columns if c.startswith("seed")]].min(axis=1)
+    w["max Δ"] = w[[c for c in w.columns if c.startswith("seed")]].max(axis=1)
+    w["seeds better"] = [f"{int(a)}/{int(n)}" for a, n in zip(b["sum"], b["size"])]
+    w["better in all 5 seeds (R-45)"] = ["yes" if a == n else "no" for a, n in zip(b["sum"], b["size"])]
+    w = w.reset_index()
+    order = {c: i for i, c in enumerate(dict.fromkeys(p["configuration"]))}
+    w["_o"] = w["configuration"].map(order)
+    w["_s"] = w["sector"].map(lambda x: 99 if x == "mean" else int(x))
+    return w.sort_values(["level", "_o", "_s"]).drop(columns=["_o", "_s"]).reset_index(drop=True)
+
+
+def l1_robustness(cfg: dict, p0: pd.DataFrame, p1: pd.DataFrame) -> pd.DataFrame:
+    """R-46: for each configuration run under L1, its MAE and its margin over the reproduction under L0 and
+    under L1, per sector and as the unweighted mean over sectors; ``retained`` = L1 margin / L0 margin
+    (1 = the L0 advantage fully survives purging, 0 = it disappears, < 0 = it reverses)."""
+    rows = []
+    l1_confs = [c for c in dict.fromkeys(p1["configuration"]) if c != "persistence"]
+    for c in l1_confs:
+        for sec in [str(s) for s in cfg["sectors"]] + ["mean"]:
+            a = p0[(p0["configuration"] == c) & (p0["metric"] == "MAE") & (p0["sector"] == sec)]
+            b = p1[(p1["configuration"] == c) & (p1["metric"] == "MAE") & (p1["sector"] == sec)]
+            d0, d1 = a["diff"].mean(), b["diff"].mean()
+            rows.append({"configuration": c, "sector": sec,
+                         "repro MAE L0": a["reproduction"].mean(), "MAE L0": a["finalist"].mean(), "Δ L0": d0,
+                         "better all 5 seeds L0": "yes" if a["better"].all() else f"no ({int(a['better'].sum())}/5)",
+                         "repro MAE L1": b["reproduction"].mean(), "MAE L1": b["finalist"].mean(), "Δ L1": d1,
+                         "better all 5 seeds L1": "yes" if b["better"].all() else f"no ({int(b['better'].sum())}/5)",
+                         "Δ L1 range over seeds": f"[{b['diff'].min():+.3f}, {b['diff'].max():+.3f}]",
+                         "retained (Δ L1 / Δ L0)": d1 / d0 if d0 else np.nan})
+    return pd.DataFrame(rows)
+
+
+def run_summary(cfg: dict) -> pd.DataFrame:
+    """R-51 chain bookkeeping per step: tasks expected / run / reused, wall time (chain log), CPU time (sum of
+    task times), safety-cap hits (cap_hits.jsonl) and re-runs."""
+    from datetime import datetime
+    from src.models.phase4 import CHAIN, STAGE_LEVEL, chain_log, stage_dir, stage_tasks, task_key
+    tm = {}
+    for line in chain_log(cfg).read_text(encoding="utf-8").splitlines():
+        ts, msg = datetime.strptime(line[:19], "%Y-%m-%d %H:%M:%S"), line[21:]
+        if msg.startswith("STEP"):
+            tm[(int(msg.split()[1]), "start" if msg.endswith("start") else "end")] = ts
+    seen: set[tuple[str, str]] = set()          # (level, key): task keys do not contain the level
+    rows = []
+    for i, st in enumerate(CHAIN, 1):
+        level = STAGE_LEVEL[st]
+        t = read_tasks(cfg, level).set_index("key")
+        keys = [task_key(x) for x in stage_tasks(cfg, st)]
+        reused = [k for k in keys if (level, k) in seen]
+        new = [k for k in keys if (level, k) not in seen]
+        seen |= {(level, k) for k in keys}
+        ch = stage_dir(cfg, level) / "cap_hits.jsonl"
+        rows.append({"step": i, "stage": st, "level": level,
+                     "configurations": ", ".join(sorted({name(a, g, f) for a, g, f in
+                                                         zip(t.loc[keys, "algo"], t.loc[keys, "target"], t.loc[keys, "fs"])})),
+                     "tasks": len(keys), "tasks_run": len(new), "tasks_reused": len(reused),
+                     "start": str(tm.get((i, "start"))), "end": str(tm.get((i, "end"))),
+                     "wall_h": (tm[(i, "end")] - tm[(i, "start")]).total_seconds() / 3600 if (i, "end") in tm else np.nan,
+                     "cpu_h_of_tasks_run": float(t.loc[new, "time_s"].sum()) / 3600,
+                     "trials_below_designed": int((t.loc[keys, "n_trials"] < t.loc[keys, "trials_designed"]).sum()),
+                     "reruns": int(t.loc[keys, "rerun"].sum()),
+                     "cap_hits_file_lines": len(ch.read_text(encoding="utf-8").splitlines()) if ch.exists() else 0})
+    return pd.DataFrame(rows)
+
+
+def by_metric(cfg: dict, levels: list[str]) -> str:
+    """Compact view of ``comparison``: one table per level and metric, configurations as rows, sectors as
+    columns, cells "mean ± std" over the 5 seeds; ``*`` = better than the reproduction in all 5 seeds (R-45).
+    At L0 the paper's Table 3 value is the first row (indicative). Returns markdown."""
+    out = ["# Phase 4 Track R: per metric, per sector (mean ± std over 5 seeds; * = better than the reproduction "
+           "in all 5 seeds, paired, R-45)\n",
+           "Source: `phase4_trackR.csv`. Paper row = Table 3 (p. 11), **indicative** (R-22, R-45). MAE and RMSE "
+           "in % VWC; lower is better for MAE and RMSE, higher for R², F1-macro and accuracy.\n"]
+    for level in levels:
+        t, _ = comparison(cfg, level)
+        confs = [c for c in t.columns if c not in ("level", "sector", "metric", "paper Table 3 (p. 11), indicative")
+                 and not c.endswith(": vs reproduction")]
+        for m in METRICS5:
+            q = t[t["metric"] == m].set_index("sector")
+            rows = []
+            if level == "L0":
+                rows.append({"model": "paper Table 3 (indicative)",
+                             **{f"S{s}": q.loc[s, "paper Table 3 (p. 11), indicative"] for s in cfg["sectors"]}})
+            for c in confs:
+                rows.append({"model": c, **{f"S{s}": q.loc[s, c] + (" *" if c != "Adamo reproduction" and
+                                                                    q.loc[s, f"{c}: vs reproduction"].startswith("better") else "")
+                                            for s in cfg["sectors"]}})
+            out += [f"## {level}: {m}\n", df_to_markdown(pd.DataFrame(rows)), ""]
+    return "\n".join(out)
+
+
 def write_tables(cfg: dict) -> None:
     T = cfg["paths"]["tables_dir"]
     sc = screen_table(cfg)
@@ -328,7 +467,18 @@ def write_tables(cfg: dict) -> None:
     tab, win = pd.concat(parts), pd.concat(wins)
     tab.to_csv(T / "phase4_trackR.csv", index=False)
     win.to_csv(T / "phase4_trackR_wins.csv", index=False)
-    wp = win.pivot_table(index=["level", "configuration"], columns="metric", values="sectors_better_all_5_seeds").reset_index()
+    wp = win.pivot_table(index=["level", "configuration"], columns="metric", values="sectors_better_all_5_seeds")
+    wp = wp[[m for m in METRICS5 if m in wp.columns]].reset_index()
+    pr = {lv: paired(cfg, lv) for lv in levels}
+    pall = pd.concat(pr.values(), ignore_index=True)
+    pall.to_csv(T / "phase4_trackR_paired.csv", index=False)
+    pw = paired_wide(pall)
+    pw.to_csv(T / "phase4_trackR_paired_MAE_wide.csv", index=False)
+    rob = l1_robustness(cfg, pr["L0"], pr["L1"]) if {"L0", "L1"} <= set(levels) else pd.DataFrame()
+    rob.to_csv(T / "phase4_trackR_L1_robustness.csv", index=False)
+    runs = run_summary(cfg)
+    runs.to_csv(T / "phase4_4b_runs.csv", index=False)
+    (T / "phase4_trackR_by_metric.md").write_text(by_metric(cfg, levels), encoding="utf-8")
     md = ["# Phase 4: candidates vs the Adamo reproduction under the paper's protocol (Track R; R-42 ... R-47)\n",
           "Mean ± std over 5 seeds of the seed-level CV mean (mean of 5 outer-fold scores, R-22). Nested CV: "
           "hyperparameters tuned inside each outer training fold (3 inner grouped folds, 30 trials). *vs reproduction*: "
@@ -338,8 +488,13 @@ def write_tables(cfg: dict) -> None:
           "**Caveats (R-47).** The paper's protocol has the issues found in Phase 1: a row-window target that can "
           "span far more than 24 h, a CV whose test windows leak into training (L0 → L1), and R² that mostly "
           "measures the season/plateau contrast. The Track M verdict (R-37, tag `v1.0-adamo-comparison`) remains "
-          "the more reliable test. The finalists were picked as the best 5 of 66 on the same folds (screening), "
-          "which is slightly optimistic, as was the paper's choice of XGBoost.\n",
+          "the more reliable test.\n",
+          "**Selection (R-44 disclosure).** 66 configurations were screened (outer seed 42, 10 trials, L0) and the "
+          "best 5 kept (R-50 re-screen for ET and RF). The seed-42 screening folds are the seed-42 outer folds used "
+          "here, so the finalists were chosen on part of the data they are scored on. ET-level-F1 was put into L1 "
+          "because it ranked 1st in the screen (R-51 step 1); xgb-level-F1 because it ranked 2nd in the L0 finals "
+          "reported below (R-51 step 3). Both choices are slightly optimistic for the finalists, as was the paper's "
+          "choice of XGBoost.\n",
           f"**Reproduction check:** the Phase 4 reproduction equals the Phase 1 numbers (max |difference| over "
           "units and metrics: " + ", ".join(f"{r['level']} {max(r['max_abs_diff_' + m] for m in METRICS4):.2e}"
                                             for _, r in chk.iterrows()) + ").\n",
@@ -349,6 +504,16 @@ def write_tables(cfg: dict) -> None:
             continue
         md += [f"## {title}\n", df_to_markdown(tab[tab["level"] == level].drop(columns="level")
                                                 .dropna(axis=1, how="all")), ""]
+    md += ["## Paired MAE difference, finalist − reproduction, per seed (% VWC; negative = finalist better)\n",
+           "Same outer folds for every model (paired). Sector `mean` = unweighted mean over the 5 sectors. "
+           "All metrics: `phase4_trackR_paired.csv`.\n", df_to_markdown(pw.round(3)), ""]
+    if len(rob):
+        md += ["## L1 robustness (R-46): does the L0 advantage survive purged CV?\n",
+               "Δ = finalist MAE − reproduction MAE, mean over the 5 seeds (negative = finalist better). "
+               "`retained` = Δ L1 / Δ L0.\n", df_to_markdown(rob.round(3)), ""]
+    md += ["## R-51 chain run summary\n", df_to_markdown(runs.round(2)), ""]
     (T / "phase4_trackR.md").write_text("\n".join(md), encoding="utf-8")
     figure(cfg, levels)
-    print("\n".join(md[:6]))
+    # plain ASCII console message: the markdown holds non-ASCII symbols that a cp1252 console cannot print
+    print(f"written: {T / 'phase4_trackR.md'} (+ .csv, _wins, _paired, _paired_MAE_wide, _L1_robustness), "
+          f"{T / 'phase4_4b_runs.csv'}, figure phase4_trackR_mae.png/.pdf; levels {levels}")

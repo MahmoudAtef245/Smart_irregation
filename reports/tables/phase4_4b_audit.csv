@@ -2,3 +2,4 @@ check,result
 "a. every expected task present exactly once, finite metrics, full trials, no re-run, prediction files consistent, folds partition the rows, identical (paired) outer test folds across configurations",pass
 b. 125 step-3 tasks reused from step 1 (adamo_repro),pass
 c. reports/test_log.csv identical to tag v1.0-adamo-comparison,pass
+extra. L0 and L1 outer test folds identical (125 reproduction folds),pass

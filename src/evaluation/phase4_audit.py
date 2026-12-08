@@ -186,6 +186,19 @@ def reuse(cfg: dict) -> tuple[pd.DataFrame, dict]:
     return df, info
 
 
+def l0_l1_same_test_folds(cfg: dict) -> int:
+    """Number of reproduction (sector, seed, fold) outer test folds that differ between L0 and L1 (purging
+    removes training rows only, so it should be 0; then untrained persistence scores the same under L1)."""
+    bad = 0
+    for t in stage_tasks(cfg, "robust_first"):
+        if t["algo"] != REPRO:
+            continue
+        k = task_key(t)
+        a, b = (np.load(stage_dir(cfg, lv) / "pred" / f"{k}.npz") for lv in ("L0", "L1"))
+        bad += int(not np.array_equal(a["te"], b["te"]))
+    return bad
+
+
 def test_log_check(cfg: dict) -> dict:
     """Check (c): reports/test_log.csv against tag v1.0-adamo-comparison."""
     p = "reports/test_log.csv"
@@ -229,6 +242,9 @@ def main(argv: list[str] | None = None) -> None:
         {"check": "c. reports/test_log.csv identical to tag v1.0-adamo-comparison",
          "result": "pass" if tl["identical_to_tag"] else "FAIL"},
     ]
+    nb = l0_l1_same_test_folds(cfg)
+    checks.append({"check": "extra. L0 and L1 outer test folds identical (125 reproduction folds)",
+                   "result": "pass" if nb == 0 else f"FAIL ({nb} differ)"})
     pd.DataFrame(checks).to_csv(T / "phase4_4b_audit.csv", index=False)
     print(pd.DataFrame(checks).to_string())
     if problems:

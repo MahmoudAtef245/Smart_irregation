@@ -1,0 +1,41 @@
+level,configuration,metric,sectors_better_all_5_seeds
+L0,et | level | F1,MAE,5
+L0,et | level | F1,RMSE,5
+L0,et | level | F1,R2,4
+L0,et | level | F1,F1_macro,4
+L0,et | level | F1,Accuracy,5
+L0,rf | level | F1,MAE,5
+L0,rf | level | F1,RMSE,4
+L0,rf | level | F1,R2,4
+L0,rf | level | F1,F1_macro,5
+L0,rf | level | F1,Accuracy,5
+L0,hgb_mono | level | F1,MAE,5
+L0,hgb_mono | level | F1,RMSE,5
+L0,hgb_mono | level | F1,R2,4
+L0,hgb_mono | level | F1,F1_macro,5
+L0,hgb_mono | level | F1,Accuracy,5
+L0,xgb | level | F1,MAE,5
+L0,xgb | level | F1,RMSE,5
+L0,xgb | level | F1,R2,5
+L0,xgb | level | F1,F1_macro,4
+L0,xgb | level | F1,Accuracy,4
+L0,lgbm | level | F1,MAE,5
+L0,lgbm | level | F1,RMSE,4
+L0,lgbm | level | F1,R2,4
+L0,lgbm | level | F1,F1_macro,5
+L0,lgbm | level | F1,Accuracy,5
+L0,persistence,MAE,0
+L0,persistence,RMSE,0
+L0,persistence,R2,0
+L0,persistence,F1_macro,0
+L0,persistence,Accuracy,0
+L1,et | level | F1,MAE,3
+L1,et | level | F1,RMSE,4
+L1,et | level | F1,R2,4
+L1,et | level | F1,F1_macro,2
+L1,et | level | F1,Accuracy,1
+L1,xgb | level | F1,MAE,3
+L1,xgb | level | F1,RMSE,2
+L1,xgb | level | F1,R2,2
+L1,xgb | level | F1,F1_macro,1
+L1,xgb | level | F1,Accuracy,2
