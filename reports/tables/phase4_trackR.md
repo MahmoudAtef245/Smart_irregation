@@ -172,9 +172,9 @@ Same outer folds for every model (paired). Sector `mean` = **unweighted mean ove
 | xgb \| level \| F1 | 5 | 1.958 | 1.466 | -0.492 | yes | 2.66 | 2.42 | -0.24 | yes | [-0.356, -0.158] | 0.488 |
 | xgb \| level \| F1 | mean | 2.182 | 1.53 | -0.652 | yes | 3.465 | 3.349 | -0.116 | yes | [-0.177, -0.047] | 0.178 |
 
-## Each model against persistence (R-53)
+## Each model against persistence, on the published target (R-53, R-59)
 
-Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per seed (range over 5 seeds); skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors.
+Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per seed (range over 5 seeds); skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors. All of this is **on the published target (144 rows ahead, often far more than 24 h)**, where persistence is a weak floor; on Track M's true 24-h target no model beat persistence (R-37).
 
 | level | configuration | sector | MAE | MAE persistence | Δ vs persistence | range over 5 seeds | better than persistence in all 5 seeds | skill (1 − MAE/MAE_pers) |
 |---|---|---|---|---|---|---|---|---|
@@ -224,9 +224,11 @@ Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per se
 | L1 | xgb \| level \| F1 | 4 | 2.23 | 3.198 | -0.968 | [-1.064, -0.797] | yes | 0.303 |
 | L1 | xgb \| level \| F1 | 5 | 2.42 | 4.074 | -1.654 | [-1.842, -1.512] | yes | 0.406 |
 
-## Screening, post hoc, descriptive; does not change the verdict (R-54)
+## Screening, post hoc, descriptive; does not change the verdict (R-54, R-58): screen ran seed 42 only
 
-**What exists.** The screen ran **outer seed 42 only** (D-41, R-44), so a mean and range over 5 seeds do not exist for the screened candidates and cannot be made without re-running (not allowed). Instead: per candidate, the seed-42 L0 MAE difference against the reproduction in each sector, its **unweighted mean over the 5 sectors** and its range over the sectors; "better in all 5 sectors" replaces "in all 5 seeds". ET and RF use their R-50 re-screen. The second table checks selection optimism on the 5 finalists with the 5-seed finals: seed 42 = the folds the screen chose on; seeds 43–46 = folds not used for choosing (same rows, different fold assignment).
+**What exists.** The screen ran **outer seed 42 only** (D-41, R-44), so a mean and range over 5 seeds do not exist for the screened candidates and cannot be made without re-running (not allowed). Instead: per candidate, the seed-42 L0 MAE difference against the reproduction in each sector, its **unweighted mean over the 5 sectors** and its range over the sectors; "better in all 5 sectors" replaces "in all 5 seeds". ET and RF use their R-50 re-screen. The second table checks selection optimism on the 5 finalists with the 5-seed finals: seed 42 = the folds the screen chose on; seeds 43–46 = folds not used for choosing (same rows, different fold assignment); it is the selection-effect evidence (R-58).
+
+**Finding (R-58).** The advantage over the reproduction comes from the F1 past-data features (14 of the 15 candidates that win in all 5 sectors use F1), not from tree ensembles in general (the median screened candidate is worse than the reproduction, +0.187 % VWC).
 
 | group | candidates | mean Δ < 0 | better in all 5 sectors (seed 42) | median mean Δ | best mean Δ | worst mean Δ |
 |---|---|---|---|---|---|---|

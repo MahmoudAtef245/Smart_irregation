@@ -700,18 +700,28 @@ def write_tables(cfg: dict) -> None:
         md += ["## L1 robustness (R-46): does the L0 advantage survive purged CV?\n",
                "Δ = finalist MAE − reproduction MAE, mean over the 5 seeds (negative = finalist better). Sector "
                "`mean` = **unweighted mean over the 5 sectors**. `retained` = Δ L1 / Δ L0.\n", df_to_markdown(rob.round(3)), ""]
-    md += ["## Each model against persistence (R-53)\n",
+    md += ["## Each model against persistence, on the published target (R-53, R-59)\n",
            "Per sector, MAE mean over the 5 seeds; Δ = model − persistence, paired per seed (range over 5 seeds); "
-           "skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors.\n", df_to_markdown(vp.round(3)), ""]
+           "skill = 1 − MAE / MAE_persistence (R-13). No averaging over sectors. All of this is **on the published "
+           "target (144 rows ahead, often far more than 24 h)**, where persistence is a weak floor; on Track M's "
+           "true 24-h target no model beat persistence (R-37).\n", df_to_markdown(vp.round(3)), ""]
     sm = ph_sum.round(3)
-    md += ["## Screening, post hoc, descriptive; does not change the verdict (R-54)\n",
+    _g = ph_sum.set_index("group")
+    n_all_win = int(_g.loc["all screened", "better in all 5 sectors (seed 42)"])
+    n_f1_win = int(_g.loc["F1", "better in all 5 sectors (seed 42)"])
+    med_all = float(_g.loc["all screened", "median mean Δ"])
+    md += ["## Screening, post hoc, descriptive; does not change the verdict (R-54, R-58): screen ran seed 42 only\n",
            "**What exists.** The screen ran **outer seed 42 only** (D-41, R-44), so a mean and range over 5 seeds "
            "do not exist for the screened candidates and cannot be made without re-running (not allowed). Instead: "
            "per candidate, the seed-42 L0 MAE difference against the reproduction in each sector, its **unweighted "
            "mean over the 5 sectors** and its range over the sectors; \"better in all 5 sectors\" replaces \"in all "
            "5 seeds\". ET and RF use their R-50 re-screen. The second table checks selection optimism on the 5 "
            "finalists with the 5-seed finals: seed 42 = the folds the screen chose on; seeds 43–46 = folds not used "
-           "for choosing (same rows, different fold assignment).\n",
+           "for choosing (same rows, different fold assignment); it is the selection-effect evidence (R-58).\n",
+           f"**Finding (R-58).** The advantage over the reproduction comes from the F1 past-data features ({n_f1_win} of "
+           f"the {n_all_win} candidates that win in all 5 sectors use F1), not from tree ensembles in general (the "
+           f"median screened candidate is {'worse' if med_all > 0 else 'better'} than the reproduction, "
+           f"{med_all:+.3f} % VWC).\n",
            df_to_markdown(sm), "", df_to_markdown(ph_sel.round(3)), "",
            df_to_markdown(ph_tab.round(3)), ""]
     md += ["## R-51 chain run summary\n", df_to_markdown(runs.round(2)), ""]

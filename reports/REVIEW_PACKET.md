@@ -45,6 +45,21 @@
 
 ---
 
+## Phase 4 closed: R-58 … R-60 applied, tag `v1.1-trackR` (2026-12-08)
+
+Checkpoint 4c passed. Wording only. No model was trained, tuned or re-run, and the test log is unchanged.
+
+| ID | Applied as |
+|---|---|
+| R-58 | The post hoc table is labelled **"screen ran seed 42 only"** in `phase4_trackR.md` and REPORT §11.4. The seed 43–46 check is named as the selection-effect evidence. §11.4 states the finding plainly: the advantage over the reproduction comes from the **F1 past-data features** (14 of the 15 candidates that win in all 5 sectors use F1), not from tree ensembles in general (the median screened candidate is worse than the reproduction, +0.187 % VWC). In `phase4_trackR.md` the counts are computed from the summary table |
+| R-59 | Every statement that a model beats persistence on Track R now says "on the published target (144 rows ahead, often far more than 24 h)". This covers REPORT §11.5, §11.6 (caption and bullet), §11.7 and §11.8 sentence 2, the `phase4_trackR.md` persistence caption, and the Checkpoint 4c section below. §11.6 adds the Track M contrast: no model beat persistence on the true 24-h target (winner +0.16 % VWC, 95 % CI [−0.23, +0.31], R-37). The verdict in REPORT §11.8 and in the Checkpoint 4c section below match number for number (checked by script) |
+| R-60 | Committed and tagged `v1.1-trackR` locally, on the commit that adds this section. **Nothing pushed.** Phase 4 is closed; no new modelling phase without approval (R-41) |
+
+- **"144 rows ahead".** This is `horizon_rows_trackR: 144` in `configs/phase1.yaml`: the published target averages the next 144 rows, 24 h only if the 10-min rows are gap-free. See PHASE1_REPORT §5 for the 144 rows and REPORT §4 for the window spanning far more than 24 h.
+- **Track M numbers.** They keep citing `v1.0-adamo-comparison`; the Track R numbers cite `v1.1-trackR`.
+
+---
+
 ## Checkpoint 4c: R-52 … R-57 applied (reporting only), REPORT §11 written (2026-12-08)
 
 Checkpoint 4b passed. No model was trained, tuned or re-run; no Phase 3 file or test_log row was read or written (the 4b audit still passes: `phase4_4b_audit.csv`). **Not tagged, not pushed.**
@@ -80,7 +95,7 @@ Checkpoint 4b passed. No model was trained, tuned or re-run; no Phase 3 file or 
    - **Substitute (D-50(2)), part 1.** Per candidate: the seed-42 difference against the reproduction in each sector, its unweighted mean and range over the 5 sectors, and "better in all 5 sectors".
    - **Substitute, part 2.** A selection check on the 5 finalists in the 5-seed finals. Seed 42 = the folds the screen chose on; seeds 43–46 = folds it did not see.
 2. **R-56 sentence 2: "no model has skill in S3" contradicts R-53.**
-   - By the project's definition of skill (R-13: 1 − MAE / MAE_persistence), ET's S3 skill at L1 is **+0.295**, and every model beats persistence in S3 in all 5 seeds.
+   - By the project's definition of skill (R-13: 1 − MAE / MAE_persistence), ET's S3 skill at L1 is **+0.295**, and on the published target (144 rows ahead, often far more than 24 h) every model beats persistence in S3 in all 5 seeds.
    - Kept: "R² < 0" (true for every model, persistence included), now worded "no model explains the variance".
    - Added: the R-53 persistence result.
 3. **R-56 sentence 3: qualified, not reversed.** R-54 finds the finalists' margins on the four unseen seeds as large as on the selection seed or larger, so there is no sign that choosing on the seed-42 folds inflated them. The sentence now says the finalists were chosen "on these same data" and reports that check. It also adds how much of the margin purging removes: 61 % of ET's, 82 % of XGB's.
@@ -88,7 +103,7 @@ Checkpoint 4b passed. No model was trained, tuned or re-run; no Phase 3 file or 
 
 ### Verdict (R-56, as in REPORT §11.8)
 1. Under the paper's own protocol (published target, 3-day stratified group CV, 5 seeds), all five of our finalists have lower MAE than our reproduction of Adamo's XGBoost in every sector and every seed. The best, Extra Trees with past-data features (ET-level-F1), lowers mean MAE (unweighted over sectors) from 2.182 to 1.353 % VWC (−38.0 %; range over 5 seeds −0.911 to −0.777).
-2. When neighbouring 3-day blocks are purged from the CV, the margin falls to −0.327 % VWC (−9.4 %) and holds in all 5 seeds only in S2, S4 and S5. In S3 no model explains the variance (R² < 0, persistence included). ET-level-F1 still beats persistence in all five sectors and all 5 seeds (skill 0.30 to 0.64), on a target where persistence is a weak floor.
+2. When neighbouring 3-day blocks are purged from the CV, the margin falls to −0.327 % VWC (−9.4 %) and holds in all 5 seeds only in S2, S4 and S5. In S3 no model explains the variance (R² < 0, persistence included). On the published target (144 rows ahead, often far more than 24 h), where persistence is a weak floor, ET-level-F1 still beats persistence in all five sectors and all 5 seeds (skill 0.30 to 0.64).
 3. Most of this advantage comes from the same CV leak that inflates the published scores: 61 % of ET's L0 margin and 82 % of XGB's disappear under purging. The finalists were also chosen on these same data, although the post hoc check finds their margins on the four seeds not used for selection as large as on the selection seed. The leak-free Track M comparison therefore remains our main result: our best model is significantly more accurate than the strongest Adamo-type model but not distinguishable from persistence.
 
 **How the brackets were filled.**
@@ -106,7 +121,7 @@ Cross-checks of the computed persistence (max |difference|):
 | L0 | Phase 1 results.csv pooled out-of-fold rows, per (sector, seed) | 25 | 0 | 0 | 0 | 0 |
 | L1 | Phase 1 results.csv pooled out-of-fold rows, per (sector, seed) | 25 | 0 | 0 | 0 | 0 |
 
-ET-level-F1 against persistence at L1. Every sector, every seed (the reproduction and XGB also beat persistence in all sectors at L1):
+ET-level-F1 against persistence at L1, on the published target (144 rows ahead, often far more than 24 h). Every sector, every seed (the reproduction and XGB also beat persistence in all sectors at L1). On Track M's true 24-h target no model beat persistence (R-37):
 
 | sector | MAE | MAE persistence | Δ vs persistence | range over 5 seeds | better than persistence in all 5 seeds | skill (1 − MAE/MAE_pers) |
 |---|---|---|---|---|---|---|
@@ -159,7 +174,7 @@ Selection check: finalists' mean Δ in the L0 finals (30 trials), on the seed th
 
 ### Anything suspicious
 - **Nothing new.** Computed persistence equals the recorded persistence and the Phase 1 rows exactly (max |difference| 0).
-- **Persistence is a weak floor on this target, the opposite of Track M.** Persistence MAE is 1.953–13.250 % VWC per sector on Track R (L0 = L1), so "beats persistence" on Track R is weak evidence. This is stated in REPORT §11.7 and §11.9.
+- **Persistence is a weak floor on this target, the opposite of Track M.** Persistence MAE is 1.953–13.250 % VWC per sector on Track R (L0 = L1), so "beats persistence" on the published target (144 rows ahead, often far more than 24 h) is weak evidence. This is stated in REPORT §11.7 and §11.9.
 
 ### Commands
 ```
