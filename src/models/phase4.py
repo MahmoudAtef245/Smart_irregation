@@ -32,7 +32,7 @@ from typing import Any
 import numpy as np
 import optuna
 import pandas as pd
-from joblib import Parallel, delayed
+from joblib import Parallel, delayed, parallel_config
 from sklearn.model_selection import StratifiedGroupKFold
 
 from src.data.load import feature_sets, load_published
@@ -131,8 +131,11 @@ def fit_predict(c: Candidate, data: dict, tr: np.ndarray, te: np.ndarray) -> np.
 
 
 def tune(cfg: dict, algo: str, target: str, data: dict, tr: np.ndarray, s: int, seed: int, trials: int,
-         timeout: float, purge: bool) -> tuple[dict, int]:
-    """Optuna TPE on the inner folds of one outer training fold (R-43)."""
+         timeout: float | None, purge: bool) -> tuple[dict, int, float]:
+    """Optuna TPE on the inner folds of one outer training fold (R-43).
+
+    Returns the best parameters, the number of trials run and the longest trial's duration (s, R-50).
+    """
     folds = inner_folds(cfg, data, tr, seed, purge)
     feats = data["feats"]
 
@@ -151,11 +154,12 @@ def tune(cfg: dict, algo: str, target: str, data: dict, tr: np.ndarray, s: int, 
 
     study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=seed))
     study.optimize(objective, n_trials=1 if algo == "linear" else trials, timeout=timeout)
-    return dict(study.best_params), len(study.trials)
+    longest = max((t.duration.total_seconds() for t in study.trials if t.duration is not None), default=0.0)
+    return dict(study.best_params), len(study.trials), float(longest)
 
 
-STAGE_LEVEL = {"screen": "screen", "final": "L0", "robust": "L1"}
-RESULTS_LEVEL = {"screen": "P4-screen", "L0": "P4-L0", "L1": "P4-L1"}
+STAGE_LEVEL = {"screen": "screen", "rescreen": "rescreen", "final": "L0", "robust": "L1"}
+RESULTS_LEVEL = {"screen": "P4-screen", "rescreen": "P4-rescreen", "L0": "P4-L0", "L1": "P4-L1"}
 _DATA: dict[tuple[int, str], dict] = {}
 
 
@@ -179,7 +183,7 @@ def _num(v: Any) -> Any:
 
 
 def run_task(cfg: dict, level: str, algo: str, target: str, fs: str, s: int, seed: int, fold: int,
-             trials: int, timeout: float) -> dict:
+             trials: int, timeout: float | None, rerun: int = 0) -> dict:
     """One (configuration, sector, seed, outer fold) of the nested CV (R-49 resumable unit).
 
     Tunes on the outer training fold (inner CV), refits, scores the outer test fold, saves the fold's
@@ -193,11 +197,11 @@ def run_task(cfg: dict, level: str, algo: str, target: str, fs: str, s: int, see
     if algo == REPRO:                                       # Phase 1 model, unchanged (D-39)
         m = make_adamo(cfg, data["feats"], seed)
         m.fit(data["Xraw"].iloc[tr], data["y"][tr])
-        p, params, n_tr = m.predict(data["Xraw"].iloc[te]), {}, 0
+        p, params, n_tr, longest = m.predict(data["Xraw"].iloc[te]), {}, 0, 0.0
     elif algo == PERSIST:
-        p, params, n_tr = data["df"]["soil_moisture"].to_numpy(float)[te], {}, 0
+        p, params, n_tr, longest = data["df"]["soil_moisture"].to_numpy(float)[te], {}, 0, 0.0
     else:
-        params, n_tr = tune(cfg, algo, target, data, tr, s, seed, trials, timeout, purge)
+        params, n_tr, longest = tune(cfg, algo, target, data, tr, s, seed, trials, timeout, purge)
         p = fit_predict(make_candidate(cfg, algo, target, params, data["feats"], seed, s), data, tr, te)
     rec = {"level": level, "algo": algo, "target": target, "fs": fs, "sector": s, "seed": seed, "fold": fold}
     key = task_key(rec | {"s": s})
@@ -205,25 +209,27 @@ def run_task(cfg: dict, level: str, algo: str, target: str, fs: str, s: int, see
     pdir.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(pdir / f"{key}.npz", te=te, p=np.asarray(p, float))
     met = regression_and_class_metrics(data["y"][te], p, cfg["thresholds"][s])
+    designed = 0 if algo in (REPRO, PERSIST) else (1 if algo == "linear" else int(trials))
     return rec | {"key": key, "train_rows": int(len(tr)), "test_rows": int(len(te)), "n_trials": int(n_tr),
+                  "trials_designed": designed, "trial_s_max": longest, "timeout_s": timeout, "rerun": int(rerun),
                   "params": {k: _num(v) for k, v in params.items()}, "time_s": time.time() - t0,
                   **{k: _num(v) for k, v in met.items()}}
 
 
 def read_tasks(cfg: dict, level: str) -> pd.DataFrame:
-    """Finished tasks of a stage (first record per key; a truncated last line is ignored)."""
+    """Finished tasks of a stage: one record per key, the first one unless a later record is a re-run
+    (higher ``rerun``, R-50), which supersedes it. A truncated last line is ignored."""
     f = stage_dir(cfg, level) / "tasks.jsonl"
-    recs, seen = [], set()
+    best: dict[str, dict] = {}
     if f.exists():
         for line in f.read_text(encoding="utf-8").splitlines():
             try:
                 r = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if r["key"] not in seen:
-                seen.add(r["key"])
-                recs.append(r)
-    return pd.DataFrame(recs)
+            if r["key"] not in best or r.get("rerun", 0) > best[r["key"]].get("rerun", 0):
+                best[r["key"]] = r
+    return pd.DataFrame(list(best.values()))
 
 
 def unit_rows(cfg: dict, level: str) -> pd.DataFrame:
@@ -258,7 +264,7 @@ def _log(path, msg: str) -> None:
         fh.write(line + "\n")
 
 
-def run_tasks(cfg: dict, level: str, tasks: list[dict]) -> None:
+def run_tasks(cfg: dict, level: str, tasks: list[dict], n_jobs: int | None = None) -> None:
     """Run the unfinished tasks in parallel; the parent appends each finished task to tasks.jsonl at once.
 
     Restart-safe: finished keys are skipped. A lock file stops two processes running the same stage.
@@ -274,24 +280,32 @@ def run_tasks(cfg: dict, level: str, tasks: list[dict]) -> None:
     try:
         for s_, fs_ in sorted({(t["s"], t["fs"]) for t in tasks}):   # build feature caches before the workers start
             track_r_data(cfg, s_, fs_)
-        done = set(read_tasks(cfg, level).get("key", pd.Series(dtype=str)))
-        todo = [t for t in tasks if task_key(t) not in done]
+        prev = read_tasks(cfg, level)
+        # finished = a record exists with rerun >= the task's rerun (records written before R-50 count as rerun 0)
+        done = dict(zip(prev["key"], prev.get("rerun", pd.Series(0, index=prev.index)).fillna(0))) if len(prev) else {}
+        todo = [t for t in tasks if done.get(task_key(t), -1) < t.get("rerun", 0)]
+        nj = n_jobs or cfg["n_jobs"]
         n_all, n_done = len(tasks), len(tasks) - len(todo)
         _log(plog, f"START stage {level}: {n_all} tasks, {n_done} already done, {len(todo)} to run, "
-                   f"n_jobs {cfg['n_jobs']}, PID {os.getpid()}")
+                   f"n_jobs {nj}, model threads 1, PID {os.getpid()}")
         t0, k = time.time(), 0
-        gen = Parallel(n_jobs=cfg["n_jobs"], return_as="generator_unordered")(
-            delayed(run_task)(cfg, **t) for t in todo)
-        for r in gen:
-            with done_f.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(r) + "\n")
-                fh.flush()
-                os.fsync(fh.fileno())
-            k += 1
-            el = time.time() - t0
-            eta = el / k * (len(todo) - k)
-            _log(plog, f"{n_done + k}/{n_all} done ({100 * (n_done + k) / n_all:.1f} %)  last {r['key']} "
-                       f"{r['time_s']:.0f} s  elapsed {el / 60:.1f} min  ETA {eta / 60:.0f} min")
+        with parallel_config(backend="loky", inner_max_num_threads=1):     # N-2: one thread per model
+            gen = Parallel(n_jobs=nj, return_as="generator_unordered")(delayed(run_task)(cfg, **t) for t in todo)
+            for r in gen:
+                with done_f.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(r) + "\n")
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                if r["trials_designed"] and r["n_trials"] < r["trials_designed"]:           # R-50: log every cap hit
+                    with (d / "cap_hits.jsonl").open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps(r) + "\n")
+                    _log(plog, f"CAP HIT {r['key']}: {r['n_trials']}/{r['trials_designed']} trials in "
+                               f"{r['time_s']:.0f} s (cap {r['timeout_s']} s, rerun {r['rerun']})")
+                k += 1
+                el = time.time() - t0
+                eta = el / k * (len(todo) - k)
+                _log(plog, f"{n_done + k}/{n_all} done ({100 * (n_done + k) / n_all:.1f} %)  last {r['key']} "
+                           f"{r['time_s']:.0f} s  elapsed {el / 60:.1f} min  ETA {eta / 60:.0f} min")
         _log(plog, f"ALL TASKS DONE for stage {level} ({n_all})")
     except BaseException as e:
         _log(plog, f"STOPPED: {type(e).__name__}: {e}. Rerun the same command to resume.")
@@ -389,19 +403,27 @@ def finalists(cfg: dict) -> list[tuple[str, str, str]]:
 def stage_tasks(cfg: dict, stage: str) -> list[dict]:
     """Every (configuration, sector, seed, outer fold) task of a stage, slowest first (pilot timing).
 
-    screen  66 configurations + references, seed 42, screen trials / cap (D-41)
-    final   top-5 finalists + references, 5 seeds, final trials / cap, L0 (D-41)
-    robust  top-2 finalists + reproduction, 5 seeds, final trials / cap, L1 (R-49 amends R-46)
+    screen    66 configurations + references, seed 42, screen trials / cap (D-41)
+    rescreen  R-50: capped configurations near the top, seed 42, the full screen trials, non-binding cap
+    final     top-5 finalists + references, 5 seeds, 30 trials, safety cap only (R-50), L0
+    robust    top-2 finalists + reproduction, 5 seeds, 30 trials, safety cap only, L1 (R-49 amends R-46)
     """
     P4 = cfg["phase4"]
     level = STAGE_LEVEL[stage]
     if stage == "screen":
         confs, refs, seeds = configurations(cfg), [REPRO, PERSIST], [cfg["seed"]]
         trials, cap = P4["screen_trials"], P4["screen_timeout_s"]
+    elif stage == "rescreen":
+        lst = rescreen_list(cfg)
+        confs = [(r.algo, r.target, r.fs) for r in lst[lst["r50_status"] == RESCREENED].itertuples()]
+        refs, seeds, trials, cap = [], [cfg["seed"]], P4["screen_trials"], P4["rescreen_timeout_s"]
     else:
+        if P4.get("final_n_jobs") is None or P4.get("final_safety_cap_s") is None:
+            raise SystemExit("final_n_jobs and final_safety_cap_s must be set in configs/phase4.yaml at "
+                             "Checkpoint 4a (N-2 identity test, R-50) before the finals")
         confs = finalists(cfg)[: P4["robust_top_k"]] if stage == "robust" else finalists(cfg)
         refs = [REPRO] if stage == "robust" else [REPRO, PERSIST]
-        seeds, trials, cap = cfg["seeds"], P4["final_trials"], P4["final_timeout_s"]
+        seeds, trials, cap = cfg["seeds"], P4["final_trials"], P4["final_safety_cap_s"]
     units = [(a, t, fs, trials, cap) for a, t, fs in confs] + [(r, "level", "F0", 0, 0) for r in refs]
     timing = cfg["paths"]["tables_dir"] / "phase4_pilot_timing.csv"
     cost = (pd.read_csv(timing).set_index(["algo", "target", "fs"])["trial_s"].to_dict() if timing.exists() else {})
@@ -414,12 +436,65 @@ def stage_tasks(cfg: dict, stage: str) -> list[dict]:
     return tasks
 
 
+RESCREENED = "re-screened with full trials"
+UNDER_TUNED = "under-tuned in screening"
+
+
+def _scores(units: pd.DataFrame) -> pd.Series:
+    """D-41 screening score per configuration: unweighted mean over the sectors of the seed-42 CV-mean MAE."""
+    u = units[~units["algo"].isin([REPRO, PERSIST])]
+    return u.groupby(["algo", "target", "fs"])["MAE"].mean()
+
+
+def rescreen_list(cfg: dict) -> pd.DataFrame:
+    """R-50: every capped screening configuration, with its trial counts and status.
+
+    Re-screened if its score is better than, or within ``rescreen_margin`` (10 %) of, the 5th-place score;
+    otherwise "under-tuned in screening". Deterministic given the finished screen.
+    """
+    sc = _scores(unit_rows(cfg, "screen")).sort_values()
+    if len(sc) < len(configurations(cfg)):
+        raise SystemExit("the screen is not complete")
+    fifth = float(sc.iloc[cfg["phase4"]["top_k"] - 1])
+    t = read_tasks(cfg, "screen")
+    t = t[~t["algo"].isin([REPRO, PERSIST])].copy()
+    designed = np.where(t["algo"] == "linear", 1, cfg["phase4"]["screen_trials"])
+    t["capped"] = t["n_trials"] < designed
+    g = t.groupby(["algo", "target", "fs"]).agg(capped_tasks=("capped", "sum"), trials_done=("n_trials", "sum"),
+                                                 tasks=("n_trials", "size"))
+    g = g[g["capped_tasks"] > 0].join(sc.rename("score"))
+    g["rank_in_screen"] = [int((sc < v).sum()) + 1 for v in g["score"]]
+    g["fifth_place_score"] = fifth
+    g["limit"] = fifth * (1 + cfg["phase4"]["rescreen_margin"])
+    g["r50_status"] = np.where(g["score"] <= g["limit"], RESCREENED, UNDER_TUNED)
+    out = g.reset_index().sort_values("score").reset_index(drop=True)
+    out.to_csv(cfg["paths"]["tables_dir"] / "phase4_rescreen_list.csv", index=False)
+    return out
+
+
 def screen_rank(cfg: dict) -> pd.DataFrame:
-    """D-41 ranking (unweighted mean over sectors of the seed-42 CV-mean MAE) and the top-k finalists."""
-    res = unit_rows(cfg, "screen")
-    res = res[~res["algo"].isin([REPRO, PERSIST])]
-    rank = (res.groupby(["algo", "target", "fs"])["MAE"].mean().rename("mean_sector_MAE_seed42")
-            .reset_index().sort_values("mean_sector_MAE_seed42").reset_index(drop=True))
+    """D-41 ranking with R-50: re-screened configurations are ranked on their full-trial re-screen score.
+
+    Writes phase4_screen_rank.csv and the top-k phase4_finalists.csv.
+    """
+    sc = _scores(unit_rows(cfg, "screen")).rename("score_screen")
+    rank = sc.reset_index()
+    rank["source"] = "screen"
+    rank["mean_sector_MAE_seed42"] = rank["score_screen"]
+    lst = rescreen_list(cfg).set_index(["algo", "target", "fs"])
+    rs = unit_rows(cfg, "rescreen")
+    rs_sc = _scores(rs) if len(rs) else pd.Series(dtype=float)
+    rs_n = rs.groupby(["algo", "target", "fs"]).size() if len(rs) else pd.Series(dtype=int)
+    for i, r in rank.iterrows():
+        k = (r.algo, r.target, r.fs)
+        if k in lst.index:
+            rank.loc[i, "r50_status"] = lst.loc[k, "r50_status"]
+            if lst.loc[k, "r50_status"] == RESCREENED:
+                if rs_n.get(k, 0) < len(cfg["sectors"]):
+                    raise SystemExit(f"re-screen of {k} is not complete: run --stage rescreen")
+                rank.loc[i, "mean_sector_MAE_seed42"] = rs_sc[k]
+                rank.loc[i, "source"] = "re-screen (full trials, R-50)"
+    rank = rank.sort_values("mean_sector_MAE_seed42").reset_index(drop=True)
     rank.insert(0, "rank", np.arange(1, len(rank) + 1))
     rank.to_csv(cfg["paths"]["tables_dir"] / "phase4_screen_rank.csv", index=False)
     rank.head(cfg["phase4"]["top_k"]).to_csv(cfg["paths"]["tables_dir"] / "phase4_finalists.csv", index=False)
@@ -427,15 +502,64 @@ def screen_rank(cfg: dict) -> pd.DataFrame:
     return rank
 
 
+def identity_test(cfg: dict) -> pd.DataFrame:
+    """N-2: re-run uncapped screening tasks with ``final_candidate_n_jobs`` workers and one thread per model;
+    identical trials, parameters, predictions and metrics -> the worker count can change for the finals."""
+    P4 = cfg["phase4"]
+    scr = read_tasks(cfg, "screen").set_index("key")
+    tasks = [{"level": "identity", "algo": x["algo"], "target": x["target"], "fs": x["fs"], "s": x["s"],
+              "seed": cfg["seed"], "fold": x["fold"], "trials": P4["screen_trials"], "timeout": P4["screen_timeout_s"]}
+             for x in P4["identity_tasks"]]
+    for t in tasks:
+        designed = 1 if t["algo"] == "linear" else P4["screen_trials"]
+        if scr.loc[task_key(t), "n_trials"] < designed:
+            raise SystemExit(f"{task_key(t)} was capped in the screen; pick an uncapped task")
+    run_tasks(cfg, "identity", tasks, n_jobs=P4["final_candidate_n_jobs"])
+    new = read_tasks(cfg, "identity").set_index("key")
+    rows = []
+    for t in tasks:
+        k = task_key(t)
+        a = np.load(stage_dir(cfg, "screen") / "pred" / f"{k}.npz")
+        b = np.load(stage_dir(cfg, "identity") / "pred" / f"{k}.npz")
+        same_pred = bool(np.array_equal(a["te"], b["te"]) and np.array_equal(a["p"], b["p"]))
+        rows.append({"task": k, "trials_screen": int(scr.loc[k, "n_trials"]), "trials_new": int(new.loc[k, "n_trials"]),
+                     "same_params": scr.loc[k, "params"] == new.loc[k, "params"], "same_predictions": same_pred,
+                     "max_abs_pred_diff": float(np.max(np.abs(a["p"] - b["p"]))),
+                     **{f"same_{m}": bool(scr.loc[k, m] == new.loc[k, m]) for m in METRICS4},
+                     "time_s_screen_7_workers": float(scr.loc[k, "time_s"]),
+                     "time_s_new": float(new.loc[k, "time_s"])})
+    out = pd.DataFrame(rows)
+    out["identical"] = out[["same_params", "same_predictions"] + [f"same_{m}" for m in METRICS4]].all(axis=1)
+    out.to_csv(cfg["paths"]["tables_dir"] / "phase4_identity_test.csv", index=False)
+    print(out.to_string())
+    return out
+
+
 def run_stage(cfg: dict, stage: str) -> None:
-    """Run (or resume) a stage; when every task is finished, log results.csv rows (and rank, for the screen)."""
+    """Run (or resume) a stage; when every task is finished, log results.csv rows (and rank, for the screen).
+
+    Finals (R-50): a task that reached the safety cap is re-run once without a cap (``rerun`` = 1); the
+    re-run supersedes it and the hit stays in cap_hits.jsonl.
+    """
     level = STAGE_LEVEL[stage]
     tasks = stage_tasks(cfg, stage)
-    run_tasks(cfg, level, tasks)
+    nj = {"rescreen": cfg["phase4"].get("rescreen_n_jobs"),
+          "final": cfg["phase4"].get("final_n_jobs"), "robust": cfg["phase4"].get("final_n_jobs")}.get(stage)
+    run_tasks(cfg, level, tasks, n_jobs=nj)
+    if stage in ("final", "robust"):
+        t = read_tasks(cfg, level)
+        hit = t[(t["trials_designed"] > 0) & (t["n_trials"] < t["trials_designed"]) & (t["rerun"] == 0)]
+        if len(hit):
+            byk = {task_key(x): x for x in tasks}
+            run_tasks(cfg, level, [byk[k] | {"timeout": None, "rerun": 1} for k in hit["key"]], n_jobs=nj)
     done = set(read_tasks(cfg, level)["key"])
     if all(task_key(t) in done for t in tasks):
         log_results(cfg, level)
-        if stage == "screen":
+        if stage == "screen":                                     # R-50: rank only after the re-screen
+            lst = rescreen_list(cfg)
+            print(lst.to_string())
+            print(f"next: --stage rescreen (re-screens the configurations marked '{RESCREENED}', then ranks)")
+        elif stage == "rescreen":
             screen_rank(cfg)
 
 
@@ -457,7 +581,8 @@ def status(cfg: dict, stage: str) -> None:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/phase4.yaml")
-    ap.add_argument("--stage", required=True, choices=["pilot", "screen", "final", "robust", "tables", "status"])
+    ap.add_argument("--stage", required=True,
+                    choices=["pilot", "screen", "rescreen", "rank", "identity", "final", "robust", "tables", "status"])
     ap.add_argument("--of", default="screen", choices=list(STAGE_LEVEL), help="stage to report with --stage status")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
@@ -466,6 +591,11 @@ def main(argv: list[str] | None = None) -> None:
         pilot(cfg)
     elif args.stage == "status":
         status(cfg, args.of)
+    elif args.stage == "rank":
+        rescreen_list(cfg)
+        screen_rank(cfg)
+    elif args.stage == "identity":
+        identity_test(cfg)
     elif args.stage in STAGE_LEVEL:
         run_stage(cfg, args.stage)
     else:

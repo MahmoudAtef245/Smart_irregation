@@ -1,0 +1,4 @@
+task,trials_screen,trials_new,same_params,same_predictions,max_abs_pred_diff,same_MAE,same_R2,same_F1_macro,same_Accuracy,time_s_screen_7_workers,time_s_new,identical
+hgb__level__F0__s3__seed42__fold0,10,10,True,True,0.0,True,True,True,True,16.903855323791504,10.051026582717896,True
+xgb__delta__F1__s2__seed42__fold0,10,10,True,True,0.0,True,True,True,True,104.53435802459717,33.10384654998779,True
+mlp_ts__delta__F0__s1__seed42__fold0,10,10,True,True,0.0,True,True,True,True,131.8545379638672,80.69406867027283,True
