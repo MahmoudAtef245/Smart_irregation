@@ -12,9 +12,11 @@ seed, outer fold); every finished task is appended at once to data/interim/phase
 its predictions to .../pred/<key>.npz, progress to .../progress.log; rerunning a stage skips finished tasks):
     python -m src.models.phase4 --config configs/phase4.yaml --stage pilot    # timing only -> time estimate
     python -m src.models.phase4 --config configs/phase4.yaml --stage screen   # 66 configs, seed 42, 10 trials
-    python -m src.models.phase4 --config configs/phase4.yaml --stage final    # top 5, 5 seeds, 30 trials (L0)
-    python -m src.models.phase4 --config configs/phase4.yaml --stage robust   # top 2 + reproduction under L1
-    python -m src.models.phase4 --config configs/phase4.yaml --stage status --of screen
+    python -m src.models.phase4 --config configs/phase4.yaml --stage finals_chain  # R-51: the three steps below
+    python -m src.models.phase4 --config configs/phase4.yaml --stage robust_first  # step 1: L1, ET-level-F1 + reproduction
+    python -m src.models.phase4 --config configs/phase4.yaml --stage final         # step 2: L0, top 5, 5 seeds, 30 trials
+    python -m src.models.phase4 --config configs/phase4.yaml --stage robust_top2   # step 3: L1, rest of the L0-final top 2
+    python -m src.models.phase4 --config configs/phase4.yaml --stage status --of finals_chain
     python -m src.models.phase4 --config configs/phase4.yaml --stage tables
 No Phase 3 file and no test_log row is read or written.
 """
@@ -164,7 +166,8 @@ def tune(cfg: dict, algo: str, target: str, data: dict, tr: np.ndarray, s: int, 
     return dict(study.best_params), len(study.trials), float(longest)
 
 
-STAGE_LEVEL = {"screen": "screen", "rescreen": "rescreen", "final": "L0", "robust": "L1"}
+STAGE_LEVEL = {"screen": "screen", "rescreen": "rescreen", "final": "L0", "robust_first": "L1", "robust_top2": "L1"}
+CHAIN = ("robust_first", "final", "robust_top2")       # R-51 order (D-48)
 RESULTS_LEVEL = {"screen": "P4-screen", "rescreen": "P4-rescreen", "L0": "P4-L0", "L1": "P4-L1"}
 _DATA: dict[tuple[int, str], dict] = {}
 
@@ -413,8 +416,9 @@ def stage_tasks(cfg: dict, stage: str) -> list[dict]:
 
     screen    66 configurations + references, seed 42, screen trials / cap (D-41)
     rescreen  R-50: capped configurations near the top, seed 42, the full screen trials, non-binding cap
-    final     top-5 finalists + references, 5 seeds, 30 trials, safety cap only (R-50), L0
-    robust    top-2 finalists + reproduction, 5 seeds, 30 trials, safety cap only, L1 (R-49 amends R-46)
+    final         top-5 finalists + references, 5 seeds, 30 trials, safety cap only (R-50), L0
+    robust_first  R-51 step 1: ``l1_first`` (ET-level-F1) + reproduction, same budget, L1
+    robust_top2   R-51 step 3: the L0-final top 2 not yet in L1 (+ the reproduction, already done), L1
     """
     P4 = cfg["phase4"]
     level = STAGE_LEVEL[stage]
@@ -429,11 +433,15 @@ def stage_tasks(cfg: dict, stage: str) -> list[dict]:
         if P4.get("final_n_jobs") is None or P4.get("final_safety_cap_s") is None:
             raise SystemExit("final_n_jobs and final_safety_cap_s must be set in configs/phase4.yaml at "
                              "Checkpoint 4a (N-2 identity test, R-50) before the finals")
-        confs = finalists(cfg)[: P4["robust_top_k"]] if stage == "robust" else finalists(cfg)
-        refs = [REPRO] if stage == "robust" else [REPRO, PERSIST]
+        if stage == "robust_first":
+            confs, refs = [tuple(P4["l1_first"])], [REPRO]
+        elif stage == "robust_top2":
+            confs, refs = step3_configs(final_rank(cfg), tuple(P4["l1_first"]), P4["robust_top_k"]), [REPRO]
+        else:
+            confs, refs = finalists(cfg), [REPRO, PERSIST]
         seeds, trials, cap = cfg["seeds"], P4["final_trials"], None       # R-50: budget = trials, no study cap
     units = [(a, t, fs, trials, cap) for a, t, fs in confs] + [(r, "level", "F0", 0, 0) for r in refs]
-    tcap = P4.get("final_safety_cap_s") if stage in ("final", "robust") else None
+    tcap = P4.get("final_safety_cap_s") if level in ("L0", "L1") else None
     timing = cfg["paths"]["tables_dir"] / "phase4_pilot_timing.csv"
     cost = (pd.read_csv(timing).set_index(["algo", "target", "fs"])["trial_s"].to_dict() if timing.exists() else {})
     size = {s: len(load_published(cfg, s)) for s in cfg["sectors"]}
@@ -443,6 +451,37 @@ def stage_tasks(cfg: dict, stage: str) -> list[dict]:
              for k in range(cfg["cv"]["n_splits"])]
     tasks.sort(key=lambda t: -cost.get((t["algo"], t["target"], t["fs"]), 0.0) * size[t["s"]])
     return tasks
+
+
+def rank_final_units(units: pd.DataFrame, fin: list[tuple[str, str, str]], n_units: int) -> pd.DataFrame:
+    """D-48 L0-final ranking: per finalist, the unweighted mean over sectors of the mean over seeds of the
+    seed-level CV-mean MAE; ties broken by screen rank (the order of ``fin``). Every finalist needs ``n_units``
+    complete (sector, seed) units, otherwise SystemExit."""
+    rows = []
+    for i, (a, t, f) in enumerate(fin, 1):
+        g = units[(units["algo"] == a) & (units["target"] == t) & (units["fs"] == f)]
+        if len(g) < n_units:
+            raise SystemExit(f"L0 finals not complete for {a}-{t}-{f} ({len(g)}/{n_units} units): run --stage final")
+        rows.append({"algo": a, "target": t, "fs": f, "screen_rank": i,
+                     "mean_sector_MAE_L0": float(g.groupby("sector")["MAE"].mean().mean())})
+    r = pd.DataFrame(rows).sort_values(["mean_sector_MAE_L0", "screen_rank"]).reset_index(drop=True)
+    r.insert(0, "rank_L0", np.arange(1, len(r) + 1))
+    return r
+
+
+def final_rank(cfg: dict) -> list[tuple[str, str, str]]:
+    """L0-final ranking of the finalists (D-48); writes phase4_final_rank.csv; returns the ranked list."""
+    u = unit_rows(cfg, "L0")
+    if u.empty:
+        raise SystemExit("L0 finals not started: run --stage final")
+    r = rank_final_units(u, finalists(cfg), len(cfg["sectors"]) * len(cfg["seeds"]))
+    r.to_csv(cfg["paths"]["tables_dir"] / "phase4_final_rank.csv", index=False)
+    return [(x.algo, x.target, x.fs) for x in r.itertuples()]
+
+
+def step3_configs(ranked: list[tuple[str, str, str]], first: tuple[str, str, str], k: int) -> list[tuple[str, str, str]]:
+    """R-51 step 3: the L0-final top k without the configuration already run in L1 at step 1."""
+    return [c for c in ranked[:k] if c != first]
 
 
 RESCREENED = "re-screened with full trials"
@@ -595,10 +634,10 @@ def run_stage(cfg: dict, stage: str) -> None:
     """
     level = STAGE_LEVEL[stage]
     tasks = stage_tasks(cfg, stage)
-    nj = {"rescreen": cfg["phase4"].get("rescreen_n_jobs"),
-          "final": cfg["phase4"].get("final_n_jobs"), "robust": cfg["phase4"].get("final_n_jobs")}.get(stage)
+    nj = cfg["phase4"].get("rescreen_n_jobs") if stage == "rescreen" else \
+        cfg["phase4"].get("final_n_jobs") if level in ("L0", "L1") else None
     run_tasks(cfg, level, tasks, n_jobs=nj)
-    if stage in ("final", "robust"):
+    if level in ("L0", "L1"):
         t = read_tasks(cfg, level)
         hit = t[(t["trials_designed"] > 0) & (t["n_trials"] < t["trials_designed"]) & (t["rerun"] == 0)]
         if len(hit):
@@ -616,28 +655,75 @@ def run_stage(cfg: dict, stage: str) -> None:
             screen_rank(cfg)
 
 
+def chain_log(cfg: dict):
+    return cfg["paths"]["interim_dir"] / "phase4" / "finals_chain.log"
+
+
+def finals_chain(cfg: dict) -> None:
+    """R-51 / D-48: step 1 L1 (ET + reproduction) -> step 2 L0 finals -> step 3 L1 (rest of the L0-final top 2),
+    in one process. Rerunning skips finished tasks (and so finished steps)."""
+    clog = chain_log(cfg)
+    clog.parent.mkdir(parents=True, exist_ok=True)
+    _log(clog, f"CHAIN START (PID {os.getpid()})")
+    try:
+        for i, st in enumerate(CHAIN, 1):
+            _log(clog, f"STEP {i} ({st}, level {STAGE_LEVEL[st]}) start")
+            run_stage(cfg, st)
+            done = set(read_tasks(cfg, STAGE_LEVEL[st])["key"])
+            miss = [task_key(t) for t in stage_tasks(cfg, st) if task_key(t) not in done]
+            if miss:
+                raise SystemExit(f"step {i} ({st}) has {len(miss)} unfinished tasks")
+            if st == "final":
+                ranked = final_rank(cfg)
+                nxt = step3_configs(ranked, tuple(cfg["phase4"]["l1_first"]), cfg["phase4"]["robust_top_k"])
+                _log(clog, f"L0-final ranking: {['-'.join(c) for c in ranked]}; step 3 runs L1 for "
+                           f"{['-'.join(c) for c in nxt] or 'nothing (top 2 already in L1)'}")
+            _log(clog, f"STEP {i} ({st}) done")
+        _log(clog, "CHAIN DONE. Next, in a new session: --stage tables, then CHECKPOINT 4b (R-51)")
+    except BaseException as e:
+        _log(clog, f"CHAIN STOPPED: {type(e).__name__}: {e}. Rerun --stage finals_chain to resume.")
+        raise
+
+
 def status(cfg: dict, stage: str) -> None:
-    """Progress of a stage from its task file and log (safe to run while the stage is running)."""
+    """Progress of a stage (or of the R-51 chain) from its task file and logs; safe while it is running.
+    Steps 1 and 3 share the L1 task file, so each counts only its own tasks."""
+    if stage == "finals_chain":
+        for st in CHAIN:
+            status(cfg, st)
+        if chain_log(cfg).exists():
+            print("chain log (last lines):\n" + "\n".join(chain_log(cfg).read_text(encoding="utf-8").splitlines()[-6:]))
+        return
     level = STAGE_LEVEL[stage]
     d = stage_dir(cfg, level)
-    n_all = len(stage_tasks(cfg, stage))
+    try:
+        tasks = stage_tasks(cfg, stage)
+    except SystemExit as e:
+        print(f"stage {stage} (level {level}): waiting ({e})")
+        return
     t = read_tasks(cfg, level)
-    lock = d / "RUNNING.lock"
-    running = lock.exists() and _pid_alive(int(lock.read_text().split()[0]))
-    print(f"stage {stage} (level {level}): {len(t)}/{n_all} tasks done ({100 * len(t) / n_all:.1f} %); "
-          f"process {'RUNNING (PID ' + lock.read_text().split()[0] + ')' if running else 'not running'}")
+    n_done = int(t["key"].isin({task_key(x) for x in tasks}).sum()) if len(t) else 0
+    pid = None
+    try:
+        pid = (d / "RUNNING.lock").read_text().split()[0]
+    except (OSError, IndexError):
+        pass
+    running = pid is not None and _pid_alive(int(pid))
+    print(f"stage {stage} (level {level}): {n_done}/{len(tasks)} tasks done ({100 * n_done / len(tasks):.1f} %); "
+          f"level {level} process {'RUNNING (PID ' + pid + ')' if running else 'not running'}")
     log = d / "progress.log"
     if log.exists():
-        print("\n".join(log.read_text(encoding="utf-8").splitlines()[-5:]))
+        print("\n".join(log.read_text(encoding="utf-8").splitlines()[-3:]))
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/phase4.yaml")
     ap.add_argument("--stage", required=True,
-                    choices=["pilot", "screen", "rescreen", "rank", "identity", "estimate", "final", "robust",
-                             "tables", "status"])
-    ap.add_argument("--of", default="screen", choices=list(STAGE_LEVEL), help="stage to report with --stage status")
+                    choices=["pilot", "screen", "rescreen", "rank", "identity", "estimate", "final", "robust_first",
+                             "robust_top2", "finals_chain", "tables", "status"])
+    ap.add_argument("--of", default="screen", choices=list(STAGE_LEVEL) + ["finals_chain"],
+                    help="stage to report with --stage status")
     args = ap.parse_args(argv)
     cfg = load_config(args.config)
     set_seeds(cfg["seed"])
@@ -652,6 +738,8 @@ def main(argv: list[str] | None = None) -> None:
         identity_test(cfg)
     elif args.stage == "estimate":
         finals_estimate(cfg)
+    elif args.stage == "finals_chain":
+        finals_chain(cfg)
     elif args.stage in STAGE_LEVEL:
         run_stage(cfg, args.stage)
     else:

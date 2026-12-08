@@ -13,7 +13,8 @@ phase4:
   final_trials: 30
   final_timeout_s: 300
   top_k: 5
-  robust_top_k: 2                 # R-49 amends R-46: L1 for the top 2 finalists + the reproduction
+  robust_top_k: 2                 # R-49 amends R-46: L1 for the top 2 finalists + the reproduction; R-51: top 2 of the L0 finals
+  l1_first: [et, level, F1]       # R-51 step 1: L1 for ET-level-F1 (screen rank 1) + the reproduction, before the L0 finals
   # R-50 (time caps) and N-2 (workers); see DECISIONS R-50, D-47
   rescreen_margin: 0.10           # re-screen capped configurations scoring <= 1.10 x the 5th-place score
   rescreen_timeout_s: 7200        # "high enough not to bind" (longest screen task so far ~ 314 s); hits are logged

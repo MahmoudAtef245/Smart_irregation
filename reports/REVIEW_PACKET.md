@@ -45,6 +45,42 @@
 
 ---
 
+## R-51: finals launched as one chained job (2026-12-08)
+
+R-51 and its implementation D-48 were committed in `1b38258` before any code changed.
+
+**Code:** new stages `robust_first`, `robust_top2`, `finals_chain`, and the L0-final ranking (`phase4_final_rank.csv`, D-48); `l1_first: [et, level, F1]` in the config. Two new tests: ranking and tie-break, refusal on an incomplete L0, step-3 selection, step-1 task list. 33 tests pass.
+
+### Estimated time per step
+- **Basis:** `phase4_finals_estimate.csv`; 30 trials, 4 workers, safety cap 524 s.
+- **Uncertainty:** ±30 %.
+- **L1 timings:** taken from L0. Purged training sets are smaller, so L1 should take slightly less.
+
+| Step | Work | Tasks | Estimate |
+|---|---|---|---|
+| 1 | L1: ET-level-F1 + reproduction | 250 | ≈ 2.1 h |
+| 2 | L0: 5 finalists + reproduction + persistence | 875 | ≈ 10.1 h |
+| 3 | L1: the L0-final top 2 minus ET | 125 per configuration | if RF (L0-final rank 2, as in the screen): ≈ 6.1 h; HGB-mono ≈ 0.7 h; XGB ≈ 0.9 h; LightGBM ≈ 0.3 h; if ET drops out of the top 2, two configurations (at most RF + XGB ≈ 7.0 h) |
+| **Total** | | | **≈ 18.3 h** if step 3 = RF; range ≈ 12.5–19.2 h |
+
+### Commands
+- **Progress** (from any PowerShell window in the project folder):
+  ```
+  .\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage status --of finals_chain
+  Get-Content data\interim\phase4\finals_chain.log -Tail 10
+  Get-Content data\interim\phase4\L1\progress.log -Tail 5 -Wait    # step 1 / step 3 (use L0 for step 2)
+  ```
+- **Resume** after a stop, crash or reboot; finished tasks and steps are skipped:
+  ```
+  .\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage finals_chain
+  ```
+- **Stop:** `Stop-Process -Id <PID shown by status>`.
+- **Output:**
+  - The job's console output goes to `data\interim\phase4\finals_chain_stdout.log`.
+  - When the chain log says `CHAIN DONE`, open a new session: `--stage tables`, then CHECKPOINT 4b.
+
+---
+
 ## Checkpoint 4a: screen + R-50 re-screen finished, top 5 proposed, finals not started (2026-12-08)
 
 D-47 approved by the member. No finals task has run. No Phase 3 file and no test_log row was read or written.

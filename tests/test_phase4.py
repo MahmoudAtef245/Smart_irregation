@@ -96,3 +96,38 @@ def test_trial_cap_hit_logged_and_rerun_supersedes(tmp_path) -> None:
     phase4.run_tasks(cfg, "L0", [t | {"trial_cap": None, "rerun": 1}])
     again = phase4.read_tasks(cfg, "L0")
     assert len(again) == 1 and again.iloc[0]["n_trials"] == 3 and again.iloc[0]["rerun"] == 1
+
+
+def test_r51_final_rank_and_step3() -> None:
+    """R-51 / D-48: L0-final ranking = mean over sectors of the per-sector seed mean (ties by screen rank);
+    incomplete L0 refuses; step 3 = the L0-final top 2 without the configuration run in L1 at step 1."""
+    fin = [("et", "level", "F1"), ("rf", "level", "F1"), ("xgb", "level", "F1")]
+    mae = {"et": 2.0, "rf": 1.0, "xgb": 1.0}            # rf and xgb tie -> rf first (better screen rank)
+    rows = [{"algo": a, "target": "level", "fs": "F1", "sector": s, "seed": seed,
+             "MAE": mae[a] + (0.5 if s == 1 else 0.0) * (seed - 42)}
+            for a in mae for s in (1, 2) for seed in (42, 43)]
+    u = pd.DataFrame(rows)
+    r = phase4.rank_final_units(u, fin, n_units=4)
+    assert list(r["algo"]) == ["rf", "xgb", "et"] and list(r["rank_L0"]) == [1, 2, 3]
+    assert np.isclose(r.loc[r["algo"] == "et", "mean_sector_MAE_L0"].iloc[0], (2.25 + 2.0) / 2)
+    try:
+        phase4.rank_final_units(u.iloc[1:], fin, n_units=4)
+        raise AssertionError("incomplete L0 must refuse")
+    except SystemExit:
+        pass
+    ranked = [(x.algo, x.target, x.fs) for x in r.itertuples()]
+    first = ("et", "level", "F1")
+    assert phase4.step3_configs(ranked, first, 2) == [("rf", "level", "F1"), ("xgb", "level", "F1")]  # ET not in top 2
+    assert phase4.step3_configs([first] + ranked[:1], first, 2) == [("rf", "level", "F1")]          # usual case
+    assert phase4.step3_configs([ranked[0], first], first, 2) == [("rf", "level", "F1")]
+
+
+def test_r51_step1_tasks() -> None:
+    """Step 1 = ET-level-F1 + the reproduction, 5 sectors x 5 seeds x 5 folds, 30 trials, safety cap, L1."""
+    t = phase4.stage_tasks(CFG, "robust_first")
+    assert len(t) == 2 * 5 * 5 * 5 and {x["level"] for x in t} == {"L1"}
+    assert {(x["algo"], x["target"], x["fs"]) for x in t} == {("et", "level", "F1"), (phase4.REPRO, "level", "F0")}
+    et = [x for x in t if x["algo"] == "et"]
+    assert all(x["trials"] == CFG["phase4"]["final_trials"] and x["timeout"] is None
+               and x["trial_cap"] == CFG["phase4"]["final_safety_cap_s"] for x in et)
+    assert len(phase4.stage_tasks(CFG, "final")) == 7 * 5 * 5 * 5

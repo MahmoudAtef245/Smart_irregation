@@ -23,7 +23,7 @@ Inputs, which are read-only and not in git, must sit in the project root:
 | 2 + 2.5: compare algorithms, Stage C | `.\.venv\Scripts\python.exe -m src.run_phase2 --config configs/phase2.yaml` (Stage A about 10 min, Stage B about 5 min, Stage C about 7 min, water check about 5 min; cached, so a re-run resumes) | `reports/tables/phase2_*` (Checkpoint 2.5: `phase2_stageC`, `phase2_water_check`, `phase2_comparison_ABC`, `phase2_phase3_list`), `reports/figures/phase2_*`, `data/processed/trackM_eng_*`, `data/processed/trackM_wtime_*`, rows `p2A-*` / `p2B-*` / `p2C-*` in `reports/results.csv` |
 | 3: final test evaluation | `.\.venv\Scripts\python.exe -m src.run_phase3 --config configs/phase3.yaml` (test run about 1 min, analysis about 2 min; the test run happens **once**: the guard refuses a second one, and re-running only regenerates tables, figures and cards from the saved files) | `data/processed/phase3_*`, `models/*-v1.0/`, `reports/tables/phase3_*`, `reports/figures/phase3_*`, rows `phase3` in `reports/test_log.csv`, `reports/REPORT.md` |
 | 4 prep: dataset version check (R-48) | `.\.venv\Scripts\python.exe -m src.data.compare_versions --config configs/dataset_versions.yaml --step manifest` then `--step download` (about 480 MB into `data/external/`, gitignored) then `--step rows` | `reports/tables/phase4_dataset_*` |
-| 4: Track R nested CV (R-42 … R-49) | `.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage <pilot / screen / final / robust / tables>`. Long stages: see "Running a long Phase 4 stage" below. Screen about 2.6 h; final L0 about 2.5–7.5 h; robust L1 (top 2 + reproduction) roughly 40 % of the final | `data/interim/phase4/<level>/` (tasks.jsonl, pred/, progress.log), `reports/tables/phase4_*`, `reports/figures/phase4_*`, rows `P4-*` in `reports/results.csv` |
+| 4: Track R nested CV (R-42 … R-49) | `.\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage <pilot / screen / rescreen / rank / finals_chain / tables>`. Long stages: see "Running a long Phase 4 stage" below. Screen about 2.6 h; final L0 about 2.5–7.5 h; robust L1 (top 2 + reproduction) roughly 40 % of the final | `data/interim/phase4/<level>/` (tasks.jsonl, pred/, progress.log), `reports/tables/phase4_*`, `reports/figures/phase4_*`, rows `P4-*` in `reports/results.csv` |
 
 Tests: `.\.venv\Scripts\python.exe -m pytest tests`. They cover the 24-h target builder, the split (order, 24-h gaps, pooled exclusion, purging) and no future data in the features.
 
@@ -45,7 +45,14 @@ Each long stage (`screen`, `final`, `robust`) is a standalone process that can b
 ```powershell
 .\.venv\Scripts\python.exe -m src.models.phase4 --config configs/phase4.yaml --stage screen
 ```
-Use `--stage final` or `--stage robust` for the later stages, only after the reviewer approves them. The window prints one line per finished task.
+Use the later stages only after the reviewer approves them. The window prints one line per finished task.
+
+**Finals (R-51): one chained job.** `--stage finals_chain` runs three steps in one process:
+1. L1: ET-level-F1 + the reproduction.
+2. L0 finals: the 5 finalists + references.
+3. L1: the rest of the L0-final top 2.
+
+Progress of all three: `--stage status --of finals_chain`. Chain log: `data\interim\phase4\finals_chain.log`. Resume = the same command; finished tasks and steps are skipped. The steps can also be run one at a time: `--stage robust_first`, `--stage final`, `--stage robust_top2`.
 
 **Check progress** from any other window, while the stage is running or after it stops:
 ```powershell

@@ -344,7 +344,7 @@ def write_tables(cfg: dict) -> None:
           "units and metrics: " + ", ".join(f"{r['level']} {max(r['max_abs_diff_' + m] for m in METRICS4):.2e}"
                                             for _, r in chk.iterrows()) + ").\n",
           "## Sectors won (better in all 5 seeds), per metric\n", df_to_markdown(wp), ""]
-    for level, title in (("L0", "L0: the paper's CV"), ("L1", "L1: purged CV (robustness, R-46 as amended by R-49: top 2 finalists + reproduction)")):
+    for level, title in (("L0", "L0: the paper's CV"), ("L1", "L1: purged CV (robustness, R-46 as amended by R-49 and R-51: ET-level-F1, the L0-final top 2 and the reproduction)")):
         if level not in levels:
             continue
         md += [f"## {title}\n", df_to_markdown(tab[tab["level"] == level].drop(columns="level")
