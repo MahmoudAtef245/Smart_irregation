@@ -48,3 +48,11 @@ Status update at Checkpoint 1 (2026-12-07): A-01 and A-04 are now *Track R only*
 | A-23 | active | **Lag-window baseline = pre-episode level** (median of [start − 3 h, start)), not the D-16 6-h trend | Extrapolating a 6-h trend 12–24 h ahead amplifies noise. A level baseline is biased by the daily moisture cycle and by drying; drying pushes the late-lag effect towards zero or below, so it makes "significantly > 0" harder (conservative for checkability) | The same clock time on the previous day as baseline (removes the daily cycle; needs a clean previous day, so fewer episodes) |
 | A-24 | active | **Response shape for hybrid v2 = one exponential decay** r0·exp(−x/T) per sector, with the pooled shape for sectors without a detectable effect (D-23) | The explore figure shows a jump that fades in 6–12 h; one exponential has 2 parameters and is stable with few episodes per lag bin | Non-parametric (binned medians, interpolated): noisier, gaps where bins have < 3 episodes |
 | A-25 | active | **"Significantly above zero"** (R-25) = the percentile-bootstrap 95 % CI of the median per-litre effect has a lower bound > 0 | Same statistic as R-20 | A one-sided test at 5 % (slightly more permissive) |
+
+## Added for P-09 (written before any refit)
+
+| ID | Status | What | Why | Alternative |
+|---|---|---|---|---|
+| A-26 | active | **Fig. 6 analogue flow rate** = 1.1 L/min in every sector, so +10 min = +11 L | The models were trained on the published `water_vol_to_24h`, which uses 1.1 L/min everywhere (D-39); the input must keep the scale it was trained on | 0.4 L/min for S5 (paper Eq. 14, p. 8): it would mix two scales in one input |
+| A-27 | active | **Fig. 6 analogue rows** = every row of the sector, scored out-of-fold (seed 42) | The paper says the scenarios were injected "into the test set" (p. 10) without defining it; under its CV every row is a test row once | One fixed refit on all rows, scored in-sample |
+| A-28 | active | **Fig. 7 analogue aggregation** = unweighted mean over sectors of the per-sector mean \|SHAP\| | The paper shows one global bar chart "aggregated over sectors" (p. 12) without saying how | Row-weighted (S3 has 1,118 rows, the others 9,531–12,676) |
