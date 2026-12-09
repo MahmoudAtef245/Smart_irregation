@@ -1,0 +1,11 @@
+model,sector,rows,params,max_abs_additivity_error
+reproduction,1,500,A-05 (xgboost defaults + monotone water),3.4332275390625e-05
+reproduction,2,500,A-05 (xgboost defaults + monotone water),3.0517578125e-05
+reproduction,3,500,A-05 (xgboost defaults + monotone water),5.340576171875e-05
+reproduction,4,500,A-05 (xgboost defaults + monotone water),6.866455078125e-05
+reproduction,5,500,A-05 (xgboost defaults + monotone water),5.340576171875e-05
+ET-level-F1,1,500,"{""n_estimators"": 500, ""max_depth"": 16, ""min_samples_leaf"": 4, ""max_features"": 0.7423888552241672}",3.481659405224491e-13
+ET-level-F1,2,500,"{""n_estimators"": 500, ""max_depth"": 15, ""min_samples_leaf"": 1, ""max_features"": 0.9084733784125194}",8.526512829121202e-13
+ET-level-F1,3,500,"{""n_estimators"": 200, ""max_depth"": 16, ""min_samples_leaf"": 1, ""max_features"": 0.9791999809421013}",5.826450433232822e-13
+ET-level-F1,4,500,"{""n_estimators"": 200, ""max_depth"": 13, ""min_samples_leaf"": 1, ""max_features"": 0.585328787389471}",3.694822225952521e-13
+ET-level-F1,5,500,"{""n_estimators"": 350, ""max_depth"": 13, ""min_samples_leaf"": 2, ""max_features"": 0.9499593851072858}",4.973799150320701e-13

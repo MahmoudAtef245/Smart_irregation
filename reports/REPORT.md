@@ -729,6 +729,8 @@ Per sector, mean ± std over 5 seeds. `*` = better than the reproduction in all 
 - **Against persistence:** on the published target (the mean of rows i to i+143 of the file, often spanning far more than 24 h), every model beats it in every sector and seed. On this row-window target persistence is a weak floor (unweighted mean MAE 5.156), the opposite of Track M.
 
 ### 11.6 Robustness under purged CV (L1)
+> **Superseded (B-02; label added under P-09, 2026-12-09).** These L1 numbers come from a purge that still lets training and test rows share target readings (BUG_LOG B-02). They are kept as recorded and not used for any claim; the strict-purge re-run (P-05 … P-08) is deferred.
+
 Δ = model − reproduction MAE, mean over 5 seeds; `mean` rows = unweighted mean over the 5 sectors; `retained` = Δ L1 / Δ L0.
 
 | configuration | sector | repro MAE L0 | MAE L0 | Δ L0 | better all 5 seeds L0 | repro MAE L1 | MAE L1 | Δ L1 | better all 5 seeds L1 | Δ L1 range over seeds | retained (Δ L1 / Δ L0) |

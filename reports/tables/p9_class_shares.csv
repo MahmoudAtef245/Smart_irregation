@@ -1,0 +1,76 @@
+sector,series,class,share_pct,n
+1,target,Danger,19.525758052670234,9531
+1,target,Stress,44.68576224950163,9531
+1,target,Optimal,35.78847969782814,9531
+1,target,Excess,0.0,9531
+1,target,Saturation,0.0,9531
+1,reproduction (out-of-fold),Danger,18.581470989403,47655
+1,reproduction (out-of-fold),Stress,44.44444444444444,47655
+1,reproduction (out-of-fold),Optimal,36.974084566152555,47655
+1,reproduction (out-of-fold),Excess,0.0,47655
+1,reproduction (out-of-fold),Saturation,0.0,47655
+1,ET-level-F1 (out-of-fold),Danger,20.78690588605603,47655
+1,ET-level-F1 (out-of-fold),Stress,41.48987514426608,47655
+1,ET-level-F1 (out-of-fold),Optimal,37.72321896967789,47655
+1,ET-level-F1 (out-of-fold),Excess,0.0,47655
+1,ET-level-F1 (out-of-fold),Saturation,0.0,47655
+2,target,Danger,60.457708106295584,11929
+2,target,Stress,14.158772738703998,11929
+2,target,Optimal,25.383519155000418,11929
+2,target,Excess,0.0,11929
+2,target,Saturation,0.0,11929
+2,reproduction (out-of-fold),Danger,59.141587727387034,59645
+2,reproduction (out-of-fold),Stress,14.237572302791515,59645
+2,reproduction (out-of-fold),Optimal,26.620839969821443,59645
+2,reproduction (out-of-fold),Excess,0.0,59645
+2,reproduction (out-of-fold),Saturation,0.0,59645
+2,ET-level-F1 (out-of-fold),Danger,61.43348143180485,59645
+2,ET-level-F1 (out-of-fold),Stress,12.13680945594769,59645
+2,ET-level-F1 (out-of-fold),Optimal,26.429709112247462,59645
+2,ET-level-F1 (out-of-fold),Excess,0.0,59645
+2,ET-level-F1 (out-of-fold),Saturation,0.0,59645
+3,target,Danger,0.0,1118
+3,target,Stress,0.7155635062611807,1118
+3,target,Optimal,55.72450805008945,1118
+3,target,Excess,23.34525939177102,1118
+3,target,Saturation,20.214669051878353,1118
+3,reproduction (out-of-fold),Danger,0.0,5590
+3,reproduction (out-of-fold),Stress,0.017889087656529516,5590
+3,reproduction (out-of-fold),Optimal,58.31842576028623,5590
+3,reproduction (out-of-fold),Excess,28.533094812164578,5590
+3,reproduction (out-of-fold),Saturation,13.130590339892665,5590
+3,ET-level-F1 (out-of-fold),Danger,0.0,5590
+3,ET-level-F1 (out-of-fold),Stress,0.0,5590
+3,ET-level-F1 (out-of-fold),Optimal,60.0,5590
+3,ET-level-F1 (out-of-fold),Excess,28.13953488372093,5590
+3,ET-level-F1 (out-of-fold),Saturation,11.86046511627907,5590
+4,target,Danger,0.0,12676
+4,target,Stress,58.14925844114863,12676
+4,target,Optimal,35.93404859577154,12676
+4,target,Excess,5.814136951719785,12676
+4,target,Saturation,0.10255601136005049,12676
+4,reproduction (out-of-fold),Danger,0.0,63380
+4,reproduction (out-of-fold),Stress,54.57399810665825,63380
+4,reproduction (out-of-fold),Optimal,40.63426948564216,63380
+4,reproduction (out-of-fold),Excess,4.777532344588198,63380
+4,reproduction (out-of-fold),Saturation,0.014200063111391607,63380
+4,ET-level-F1 (out-of-fold),Danger,0.0,63380
+4,ET-level-F1 (out-of-fold),Stress,56.73871883875039,63380
+4,ET-level-F1 (out-of-fold),Optimal,38.616282739034396,63380
+4,ET-level-F1 (out-of-fold),Excess,4.64499842221521,63380
+4,ET-level-F1 (out-of-fold),Saturation,0.0,63380
+5,target,Danger,24.39478584729981,11814
+5,target,Stress,42.974437108515325,11814
+5,target,Optimal,32.63077704418487,11814
+5,target,Excess,0.0,11814
+5,target,Saturation,0.0,11814
+5,reproduction (out-of-fold),Danger,24.94498053157271,59070
+5,reproduction (out-of-fold),Stress,43.985102420856606,59070
+5,reproduction (out-of-fold),Optimal,31.069917047570677,59070
+5,reproduction (out-of-fold),Excess,0.0,59070
+5,reproduction (out-of-fold),Saturation,0.0,59070
+5,ET-level-F1 (out-of-fold),Danger,23.24699509057051,59070
+5,ET-level-F1 (out-of-fold),Stress,43.9546300998815,59070
+5,ET-level-F1 (out-of-fold),Optimal,32.798374809547994,59070
+5,ET-level-F1 (out-of-fold),Excess,0.0,59070
+5,ET-level-F1 (out-of-fold),Saturation,0.0,59070

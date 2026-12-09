@@ -1,0 +1,24 @@
+# P-09 (2026-12-09): supervisor comparison (A) and methods-and-results document (B) from the recorded
+# Phase 4 L0 results (tag v1.1-trackR). No training or tuning; refits only where a figure needs a model (D-51).
+base_config: configs/phase4.yaml
+
+p09:
+  level: L0                        # the paper's 3-day group CV, published files, published target
+  model: [et, level, F1]           # ET-level-F1
+  int_params: [n_estimators, max_depth, min_samples_leaf]   # recorded as floats in tasks.jsonl
+  metrics: [F1_macro, Accuracy, MAE, R2, RMSE]              # Table 3 order, then RMSE
+  paper_precision: 2               # decimals printed in Table 3
+  # Fig. 6 analogue (D-51 (3), A-26, A-27)
+  sens_seed: 42
+  sens_minutes: [10, 30, 60, 120, 180]
+  sens_flow_rate: 1.1              # L/min, the published volumes (D-39)
+  identity_tol: 1.0e-6             # refit vs recorded fold predictions
+  # Fig. 7 analogue and ET feature importance (D-51 (4), A-28)
+  refit_seed: 42                   # recorded hyperparameters of seed 42 ...
+  refit_fold: 0                    # ... outer fold 0 (by position, not by score)
+  shap_rows: 500
+  shap_seed: 42
+  top_features_summary: 15
+  supervisor_dir: reports/supervisor
+  paper_dir: reports/paper
+  interim_subdir: p9

@@ -16,6 +16,8 @@
 | **SO** | **Supervisor-only.** Never in the paper |
 | **MUST** | A disclosure the paper must make whenever it uses PS numbers |
 
+> **Superseded (P-09, 2026-12-09).** P-09 replaces P-00: the methods document now uses L0 (`reports/paper/METHODS_AND_RESULTS.md`), and every L1 number below is labelled superseded (B-02, deferred).
+>
 > **On hold (B-02, 2026-12-08).** The purge check found that the L1 CV still shares target readings between training and test rows in every fold. Until the member decides how to handle it, **every L1 number below is on hold for the paper.** See `reports/BUG_LOG.md` B-02 and `reports/tables/p5_purge_check.md`.
 
 ## 1. Headline (PS)

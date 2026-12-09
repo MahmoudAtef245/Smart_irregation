@@ -1,0 +1,14 @@
+comparison,cells,count
+ET mean beats the published Table 3 value,20,14
+… of which equal at the paper's 2-decimal precision,20,1
+ET better than the reproduction in all 5 seeds (Table 3 metrics),20,18
+ET better than the reproduction in all 5 seeds (incl. RMSE),25,23
+ET mean beats the published value: F1_macro,5,1
+ET mean beats the published value: Accuracy,5,4
+ET mean beats the published value: MAE,5,5
+ET mean beats the published value: R2,5,4
+Table 3 metrics in which ET's mean beats the published value: sector 1,4,3
+Table 3 metrics in which ET's mean beats the published value: sector 2,4,1
+Table 3 metrics in which ET's mean beats the published value: sector 3,4,4
+Table 3 metrics in which ET's mean beats the published value: sector 4,4,3
+Table 3 metrics in which ET's mean beats the published value: sector 5,4,3

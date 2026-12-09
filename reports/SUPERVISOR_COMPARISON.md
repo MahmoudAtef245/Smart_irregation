@@ -1,5 +1,7 @@
 # Comparison with Adamo et al. (2026): internal report for the supervisor
 
+> **Superseded as the supervisor document by P-09 (2026-12-09):** see `reports/supervisor/COMPARISON.md` (L0, the paper's own protocol). This file is kept unchanged below as the P-00 record; its L1 numbers carry the "superseded" label (BUG_LOG B-02).
+
 **Internal: not for the paper (P-00, 2026-12-08).** The paper presents ET-level-F1 as a standalone model on this dataset and makes **no claim of improvement over Adamo et al.** Every comparison with Adamo's model lives here.
 
 - **Sources.** Every number is copied from `reports/REPORT.md` (§1, §3, §6, §11), which takes them from `reports/results.csv` and `reports/test_log.csv`. Track M numbers cite tag `v1.0-adamo-comparison`; Track R numbers cite tag `v1.1-trackR`.

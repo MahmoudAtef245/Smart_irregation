@@ -45,6 +45,88 @@
 
 ---
 
+## Checkpoint 6: P-09 supervisor documents (2026-12-09)
+
+**P-09 replaces P-00.** There are two documents for the supervisor:
+- (A) a comparison under the paper's own protocol;
+- (B) a methods-and-results document for ET-level-F1 alone, with no comparison with Adamo and no claim of improvement.
+
+The like-for-like setting is **L0**. **No new training or tuning.** No row was added to `results.csv` or `test_log.csv`. Nothing pushed.
+
+### What I did
+- **Recorded P-09 before acting** (commit `9cec4f9`):
+  - P-05 … P-08 marked "deferred by P-09; may be run later";
+  - BUG_LOG B-02 relabelled "Open, deferred; does not affect L0";
+  - D-51: refit rules fixed before any refit;
+  - A-26 … A-28: flow rate, sensitivity rows and SHAP aggregation.
+- **`src/evaluation/p09_reports.py`** (config `configs/p09_reports.yaml`).
+  - Tables come from the recorded L0 task records (tag `v1.1-trackR`). The script **asserts** that every reproduction and ET string, and every "k/5 seeds" count, equals the committed `phase4_trackR.csv`.
+  - Figures go to `reports/{paper,supervisor}/figures/` (PNG 300 dpi + PDF).
+  - Table blocks in the two documents are filled from the generated CSVs.
+- **Refits** (labelled on every figure and table):
+  - **Fig. 6 analogue:** the 5 seed-42 fold models per sector and model, out of fold. **All 50 refits reproduce the recorded fold predictions exactly** (max \|Δ\| = 0; `p9_refit_identity.csv`).
+  - **Fig. 7 analogue and ET importance:** one refit per sector on all rows. ET uses the recorded set of seed 42, fold 0; the reproduction uses A-05. TreeSHAP on 500 rows per sector. Additivity error: ≤ 8.5e-13 (ET) and ≤ 6.9e-05 (XGBoost, float32).
+- **Supporting edits:**
+  - `reports/SUPERVISOR_COMPARISON.md` points to the new document.
+  - REPORT §11.6 and PAPER_EVIDENCE: L1 numbers labelled "superseded" (see the deviations below).
+  - README: phase 6 command.
+
+### Commands
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation.p09_reports --config configs/p09_reports.yaml --stage all
+```
+- `--stage tables`, `figures` and `docs` each take seconds and re-run no model.
+- `--stage refit` re-runs the labelled refits. It took **about 23 min** on this laptop, under the 30-min warning line (rule 9): sensitivity about 5 min, SHAP about 18 min (file timestamps 07:53 → 08:15).
+
+### Key results (from `reports/tables/p9_*`)
+- **ET vs Table 3 (indicative).** ET's 5-seed mean beats the published value in **14 of 20** cells: MAE 5/5, accuracy 4/5, R² 4/5, **F1-macro 1/5**. One win (S5 R²) is equal at the paper's 2-decimal precision.
+  - Not beaten: F1-macro in S1, S2, S4 and S5; accuracy in S2; R² in S2.
+- **ET vs our reproduction** (paired, all 5 seeds): better in 18 of the 20 Table 3 cells and in 23 of 25 with RMSE. Not in S2 F1-macro (2/5 seeds) or S5 R² (4/5 seeds).
+- **ET, L0** (unweighted over sectors, mean ± std over 5 seeds): MAE 1.353 ± 0.082 % VWC, R² 0.952 ± 0.006.
+
+### Files and figures
+- **A:**
+  - `reports/supervisor/COMPARISON.md`;
+  - figures `A_table3_side_by_side`, `A_fig5_side_by_side`, `A_fig6_side_by_side`, `A_fig7_side_by_side`.
+- **B:**
+  - `reports/paper/METHODS_AND_RESULTS.md` and `reports/paper/FIGURE_MAP.md`;
+  - figures `fig4_dataset_soil_moisture`, `fig5_class_distribution`, `fig6_sensitivity`, `fig7_shap_global`, `figS1_et_shap_summary`, `figS2_et_feature_importance`, `figS3_et_pred_vs_target`, `figS4_et_metrics_per_sector`.
+- **Tables:** `p9_comparison.{csv,md}`, `p9_summary.csv`, `p9_et_l0.{csv,md}`, `p9_et_hyperparams_l0.csv`, `p9_class_shares.csv`, `p9_sensitivity_boxstats.csv`, `p9_refit_identity.csv`, `p9_shap_global.csv`, `p9_shap_by_sector.csv`, `p9_et_mdi.csv`, `p9_shap_additivity.csv`.
+- **Data:** `data/processed/p9_shap_{et,repro}.csv`.
+- **Not reproduced:** Figs. 8–11, because they need the optimisation model. Figs. 1–3 are illustrations and photos.
+
+### P-05 … P-08: what exists for a later re-run
+- **Committed** (commit `055bb89`): the B-02 purge check (`src/evaluation/purge_check.py`, `reports/tables/p5_purge_check{.csv,.md,_by_sector.csv}`). It measures the overlap of training and test windows in all 125 L1 outer folds.
+- **Not started:**
+  - the strict-purge rule and its unit test;
+  - fold sizes under it;
+  - a low-data rule;
+  - a runtime estimate;
+  - the Track M overlap check.
+- **The text of P-05 … P-08 was never recorded in this repository**, so DECISIONS lists them by their place in P-09 only. Please send the text if it should be filed.
+
+### Deviations and new assumptions
+- A-26: 1.1 L/min in every sector for the Fig. 6 scenarios (the published volumes).
+- A-27: sensitivity rows = all rows, out of fold.
+- A-28: SHAP aggregation = unweighted mean over sectors.
+- **"Superseded" label on L1.** P-09 says the old L1 numbers "keep their 'superseded' label", but no such label existed: they were marked "on hold" in PAPER_EVIDENCE only. I added "superseded (B-02)" to REPORT §11.6, PAPER_EVIDENCE and the old SUPERVISOR_COMPARISON header. The numbers themselves are unchanged.
+- **"Dataset identical to the version the paper used".** What we can verify is that our files are byte-identical to the record version the paper cites (V1, the only version then; D-45, P-04). COMPARISON §3 note 1 also lists the three facts suggesting the paper's training data differed from these files (S3 end date vs Fig. 4, class mix vs Fig. 5, the authors' code). I did not drop that caveat.
+
+### What looks suspicious
+1. **ET's SHAP is led by calendar features**: doy_sin, quarter, doy_cos (Fig. 7 analogue). Under random 3-day blocks, these let the model interpolate between neighbouring training dates. This is a likely mechanism for part of the L0 optimism. It is stated in both documents.
+2. **ET's water response is non-monotone.** 38–54 % of rows in S3 and 42–54 % in S4 have a negative predicted gain, with a median of about 0. ET as fitted is not decision-usable there. This is stated in both documents.
+3. **Plateaus in the out-of-fold predictions** (S1, S2, S5) sit at rows just before file gaps or the season end, where the 144-row window jumps into a drier period.
+
+### Open questions for the reviewer
+1. Document B shows **persistence as a reference row**, phrased as "not a claim about the model", with no wording about beating it. Keep it or remove it?
+2. Document B includes the P-01 qualitative sentence about the fixed 24-h target (limitation 4). Keep it under P-09?
+3. Should P-05 … P-08 be filed with their full text now (see above)?
+
+### Plan
+Stop here. Nothing further until "continue".
+
+---
+
 ## Phase 4 closed: R-58 … R-60 applied, tag `v1.1-trackR` (2026-12-08)
 
 Checkpoint 4c passed. Wording only. No model was trained, tuned or re-run, and the test log is unchanged.
