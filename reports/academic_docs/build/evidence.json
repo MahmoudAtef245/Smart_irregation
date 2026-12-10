@@ -1,0 +1,3031 @@
+{
+ "cmp": [
+  {
+   "sector": 1,
+   "metric": "F1_macro",
+   "published": 0.97,
+   "et_mean": 0.959152490059143,
+   "et_sd": 0.0050927018171477755,
+   "et_seed_min": 0.9510625368215437,
+   "et_seed_max": 0.9633627461501402,
+   "abs_diff": -0.01100000000000001,
+   "rel_diff_pct": -1.134020618556702,
+   "et_better": false,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 1,
+   "metric": "Accuracy",
+   "published": 0.95,
+   "et_mean": 0.9617706334717935,
+   "et_sd": 0.004245556271857016,
+   "et_seed_min": 0.9550150104871173,
+   "et_seed_max": 0.9654493381698099,
+   "abs_diff": 0.01200000000000001,
+   "rel_diff_pct": 1.2631578947368434,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 1,
+   "metric": "MAE",
+   "published": 1.71,
+   "et_mean": 0.7999213070052369,
+   "et_sd": 0.10257240055665245,
+   "et_seed_min": 0.7167653651656753,
+   "et_seed_max": 0.9788548983972122,
+   "abs_diff": -0.9099999999999999,
+   "rel_diff_pct": -53.21637426900584,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 1,
+   "metric": "R2",
+   "published": 0.89,
+   "et_mean": 0.9787598682609546,
+   "et_sd": 0.002870699098150246,
+   "et_seed_min": 0.9744854328428054,
+   "et_seed_max": 0.9817120237175152,
+   "abs_diff": 0.08899999999999997,
+   "rel_diff_pct": 9.999999999999996,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 1,
+   "metric": "RMSE",
+   "published": null,
+   "et_mean": 1.847596620576826,
+   "et_sd": 0.15616733998822274,
+   "et_seed_min": 1.681641894117364,
+   "et_seed_max": 2.104883777381515,
+   "abs_diff": null,
+   "rel_diff_pct": null,
+   "et_better": null,
+   "equal_at_2dp": null,
+   "published_within_seed_range": null
+  },
+  {
+   "sector": 2,
+   "metric": "F1_macro",
+   "published": 0.97,
+   "et_mean": 0.8921546712235283,
+   "et_sd": 0.013699645208620763,
+   "et_seed_min": 0.8817539146370749,
+   "et_seed_max": 0.9158517736539148,
+   "abs_diff": -0.07799999999999996,
+   "rel_diff_pct": -8.041237113402058,
+   "et_better": false,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 2,
+   "metric": "Accuracy",
+   "published": 0.96,
+   "et_mean": 0.952767782129663,
+   "et_sd": 0.0035073590848718,
+   "et_seed_min": 0.9502379588217791,
+   "et_seed_max": 0.9584993879863195,
+   "abs_diff": -0.007000000000000006,
+   "rel_diff_pct": -0.7291666666666674,
+   "et_better": false,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 2,
+   "metric": "MAE",
+   "published": 0.6,
+   "et_mean": 0.5145936729079967,
+   "et_sd": 0.011161087386544226,
+   "et_seed_min": 0.5033427023319977,
+   "et_seed_max": 0.532077899162923,
+   "abs_diff": -0.08499999999999996,
+   "rel_diff_pct": -14.16666666666666,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 2,
+   "metric": "R2",
+   "published": 0.99,
+   "et_mean": 0.9840094927300521,
+   "et_sd": 0.0007843981840384487,
+   "et_seed_min": 0.9831741298998354,
+   "et_seed_max": 0.9850662779939136,
+   "abs_diff": -0.006000000000000005,
+   "rel_diff_pct": -0.6060606060606066,
+   "et_better": false,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 2,
+   "metric": "RMSE",
+   "published": null,
+   "et_mean": 1.3159879598354334,
+   "et_sd": 0.03052719496397531,
+   "et_seed_min": 1.2929325490930244,
+   "et_seed_max": 1.362382073981308,
+   "abs_diff": null,
+   "rel_diff_pct": null,
+   "et_better": null,
+   "equal_at_2dp": null,
+   "published_within_seed_range": null
+  },
+  {
+   "sector": 3,
+   "metric": "F1_macro",
+   "published": 0.66,
+   "et_mean": 0.7251330498267574,
+   "et_sd": 0.019514449454835953,
+   "et_seed_min": 0.7141712172465359,
+   "et_seed_max": 0.7596624366219313,
+   "abs_diff": 0.06499999999999995,
+   "rel_diff_pct": 9.84848484848484,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 3,
+   "metric": "Accuracy",
+   "published": 0.76,
+   "et_mean": 0.8296827868235578,
+   "et_sd": 0.01964546089363022,
+   "et_seed_min": 0.8179288829654429,
+   "et_seed_max": 0.8643811659337555,
+   "abs_diff": 0.06999999999999995,
+   "rel_diff_pct": 9.210526315789467,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 3,
+   "metric": "MAE",
+   "published": 3.69,
+   "et_mean": 2.763629291754705,
+   "et_sd": 0.16494977793082768,
+   "et_seed_min": 2.470423505011002,
+   "et_seed_max": 2.8675365779512676,
+   "abs_diff": -0.9260000000000002,
+   "rel_diff_pct": -25.09485094850949,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 3,
+   "metric": "R2",
+   "published": 0.65,
+   "et_mean": 0.8670317577129764,
+   "et_sd": 0.020239850320117138,
+   "et_seed_min": 0.8535717430880668,
+   "et_seed_max": 0.9027094363338023,
+   "abs_diff": 0.21699999999999997,
+   "rel_diff_pct": 33.38461538461538,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 3,
+   "metric": "RMSE",
+   "published": null,
+   "et_mean": 3.48047643196024,
+   "et_sd": 0.1956093721389271,
+   "et_seed_min": 3.1319196433966336,
+   "et_seed_max": 3.5911975730563066,
+   "abs_diff": null,
+   "rel_diff_pct": null,
+   "et_better": null,
+   "equal_at_2dp": null,
+   "published_within_seed_range": null
+  },
+  {
+   "sector": 4,
+   "metric": "F1_macro",
+   "published": 0.92,
+   "et_mean": 0.8156183548676033,
+   "et_sd": 0.005444449490040002,
+   "et_seed_min": 0.8072038943422288,
+   "et_seed_max": 0.8220572194498246,
+   "abs_diff": -0.10400000000000009,
+   "rel_diff_pct": -11.304347826086966,
+   "et_better": false,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 4,
+   "metric": "Accuracy",
+   "published": 0.87,
+   "et_mean": 0.9052054162125678,
+   "et_sd": 0.004800583259943043,
+   "et_seed_min": 0.8971607807115234,
+   "et_seed_max": 0.9089183839858921,
+   "abs_diff": 0.03500000000000003,
+   "rel_diff_pct": 4.02298850574713,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 4,
+   "metric": "MAE",
+   "published": 2.07,
+   "et_mean": 1.317604284157035,
+   "et_sd": 0.06782981433886374,
+   "et_seed_min": 1.2504826706327772,
+   "et_seed_max": 1.4135660090094904,
+   "abs_diff": -0.7519999999999998,
+   "rel_diff_pct": -36.32850241545893,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 4,
+   "metric": "R2",
+   "published": 0.92,
+   "et_mean": 0.9458763229990007,
+   "et_sd": 0.0036225043335504194,
+   "et_seed_min": 0.9418178728284875,
+   "et_seed_max": 0.9514555963909169,
+   "abs_diff": 0.025999999999999912,
+   "rel_diff_pct": 2.8260869565217295,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 4,
+   "metric": "RMSE",
+   "published": null,
+   "et_mean": 2.2722015532210618,
+   "et_sd": 0.04641886536744534,
+   "et_seed_min": 2.2349542377550553,
+   "et_seed_max": 2.3393894686217407,
+   "abs_diff": null,
+   "rel_diff_pct": null,
+   "et_better": null,
+   "equal_at_2dp": null,
+   "published_within_seed_range": null
+  },
+  {
+   "sector": 5,
+   "metric": "F1_macro",
+   "published": 0.98,
+   "et_mean": 0.9735734191951491,
+   "et_sd": 0.0046340810597554835,
+   "et_seed_min": 0.967312393112078,
+   "et_seed_max": 0.9789843936609595,
+   "abs_diff": -0.006000000000000005,
+   "rel_diff_pct": -0.6122448979591842,
+   "et_better": false,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 5,
+   "metric": "Accuracy",
+   "published": 0.95,
+   "et_mean": 0.9720845615230083,
+   "et_sd": 0.004176521912948021,
+   "et_seed_min": 0.9671486439733247,
+   "et_seed_max": 0.977310775111617,
+   "abs_diff": 0.02200000000000002,
+   "rel_diff_pct": 2.315789473684213,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 5,
+   "metric": "MAE",
+   "published": 2.08,
+   "et_mean": 1.3694670644697102,
+   "et_sd": 0.16507462973978007,
+   "et_seed_min": 1.1715581988526662,
+   "et_seed_max": 1.5732998462169756,
+   "abs_diff": -0.7110000000000001,
+   "rel_diff_pct": -34.18269230769231,
+   "et_better": true,
+   "equal_at_2dp": false,
+   "published_within_seed_range": false
+  },
+  {
+   "sector": 5,
+   "metric": "R2",
+   "published": 0.98,
+   "et_mean": 0.9840332863753389,
+   "et_sd": 0.006833252178257806,
+   "et_seed_min": 0.9753751481781819,
+   "et_seed_max": 0.9915895222984702,
+   "abs_diff": 0.0040000000000000036,
+   "rel_diff_pct": 0.40816326530612285,
+   "et_better": true,
+   "equal_at_2dp": true,
+   "published_within_seed_range": true
+  },
+  {
+   "sector": 5,
+   "metric": "RMSE",
+   "published": null,
+   "et_mean": 2.4048761174976265,
+   "et_sd": 0.25312526396237844,
+   "et_seed_min": 2.089111139640346,
+   "et_seed_max": 2.7319225030565812,
+   "abs_diff": null,
+   "rel_diff_pct": null,
+   "et_better": null,
+   "equal_at_2dp": null,
+   "published_within_seed_range": null
+  }
+ ],
+ "extra": [
+  {
+   "sector": 1,
+   "max_abs_err_mean": 10.548085691308511,
+   "max_abs_err_std": 0.3723591189155602,
+   "bias_mean": -0.05491087398554367,
+   "bias_std": 0.09372493566300309
+  },
+  {
+   "sector": 2,
+   "max_abs_err_mean": 7.719494708660314,
+   "max_abs_err_std": 0.15356952110456834,
+   "bias_mean": 0.12954613647628516,
+   "bias_std": 0.006421553431347544
+  },
+  {
+   "sector": 3,
+   "max_abs_err_mean": 8.205396575384734,
+   "max_abs_err_std": 0.6227056109602367,
+   "bias_mean": -0.3726564044150484,
+   "bias_std": 0.19939141784948541
+  },
+  {
+   "sector": 4,
+   "max_abs_err_mean": 11.190943707773908,
+   "max_abs_err_std": 0.2948887374901638,
+   "bias_mean": 0.08029225725840174,
+   "bias_std": 0.025076842127859877
+  },
+  {
+   "sector": 5,
+   "max_abs_err_mean": 13.275406899742293,
+   "max_abs_err_std": 0.6884518556224111,
+   "bias_mean": 0.5247447553962765,
+   "bias_std": 0.16650324635814398
+  }
+ ],
+ "overall": {
+  "F1_macro": {
+   "mean": 0.8731263970344362,
+   "std": 0.004962147080782961,
+   "min": 0.8678006212554639,
+   "max": 0.879892049662686
+  },
+  "Accuracy": {
+   "mean": 0.924302236032118,
+   "std": 0.005283080682339116,
+   "min": 0.9193725574712392,
+   "max": 0.9332595244045707
+  },
+  "MAE": {
+   "mean": 1.3530431240589367,
+   "std": 0.08223797185305227,
+   "min": 1.2261692863706979,
+   "max": 1.4236823922743738
+  },
+  "R2": {
+   "mean": 0.9519421456156646,
+   "std": 0.005613127085776632,
+   "min": 0.9477506418521708,
+   "max": 0.9612017180608928
+  },
+  "RMSE": {
+   "mean": 2.2642277366182375,
+   "std": 0.10570869922076419,
+   "min": 2.0942278642807612,
+   "max": 2.3431203618451195
+  },
+  "max_abs_err": {
+   "mean": 10.187865516573954,
+   "std": 0.22365392759666797,
+   "min": 9.830266673266456,
+   "max": 10.359010359479313
+  },
+  "bias": {
+   "mean": 0.06140317414607427,
+   "std": 0.03031594548343898,
+   "min": 0.028748979922689755,
+   "max": 0.09627714346892569
+  }
+ },
+ "fold0": [
+  {
+   "sector": 1,
+   "train_rows": 7597,
+   "test_rows": 1934,
+   "n_estimators": 500.0,
+   "max_depth": 16.0,
+   "min_samples_leaf": 4.0,
+   "max_features": 0.7423888552241672
+  },
+  {
+   "sector": 2,
+   "train_rows": 9656,
+   "test_rows": 2273,
+   "n_estimators": 500.0,
+   "max_depth": 15.0,
+   "min_samples_leaf": 1.0,
+   "max_features": 0.9084733784125194
+  },
+  {
+   "sector": 3,
+   "train_rows": 877,
+   "test_rows": 241,
+   "n_estimators": 200.0,
+   "max_depth": 16.0,
+   "min_samples_leaf": 1.0,
+   "max_features": 0.9791999809421013
+  },
+  {
+   "sector": 4,
+   "train_rows": 10287,
+   "test_rows": 2389,
+   "n_estimators": 200.0,
+   "max_depth": 13.0,
+   "min_samples_leaf": 1.0,
+   "max_features": 0.585328787389471
+  },
+  {
+   "sector": 5,
+   "train_rows": 9544,
+   "test_rows": 2270,
+   "n_estimators": 350.0,
+   "max_depth": 13.0,
+   "min_samples_leaf": 2.0,
+   "max_features": 0.9499593851072858
+  }
+ ],
+ "fold_sizes": [
+  {
+   "sector": 1,
+   "train_rows_min": 7582,
+   "train_rows_max": 7715,
+   "test_rows_min": 1816,
+   "test_rows_max": 1949
+  },
+  {
+   "sector": 2,
+   "train_rows_min": 9283,
+   "train_rows_max": 9718,
+   "test_rows_min": 2211,
+   "test_rows_max": 2646
+  },
+  {
+   "sector": 3,
+   "train_rows_min": 877,
+   "train_rows_max": 917,
+   "test_rows_min": 201,
+   "test_rows_max": 241
+  },
+  {
+   "sector": 4,
+   "train_rows_min": 9787,
+   "train_rows_max": 10287,
+   "test_rows_min": 2389,
+   "test_rows_max": 2889
+  },
+  {
+   "sector": 5,
+   "train_rows_min": 9161,
+   "train_rows_max": 9674,
+   "test_rows_min": 2140,
+   "test_rows_max": 2653
+  }
+ ],
+ "hyper": [
+  {
+   "sector": 1,
+   "outer folds": 25,
+   "trials per fold (min-max)": "30-30",
+   "n_estimators": "300 [100, 500]",
+   "max_depth": "14 [10, 16]",
+   "min_samples_leaf": "2 [1, 13]",
+   "max_features": "0.86 [0.35, 1.00]"
+  },
+  {
+   "sector": 2,
+   "outer folds": 25,
+   "trials per fold (min-max)": "30-30",
+   "n_estimators": "300 [100, 500]",
+   "max_depth": "12 [8, 16]",
+   "min_samples_leaf": "1 [1, 4]",
+   "max_features": "0.92 [0.50, 1.00]"
+  },
+  {
+   "sector": 3,
+   "outer folds": 25,
+   "trials per fold (min-max)": "30-30",
+   "n_estimators": "200 [100, 400]",
+   "max_depth": "12 [8, 16]",
+   "min_samples_leaf": "1 [1, 3]",
+   "max_features": "0.96 [0.77, 1.00]"
+  },
+  {
+   "sector": 4,
+   "outer folds": 25,
+   "trials per fold (min-max)": "30-30",
+   "n_estimators": "250 [100, 500]",
+   "max_depth": "14 [7, 16]",
+   "min_samples_leaf": "2 [1, 4]",
+   "max_features": "0.79 [0.34, 0.99]"
+  },
+  {
+   "sector": 5,
+   "outer folds": 25,
+   "trials per fold (min-max)": "30-30",
+   "n_estimators": "250 [100, 500]",
+   "max_depth": "13 [7, 16]",
+   "min_samples_leaf": "1 [1, 8]",
+   "max_features": "0.82 [0.36, 0.96]"
+  }
+ ],
+ "class_shares": [
+  {
+   "sector": 1,
+   "series": "target",
+   "class": "Danger",
+   "share_pct": 19.525758052670234,
+   "n": 9531
+  },
+  {
+   "sector": 1,
+   "series": "target",
+   "class": "Stress",
+   "share_pct": 44.68576224950163,
+   "n": 9531
+  },
+  {
+   "sector": 1,
+   "series": "target",
+   "class": "Optimal",
+   "share_pct": 35.78847969782814,
+   "n": 9531
+  },
+  {
+   "sector": 1,
+   "series": "target",
+   "class": "Excess",
+   "share_pct": 0.0,
+   "n": 9531
+  },
+  {
+   "sector": 1,
+   "series": "target",
+   "class": "Saturation",
+   "share_pct": 0.0,
+   "n": 9531
+  },
+  {
+   "sector": 1,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Danger",
+   "share_pct": 20.78690588605603,
+   "n": 47655
+  },
+  {
+   "sector": 1,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Stress",
+   "share_pct": 41.48987514426608,
+   "n": 47655
+  },
+  {
+   "sector": 1,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Optimal",
+   "share_pct": 37.72321896967789,
+   "n": 47655
+  },
+  {
+   "sector": 1,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Excess",
+   "share_pct": 0.0,
+   "n": 47655
+  },
+  {
+   "sector": 1,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Saturation",
+   "share_pct": 0.0,
+   "n": 47655
+  },
+  {
+   "sector": 2,
+   "series": "target",
+   "class": "Danger",
+   "share_pct": 60.457708106295584,
+   "n": 11929
+  },
+  {
+   "sector": 2,
+   "series": "target",
+   "class": "Stress",
+   "share_pct": 14.158772738703998,
+   "n": 11929
+  },
+  {
+   "sector": 2,
+   "series": "target",
+   "class": "Optimal",
+   "share_pct": 25.383519155000418,
+   "n": 11929
+  },
+  {
+   "sector": 2,
+   "series": "target",
+   "class": "Excess",
+   "share_pct": 0.0,
+   "n": 11929
+  },
+  {
+   "sector": 2,
+   "series": "target",
+   "class": "Saturation",
+   "share_pct": 0.0,
+   "n": 11929
+  },
+  {
+   "sector": 2,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Danger",
+   "share_pct": 61.43348143180485,
+   "n": 59645
+  },
+  {
+   "sector": 2,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Stress",
+   "share_pct": 12.13680945594769,
+   "n": 59645
+  },
+  {
+   "sector": 2,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Optimal",
+   "share_pct": 26.429709112247462,
+   "n": 59645
+  },
+  {
+   "sector": 2,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Excess",
+   "share_pct": 0.0,
+   "n": 59645
+  },
+  {
+   "sector": 2,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Saturation",
+   "share_pct": 0.0,
+   "n": 59645
+  },
+  {
+   "sector": 3,
+   "series": "target",
+   "class": "Danger",
+   "share_pct": 0.0,
+   "n": 1118
+  },
+  {
+   "sector": 3,
+   "series": "target",
+   "class": "Stress",
+   "share_pct": 0.7155635062611807,
+   "n": 1118
+  },
+  {
+   "sector": 3,
+   "series": "target",
+   "class": "Optimal",
+   "share_pct": 55.72450805008945,
+   "n": 1118
+  },
+  {
+   "sector": 3,
+   "series": "target",
+   "class": "Excess",
+   "share_pct": 23.34525939177102,
+   "n": 1118
+  },
+  {
+   "sector": 3,
+   "series": "target",
+   "class": "Saturation",
+   "share_pct": 20.214669051878353,
+   "n": 1118
+  },
+  {
+   "sector": 3,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Danger",
+   "share_pct": 0.0,
+   "n": 5590
+  },
+  {
+   "sector": 3,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Stress",
+   "share_pct": 0.0,
+   "n": 5590
+  },
+  {
+   "sector": 3,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Optimal",
+   "share_pct": 60.0,
+   "n": 5590
+  },
+  {
+   "sector": 3,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Excess",
+   "share_pct": 28.13953488372093,
+   "n": 5590
+  },
+  {
+   "sector": 3,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Saturation",
+   "share_pct": 11.86046511627907,
+   "n": 5590
+  },
+  {
+   "sector": 4,
+   "series": "target",
+   "class": "Danger",
+   "share_pct": 0.0,
+   "n": 12676
+  },
+  {
+   "sector": 4,
+   "series": "target",
+   "class": "Stress",
+   "share_pct": 58.14925844114863,
+   "n": 12676
+  },
+  {
+   "sector": 4,
+   "series": "target",
+   "class": "Optimal",
+   "share_pct": 35.93404859577154,
+   "n": 12676
+  },
+  {
+   "sector": 4,
+   "series": "target",
+   "class": "Excess",
+   "share_pct": 5.814136951719785,
+   "n": 12676
+  },
+  {
+   "sector": 4,
+   "series": "target",
+   "class": "Saturation",
+   "share_pct": 0.10255601136005049,
+   "n": 12676
+  },
+  {
+   "sector": 4,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Danger",
+   "share_pct": 0.0,
+   "n": 63380
+  },
+  {
+   "sector": 4,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Stress",
+   "share_pct": 56.73871883875039,
+   "n": 63380
+  },
+  {
+   "sector": 4,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Optimal",
+   "share_pct": 38.616282739034396,
+   "n": 63380
+  },
+  {
+   "sector": 4,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Excess",
+   "share_pct": 4.64499842221521,
+   "n": 63380
+  },
+  {
+   "sector": 4,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Saturation",
+   "share_pct": 0.0,
+   "n": 63380
+  },
+  {
+   "sector": 5,
+   "series": "target",
+   "class": "Danger",
+   "share_pct": 24.39478584729981,
+   "n": 11814
+  },
+  {
+   "sector": 5,
+   "series": "target",
+   "class": "Stress",
+   "share_pct": 42.974437108515325,
+   "n": 11814
+  },
+  {
+   "sector": 5,
+   "series": "target",
+   "class": "Optimal",
+   "share_pct": 32.63077704418487,
+   "n": 11814
+  },
+  {
+   "sector": 5,
+   "series": "target",
+   "class": "Excess",
+   "share_pct": 0.0,
+   "n": 11814
+  },
+  {
+   "sector": 5,
+   "series": "target",
+   "class": "Saturation",
+   "share_pct": 0.0,
+   "n": 11814
+  },
+  {
+   "sector": 5,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Danger",
+   "share_pct": 23.24699509057051,
+   "n": 59070
+  },
+  {
+   "sector": 5,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Stress",
+   "share_pct": 43.9546300998815,
+   "n": 59070
+  },
+  {
+   "sector": 5,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Optimal",
+   "share_pct": 32.798374809547994,
+   "n": 59070
+  },
+  {
+   "sector": 5,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Excess",
+   "share_pct": 0.0,
+   "n": 59070
+  },
+  {
+   "sector": 5,
+   "series": "ET-level-F1 (out-of-fold)",
+   "class": "Saturation",
+   "share_pct": 0.0,
+   "n": 59070
+  }
+ ],
+ "sens": [
+  {
+   "sector": 1,
+   "model": "ET-level-F1",
+   "minutes": 10,
+   "added_litres": 11.0,
+   "n": 9531,
+   "mean": 0.4121227486012348,
+   "q1": 0.014340751695542053,
+   "median": 0.4338941190029786,
+   "q3": 0.6381735411705787,
+   "whislo": -0.20363008391203863,
+   "whishi": 1.2785221920093122,
+   "min": -0.20363008391203863,
+   "max": 1.2785221920093122,
+   "share_negative_pct": 13.828559437624593,
+   "share_zero_pct": 1.689224635400273
+  },
+  {
+   "sector": 1,
+   "model": "ET-level-F1",
+   "minutes": 30,
+   "added_litres": 33.0,
+   "n": 9531,
+   "mean": 0.9579094463259106,
+   "q1": 0.0354446558571162,
+   "median": 0.9172653973053109,
+   "q3": 1.451040271715991,
+   "whislo": -0.5048783827759848,
+   "whishi": 2.983553407660036,
+   "min": -0.5048783827759848,
+   "max": 2.983553407660036,
+   "share_negative_pct": 16.07386423250446,
+   "share_zero_pct": 0.608540551883328
+  },
+  {
+   "sector": 1,
+   "model": "ET-level-F1",
+   "minutes": 60,
+   "added_litres": 66.0,
+   "n": 9531,
+   "mean": 1.587522076449728,
+   "q1": 0.06374583939636835,
+   "median": 1.887821488668191,
+   "q3": 2.5743692297783394,
+   "whislo": -0.6420375507710645,
+   "whishi": 4.438849178066398,
+   "min": -0.6420375507710645,
+   "max": 4.438849178066398,
+   "share_negative_pct": 16.07386423250446,
+   "share_zero_pct": 0.598048473402581
+  },
+  {
+   "sector": 1,
+   "model": "ET-level-F1",
+   "minutes": 120,
+   "added_litres": 132.0,
+   "n": 9531,
+   "mean": 2.5208881611929823,
+   "q1": 0.10043356746471233,
+   "median": 2.9141486744313454,
+   "q3": 4.041087275021335,
+   "whislo": -0.7947560952976715,
+   "whishi": 6.2633745256854425,
+   "min": -0.7947560952976715,
+   "max": 6.2633745256854425,
+   "share_negative_pct": 16.094848389465955,
+   "share_zero_pct": 0.598048473402581
+  },
+  {
+   "sector": 1,
+   "model": "ET-level-F1",
+   "minutes": 180,
+   "added_litres": 198.00000000000003,
+   "n": 9531,
+   "mean": 3.0736514564327013,
+   "q1": 0.11338743074779956,
+   "median": 3.6794551109592106,
+   "q3": 4.730391902000422,
+   "whislo": -0.7460911036071423,
+   "whishi": 6.923998557302916,
+   "min": -0.7460911036071423,
+   "max": 6.923998557302916,
+   "share_negative_pct": 17.343405728674853,
+   "share_zero_pct": 0.598048473402581
+  },
+  {
+   "sector": 2,
+   "model": "ET-level-F1",
+   "minutes": 10,
+   "added_litres": 11.0,
+   "n": 11929,
+   "mean": 0.191571816430034,
+   "q1": 0.03158374941153852,
+   "median": 0.1977951037597787,
+   "q3": 0.24579034308587921,
+   "whislo": -0.18276182875097646,
+   "whishi": 0.5564825650732708,
+   "min": -0.18276182875097646,
+   "max": 0.691296369194486,
+   "share_negative_pct": 13.354011233129349,
+   "share_zero_pct": 1.5927571464498282
+  },
+  {
+   "sector": 2,
+   "model": "ET-level-F1",
+   "minutes": 30,
+   "added_litres": 33.0,
+   "n": 11929,
+   "mean": 0.5248697631789017,
+   "q1": 0.09296164900261772,
+   "median": 0.6098411509255719,
+   "q3": 0.8600448737483521,
+   "whislo": -0.48331651796092245,
+   "whishi": 1.2397404525443925,
+   "min": -0.48331651796092245,
+   "max": 1.2397404525443925,
+   "share_negative_pct": 16.13714477324168,
+   "share_zero_pct": 0.40238075278732505
+  },
+  {
+   "sector": 2,
+   "model": "ET-level-F1",
+   "minutes": 60,
+   "added_litres": 66.0,
+   "n": 11929,
+   "mean": 0.9425989178961519,
+   "q1": 0.16249698594428708,
+   "median": 1.0744248541561152,
+   "q3": 1.4998198767987958,
+   "whislo": -0.8368877374879631,
+   "whishi": 2.1461312602318436,
+   "min": -0.8368877374879631,
+   "max": 2.1461312602318436,
+   "share_negative_pct": 18.09875094307989,
+   "share_zero_pct": 0.23472210579260624
+  },
+  {
+   "sector": 2,
+   "model": "ET-level-F1",
+   "minutes": 120,
+   "added_litres": 132.0,
+   "n": 11929,
+   "mean": 1.2151957005899288,
+   "q1": 0.23333486773456258,
+   "median": 1.3816270444438263,
+   "q3": 2.0520716487699655,
+   "whislo": -1.3253650340634024,
+   "whishi": 3.008058134579212,
+   "min": -1.3253650340634024,
+   "max": 3.008058134579212,
+   "share_negative_pct": 19.473551848436582,
+   "share_zero_pct": 0.22633917344287033
+  },
+  {
+   "sector": 2,
+   "model": "ET-level-F1",
+   "minutes": 180,
+   "added_litres": 198.00000000000003,
+   "n": 11929,
+   "mean": 1.2630073605394654,
+   "q1": 0.22567475703515782,
+   "median": 1.4833840035460248,
+   "q3": 2.212391591591768,
+   "whislo": -2.350985402500939,
+   "whishi": 3.130009224515458,
+   "min": -2.350985402500939,
+   "max": 3.130009224515458,
+   "share_negative_pct": 21.267499371280074,
+   "share_zero_pct": 0.22633917344287033
+  },
+  {
+   "sector": 3,
+   "model": "ET-level-F1",
+   "minutes": 10,
+   "added_litres": 11.0,
+   "n": 1118,
+   "mean": -0.06691747744328176,
+   "q1": -0.19140391619987085,
+   "median": -0.008387070529671803,
+   "q3": 0.14866890608095673,
+   "whislo": -0.6970655451435022,
+   "whishi": 0.6564376271339398,
+   "min": -1.6936879016817699,
+   "max": 1.6556377234308712,
+   "share_negative_pct": 53.7567084078712,
+   "share_zero_pct": 2.146690518783542
+  },
+  {
+   "sector": 3,
+   "model": "ET-level-F1",
+   "minutes": 30,
+   "added_litres": 33.0,
+   "n": 1118,
+   "mean": -0.18401819812935677,
+   "q1": -0.43421479837373766,
+   "median": -0.0005490916077803831,
+   "q3": 0.5907610377142483,
+   "whislo": -1.9529258814916801,
+   "whishi": 2.1205486412046923,
+   "min": -4.415642022173429,
+   "max": 3.2206409950054677,
+   "share_negative_pct": 50.62611806797853,
+   "share_zero_pct": 1.6100178890876566
+  },
+  {
+   "sector": 3,
+   "model": "ET-level-F1",
+   "minutes": 60,
+   "added_litres": 66.0,
+   "n": 1118,
+   "mean": -0.26936002486947863,
+   "q1": -0.8968012660904208,
+   "median": 0.0050573813950194335,
+   "q3": 0.9700875550858115,
+   "whislo": -3.325689994024586,
+   "whishi": 3.7521445608853554,
+   "min": -6.515775781945848,
+   "max": 5.538051062341523,
+   "share_negative_pct": 47.674418604651166,
+   "share_zero_pct": 1.6100178890876566
+  },
+  {
+   "sector": 3,
+   "model": "ET-level-F1",
+   "minutes": 120,
+   "added_litres": 132.0,
+   "n": 1118,
+   "mean": -0.4895072477537346,
+   "q1": -1.1719844502032508,
+   "median": 0.054107821955597046,
+   "q3": 1.0696349969127894,
+   "whislo": -4.512276767113832,
+   "whishi": 4.355239282884085,
+   "min": -8.266249464779463,
+   "max": 5.86969001159234,
+   "share_negative_pct": 42.486583184257604,
+   "share_zero_pct": 1.6100178890876566
+  },
+  {
+   "sector": 3,
+   "model": "ET-level-F1",
+   "minutes": 180,
+   "added_litres": 198.00000000000003,
+   "n": 1118,
+   "mean": -0.4871620045836801,
+   "q1": -0.6701082039042667,
+   "median": 0.19047432379488072,
+   "q3": 1.121756038762154,
+   "whislo": -3.3464323530955795,
+   "whishi": 3.807623831714068,
+   "min": -8.94936082498657,
+   "max": 5.86969001159234,
+   "share_negative_pct": 38.19320214669052,
+   "share_zero_pct": 1.6100178890876566
+  },
+  {
+   "sector": 4,
+   "model": "ET-level-F1",
+   "minutes": 10,
+   "added_litres": 11.0,
+   "n": 12676,
+   "mean": 0.07729860304107788,
+   "q1": -0.01832833663181077,
+   "median": 0.0002625176289328124,
+   "q3": 0.16799441115174574,
+   "whislo": -0.29685461483332176,
+   "whishi": 0.4469966510009584,
+   "min": -0.6635912917112563,
+   "max": 0.7679487769005249,
+   "share_negative_pct": 45.00631113916062,
+   "share_zero_pct": 4.402019564531398
+  },
+  {
+   "sector": 4,
+   "model": "ET-level-F1",
+   "minutes": 30,
+   "added_litres": 33.0,
+   "n": 12676,
+   "mean": 0.12126913104911323,
+   "q1": -0.0861185141382137,
+   "median": -0.002680137967615792,
+   "q3": 0.30113012356066804,
+   "whislo": -0.6667891804950301,
+   "whishi": 0.8818734941713586,
+   "min": -1.574078906250108,
+   "max": 1.6433697726346708,
+   "share_negative_pct": 51.759230041022406,
+   "share_zero_pct": 1.0886715052066898
+  },
+  {
+   "sector": 4,
+   "model": "ET-level-F1",
+   "minutes": 60,
+   "added_litres": 66.0,
+   "n": 12676,
+   "mean": 0.16359190524637932,
+   "q1": -0.21300841771320123,
+   "median": -0.01227100103896106,
+   "q3": 0.5607131343902516,
+   "whislo": -1.3713369227990597,
+   "whishi": 1.7193612587149403,
+   "min": -1.8216969027576795,
+   "max": 1.8608519418300915,
+   "share_negative_pct": 53.61312716945409,
+   "share_zero_pct": 0.7494477753234459
+  },
+  {
+   "sector": 4,
+   "model": "ET-level-F1",
+   "minutes": 120,
+   "added_litres": 132.0,
+   "n": 12676,
+   "mean": 0.3161412563057323,
+   "q1": -0.17863812255766476,
+   "median": 0.0006283724574061011,
+   "q3": 0.901113991596393,
+   "whislo": -1.6762532361853175,
+   "whishi": 2.286209240787443,
+   "min": -1.6762532361853175,
+   "max": 2.286209240787443,
+   "share_negative_pct": 49.14010728936573,
+   "share_zero_pct": 0.5364468286525718
+  },
+  {
+   "sector": 4,
+   "model": "ET-level-F1",
+   "minutes": 180,
+   "added_litres": 198.00000000000003,
+   "n": 12676,
+   "mean": 0.39017638879999383,
+   "q1": -0.12895837472976268,
+   "median": 0.028929708140140065,
+   "q3": 1.1590719775996519,
+   "whislo": -1.2659174238693396,
+   "whishi": 2.503337718042758,
+   "min": -1.2659174238693396,
+   "max": 2.503337718042758,
+   "share_negative_pct": 42.36352161565162,
+   "share_zero_pct": 0.5285579047017988
+  },
+  {
+   "sector": 5,
+   "model": "ET-level-F1",
+   "minutes": 10,
+   "added_litres": 11.0,
+   "n": 11814,
+   "mean": 0.7434663172368753,
+   "q1": 0.011186853814322717,
+   "median": 0.22028408790119158,
+   "q3": 0.9024661032997621,
+   "whislo": -1.0867291619430262,
+   "whishi": 2.041854658990419,
+   "min": -1.0867291619430262,
+   "max": 5.750547315749616,
+   "share_negative_pct": 18.943626206196036,
+   "share_zero_pct": 0.7618080243778568
+  },
+  {
+   "sector": 5,
+   "model": "ET-level-F1",
+   "minutes": 30,
+   "added_litres": 33.0,
+   "n": 11814,
+   "mean": 1.1830668089681673,
+   "q1": 0.011843533955666175,
+   "median": 0.654476363779736,
+   "q3": 1.3737155906530507,
+   "whislo": -1.8656499585355846,
+   "whishi": 3.4014145422672843,
+   "min": -2.2725106313129544,
+   "max": 8.812526177835391,
+   "share_negative_pct": 22.18554257660403,
+   "share_zero_pct": 0.5586592178770949
+  },
+  {
+   "sector": 5,
+   "model": "ET-level-F1",
+   "minutes": 60,
+   "added_litres": 66.0,
+   "n": 11814,
+   "mean": 1.2620348259955947,
+   "q1": 0.0,
+   "median": 0.9552733760266321,
+   "q3": 1.9830585032220078,
+   "whislo": -2.9496852634046036,
+   "whishi": 4.947310092843668,
+   "min": -3.6673660346161654,
+   "max": 8.812526177835391,
+   "share_negative_pct": 24.487895716945996,
+   "share_zero_pct": 0.5586592178770949
+  },
+  {
+   "sector": 5,
+   "model": "ET-level-F1",
+   "minutes": 120,
+   "added_litres": 132.0,
+   "n": 11814,
+   "mean": 1.1558126607244883,
+   "q1": -0.02986812918813797,
+   "median": 1.0019840912841502,
+   "q3": 2.1133469234484465,
+   "whislo": -3.243382505820179,
+   "whishi": 5.3148552275175,
+   "min": -5.115323760129257,
+   "max": 8.812526177835391,
+   "share_negative_pct": 26.942610462163536,
+   "share_zero_pct": 0.5248010834603013
+  },
+  {
+   "sector": 5,
+   "model": "ET-level-F1",
+   "minutes": 180,
+   "added_litres": 198.00000000000003,
+   "n": 11814,
+   "mean": 1.1646818777858545,
+   "q1": -0.03488326647479667,
+   "median": 1.0059094766480143,
+   "q3": 2.122027064475237,
+   "whislo": -3.269186113516895,
+   "whishi": 5.3148552275175,
+   "min": -5.065332824683935,
+   "max": 8.812526177835391,
+   "share_negative_pct": 26.959539529371934,
+   "share_zero_pct": 0.4909429490435077
+  }
+ ],
+ "shap_global": [
+  {
+   "model": "ET-level-F1",
+   "feature": "doy_sin",
+   "mean_abs_shap_unweighted_over_sectors": 2.1209375587608434
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "quarter",
+   "mean_abs_shap_unweighted_over_sectors": 1.8629136122754795
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_max_24h",
+   "mean_abs_shap_unweighted_over_sectors": 1.8379459118067836
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_mean_6h",
+   "mean_abs_shap_unweighted_over_sectors": 1.2740271402888812
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_mean_24h",
+   "mean_abs_shap_unweighted_over_sectors": 1.248681232615588
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "doy_cos",
+   "mean_abs_shap_unweighted_over_sectors": 1.1333260174440256
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "soil_moisture",
+   "mean_abs_shap_unweighted_over_sectors": 0.8508209572873173
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "water_vol_to_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.6729705307036312
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_lag_1h",
+   "mean_abs_shap_unweighted_over_sectors": 0.6554516298512183
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "hours_since_irrigation",
+   "mean_abs_shap_unweighted_over_sectors": 0.5162132336273159
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "soil_temperature_7-18cm",
+   "mean_abs_shap_unweighted_over_sectors": 0.515395997122288
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "ec",
+   "mean_abs_shap_unweighted_over_sectors": 0.4894124340737445
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_min_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.41826006127584614
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_lag_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.31843498903867384
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_lag_3h",
+   "mean_abs_shap_unweighted_over_sectors": 0.21092169398337912
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "temp_mean_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.1778967471571808
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_lag_6h",
+   "mean_abs_shap_unweighted_over_sectors": 0.16060137876347738
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "ph",
+   "mean_abs_shap_unweighted_over_sectors": 0.14463100679714658
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "radiation_mean_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.09629884232658995
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "rain_mean_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.05579853544860578
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "weather_pressure",
+   "mean_abs_shap_unweighted_over_sectors": 0.05514577175208522
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "water_vol_past_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.040327540161163064
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "soil_temperature_0-7cm",
+   "mean_abs_shap_unweighted_over_sectors": 0.029017214027007566
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "weather_wind_speed",
+   "mean_abs_shap_unweighted_over_sectors": 0.02794872293016451
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "day_period",
+   "mean_abs_shap_unweighted_over_sectors": 0.026932284283451725
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "weather_temp",
+   "mean_abs_shap_unweighted_over_sectors": 0.024306642095227093
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "water_vol_past_4h",
+   "mean_abs_shap_unweighted_over_sectors": 0.020962742131021853
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_diff_24h",
+   "mean_abs_shap_unweighted_over_sectors": 0.015207488982465562
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "hour_cos",
+   "mean_abs_shap_unweighted_over_sectors": 0.012350634441183856
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "hour_sin",
+   "mean_abs_shap_unweighted_over_sectors": 0.00991552858202836
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "weather_humidity",
+   "mean_abs_shap_unweighted_over_sectors": 0.007708359005986237
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_trend_6h",
+   "mean_abs_shap_unweighted_over_sectors": 0.0068390525372675854
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "weather_radiation",
+   "mean_abs_shap_unweighted_over_sectors": 0.005811963230404978
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_diff_6h",
+   "mean_abs_shap_unweighted_over_sectors": 0.004831966287002725
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "weather_rain",
+   "mean_abs_shap_unweighted_over_sectors": 0.003369177387306234
+  },
+  {
+   "model": "ET-level-F1",
+   "feature": "sm_diff_1h",
+   "mean_abs_shap_unweighted_over_sectors": 0.002497097262645318
+  }
+ ],
+ "shap_by_sector": [
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "soil_moisture",
+   "mean_abs_shap": 0.771160089870748
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "ec",
+   "mean_abs_shap": 1.333403283497205
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "ph",
+   "mean_abs_shap": 0.17979787493477806
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "weather_temp",
+   "mean_abs_shap": 0.011108715715738472
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "weather_humidity",
+   "mean_abs_shap": 0.0033220256142692307
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "weather_rain",
+   "mean_abs_shap": 0.00022870490488094436
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "weather_pressure",
+   "mean_abs_shap": 0.030455065722637863
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "weather_wind_speed",
+   "mean_abs_shap": 0.011890709295705786
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "weather_radiation",
+   "mean_abs_shap": 0.00428698674176718
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "soil_temperature_0-7cm",
+   "mean_abs_shap": 0.010052768438160168
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "soil_temperature_7-18cm",
+   "mean_abs_shap": 0.14812054975811026
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "quarter",
+   "mean_abs_shap": 1.4113720110893955
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "day_period",
+   "mean_abs_shap": 0.009023379871084675
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "water_vol_past_4h",
+   "mean_abs_shap": 0.00914599225397982
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "water_vol_to_24h",
+   "mean_abs_shap": 0.6131425725858349
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_lag_1h",
+   "mean_abs_shap": 0.2267961413805508
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_lag_3h",
+   "mean_abs_shap": 0.1648809600896562
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_lag_6h",
+   "mean_abs_shap": 0.07807780736313143
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_lag_24h",
+   "mean_abs_shap": 0.11567750164710365
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_diff_1h",
+   "mean_abs_shap": 0.0022513850176079427
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_diff_6h",
+   "mean_abs_shap": 0.0014412500584682375
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_diff_24h",
+   "mean_abs_shap": 0.007586137802494527
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_mean_6h",
+   "mean_abs_shap": 1.4624624122202539
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_mean_24h",
+   "mean_abs_shap": 1.7174186662437154
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_min_24h",
+   "mean_abs_shap": 0.1591228520140388
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_max_24h",
+   "mean_abs_shap": 2.0937098598468937
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "sm_trend_6h",
+   "mean_abs_shap": 0.0048296536934275954
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "hours_since_irrigation",
+   "mean_abs_shap": 0.7818689156427896
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "water_vol_past_24h",
+   "mean_abs_shap": 0.033336114760230816
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "hour_sin",
+   "mean_abs_shap": 0.007674202532285374
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "hour_cos",
+   "mean_abs_shap": 0.0036183566575868674
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "doy_sin",
+   "mean_abs_shap": 2.522071825396996
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "doy_cos",
+   "mean_abs_shap": 0.4020187137780878
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "temp_mean_24h",
+   "mean_abs_shap": 0.30161667465814507
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "radiation_mean_24h",
+   "mean_abs_shap": 0.023323391360013504
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 1,
+   "feature": "rain_mean_24h",
+   "mean_abs_shap": 0.010252063131299038
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "soil_moisture",
+   "mean_abs_shap": 0.29583530287629084
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "ec",
+   "mean_abs_shap": 0.7463762218967002
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "ph",
+   "mean_abs_shap": 0.047407890629055045
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "weather_temp",
+   "mean_abs_shap": 0.029400150582315914
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "weather_humidity",
+   "mean_abs_shap": 0.0031119851454151195
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "weather_rain",
+   "mean_abs_shap": 0.0005019739990958324
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "weather_pressure",
+   "mean_abs_shap": 0.037232655462720865
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "weather_wind_speed",
+   "mean_abs_shap": 0.0075415197767839766
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "weather_radiation",
+   "mean_abs_shap": 0.004011707041928686
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "soil_temperature_0-7cm",
+   "mean_abs_shap": 0.02862219614231507
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "soil_temperature_7-18cm",
+   "mean_abs_shap": 0.4146121236395794
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "quarter",
+   "mean_abs_shap": 4.691675283282116
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "day_period",
+   "mean_abs_shap": 0.0037524576149372962
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "water_vol_past_4h",
+   "mean_abs_shap": 0.019111772942240788
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "water_vol_to_24h",
+   "mean_abs_shap": 0.4864990731281449
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_lag_1h",
+   "mean_abs_shap": 0.08165391163668802
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_lag_3h",
+   "mean_abs_shap": 0.050310252220798705
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_lag_6h",
+   "mean_abs_shap": 0.04299139513266816
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_lag_24h",
+   "mean_abs_shap": 0.02604673204044513
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_diff_1h",
+   "mean_abs_shap": 0.0008886641303131426
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_diff_6h",
+   "mean_abs_shap": 0.0006729373565007275
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_diff_24h",
+   "mean_abs_shap": 0.0009489399821863542
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_mean_6h",
+   "mean_abs_shap": 0.6339427748369376
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_mean_24h",
+   "mean_abs_shap": 0.5530194695656347
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_min_24h",
+   "mean_abs_shap": 0.044008698750477505
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_max_24h",
+   "mean_abs_shap": 0.657818140064576
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "sm_trend_6h",
+   "mean_abs_shap": 0.001236400738080155
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "hours_since_irrigation",
+   "mean_abs_shap": 0.30364409658193986
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "water_vol_past_24h",
+   "mean_abs_shap": 0.01262477239792879
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "hour_sin",
+   "mean_abs_shap": 0.0032418497548024647
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "hour_cos",
+   "mean_abs_shap": 0.001714140214795084
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "doy_sin",
+   "mean_abs_shap": 2.442014332550999
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "doy_cos",
+   "mean_abs_shap": 0.31133967506762006
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "temp_mean_24h",
+   "mean_abs_shap": 0.15965927228021082
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "radiation_mean_24h",
+   "mean_abs_shap": 0.0102621343557315
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 2,
+   "feature": "rain_mean_24h",
+   "mean_abs_shap": 0.009232705329014898
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "soil_moisture",
+   "mean_abs_shap": 0.036369883837152034
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "ec",
+   "mean_abs_shap": 0.07476720838056232
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "ph",
+   "mean_abs_shap": 0.2887232188658835
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "weather_temp",
+   "mean_abs_shap": 0.04394111115161766
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "weather_humidity",
+   "mean_abs_shap": 0.013900650774864954
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "weather_rain",
+   "mean_abs_shap": 0.014111365426232172
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "weather_pressure",
+   "mean_abs_shap": 0.09164715553353757
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "weather_wind_speed",
+   "mean_abs_shap": 0.05800137565699195
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "weather_radiation",
+   "mean_abs_shap": 0.010936995440006902
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "soil_temperature_0-7cm",
+   "mean_abs_shap": 0.06167687818481722
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "soil_temperature_7-18cm",
+   "mean_abs_shap": 1.5970119828109488
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "quarter",
+   "mean_abs_shap": 0.9088381713648415
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "day_period",
+   "mean_abs_shap": 0.006511992887550429
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "water_vol_past_4h",
+   "mean_abs_shap": 0.06059883684440923
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "water_vol_to_24h",
+   "mean_abs_shap": 1.6681038255238299
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_lag_1h",
+   "mean_abs_shap": 0.006042375641122739
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_lag_3h",
+   "mean_abs_shap": 0.003419207360327123
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_lag_6h",
+   "mean_abs_shap": 0.009064456942043381
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_lag_24h",
+   "mean_abs_shap": 0.016571332117784193
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_diff_1h",
+   "mean_abs_shap": 0.002957893819725053
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_diff_6h",
+   "mean_abs_shap": 0.008160349759578014
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_diff_24h",
+   "mean_abs_shap": 0.025872055414454982
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_mean_6h",
+   "mean_abs_shap": 0.14199549665801936
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_mean_24h",
+   "mean_abs_shap": 0.11210919314056501
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_min_24h",
+   "mean_abs_shap": 0.13833320616229122
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_max_24h",
+   "mean_abs_shap": 0.07108485677213544
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "sm_trend_6h",
+   "mean_abs_shap": 0.008330607238175919
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "hours_since_irrigation",
+   "mean_abs_shap": 0.14510278943442176
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "water_vol_past_24h",
+   "mean_abs_shap": 0.04969808580118807
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "hour_sin",
+   "mean_abs_shap": 0.011339340871017841
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "hour_cos",
+   "mean_abs_shap": 0.008776493679009487
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "doy_sin",
+   "mean_abs_shap": 1.7745699755150823
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "doy_cos",
+   "mean_abs_shap": 3.939459621214162
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "temp_mean_24h",
+   "mean_abs_shap": 0.12271350951203093
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "radiation_mean_24h",
+   "mean_abs_shap": 0.046956823049207286
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 3,
+   "feature": "rain_mean_24h",
+   "mean_abs_shap": 0.09795689564444904
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "soil_moisture",
+   "mean_abs_shap": 0.5317557863263628
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "ec",
+   "mean_abs_shap": 0.1120310249939739
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "ph",
+   "mean_abs_shap": 0.19964645727752867
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "weather_temp",
+   "mean_abs_shap": 0.017583795427538643
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "weather_humidity",
+   "mean_abs_shap": 0.009832684495015431
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "weather_rain",
+   "mean_abs_shap": 0.000994686857607577
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "weather_pressure",
+   "mean_abs_shap": 0.08366396790029355
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "weather_wind_speed",
+   "mean_abs_shap": 0.05623933505514429
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "weather_radiation",
+   "mean_abs_shap": 0.004781769653130791
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "soil_temperature_0-7cm",
+   "mean_abs_shap": 0.03482288587088923
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "soil_temperature_7-18cm",
+   "mean_abs_shap": 0.1266565483704014
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "quarter",
+   "mean_abs_shap": 0.5044480151822108
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "day_period",
+   "mean_abs_shap": 0.007657255720995356
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "water_vol_past_4h",
+   "mean_abs_shap": 0.013078385999651576
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "water_vol_to_24h",
+   "mean_abs_shap": 0.24193050834525479
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_lag_1h",
+   "mean_abs_shap": 0.40970003110068404
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_lag_3h",
+   "mean_abs_shap": 0.43377632765541807
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_lag_6h",
+   "mean_abs_shap": 0.36880819930297726
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_lag_24h",
+   "mean_abs_shap": 0.11302137089353083
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_diff_1h",
+   "mean_abs_shap": 0.0031385239606163923
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_diff_6h",
+   "mean_abs_shap": 0.007313091964938161
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_diff_24h",
+   "mean_abs_shap": 0.0175683181907294
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_mean_6h",
+   "mean_abs_shap": 0.9552445045348564
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_mean_24h",
+   "mean_abs_shap": 0.8400778873803424
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_min_24h",
+   "mean_abs_shap": 0.17134781093487542
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_max_24h",
+   "mean_abs_shap": 2.1679360313389653
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "sm_trend_6h",
+   "mean_abs_shap": 0.016724795960336453
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "hours_since_irrigation",
+   "mean_abs_shap": 0.9061602498116429
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "water_vol_past_24h",
+   "mean_abs_shap": 0.09236217934533915
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "hour_sin",
+   "mean_abs_shap": 0.010271727347639495
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "hour_cos",
+   "mean_abs_shap": 0.0034806244540413716
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "doy_sin",
+   "mean_abs_shap": 1.1380443068027952
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "doy_cos",
+   "mean_abs_shap": 0.4237036120958221
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "temp_mean_24h",
+   "mean_abs_shap": 0.10550068104971089
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "radiation_mean_24h",
+   "mean_abs_shap": 0.15649494487236107
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 4,
+   "feature": "rain_mean_24h",
+   "mean_abs_shap": 0.03370622697885483
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "soil_moisture",
+   "mean_abs_shap": 2.618983723526033
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "ec",
+   "mean_abs_shap": 0.1804844316002812
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "ph",
+   "mean_abs_shap": 0.007579592278487655
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "weather_temp",
+   "mean_abs_shap": 0.019499437598924772
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "weather_humidity",
+   "mean_abs_shap": 0.00837444900036645
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "weather_rain",
+   "mean_abs_shap": 0.0010091557487146429
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "weather_pressure",
+   "mean_abs_shap": 0.032730014141236226
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "weather_wind_speed",
+   "mean_abs_shap": 0.006070674866196549
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "weather_radiation",
+   "mean_abs_shap": 0.005042357275191331
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "soil_temperature_0-7cm",
+   "mean_abs_shap": 0.009911341498856146
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "soil_temperature_7-18cm",
+   "mean_abs_shap": 0.29057878103240015
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "quarter",
+   "mean_abs_shap": 1.798234580458833
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "day_period",
+   "mean_abs_shap": 0.10771633532269087
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "water_vol_past_4h",
+   "mean_abs_shap": 0.0028787226148278434
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "water_vol_to_24h",
+   "mean_abs_shap": 0.3551766739350915
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_lag_1h",
+   "mean_abs_shap": 2.5530656894970463
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_lag_3h",
+   "mean_abs_shap": 0.40222172259069555
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_lag_6h",
+   "mean_abs_shap": 0.3040650350765667
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_lag_24h",
+   "mean_abs_shap": 1.3208580084945056
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_diff_1h",
+   "mean_abs_shap": 0.0032490193849640595
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_diff_6h",
+   "mean_abs_shap": 0.006572202295528481
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_diff_24h",
+   "mean_abs_shap": 0.024061993522462542
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_mean_6h",
+   "mean_abs_shap": 3.1764905131943384
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_mean_24h",
+   "mean_abs_shap": 3.020780946747683
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_min_24h",
+   "mean_abs_shap": 1.578487738517548
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_max_24h",
+   "mean_abs_shap": 4.199180671011346
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "sm_trend_6h",
+   "mean_abs_shap": 0.0030738050563178083
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "hours_since_irrigation",
+   "mean_abs_shap": 0.44429011666578516
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "water_vol_past_24h",
+   "mean_abs_shap": 0.01361654850112852
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "hour_sin",
+   "mean_abs_shap": 0.017050522404396622
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "hour_cos",
+   "mean_abs_shap": 0.04416355720048647
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "doy_sin",
+   "mean_abs_shap": 2.7279873535383437
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "doy_cos",
+   "mean_abs_shap": 0.5901084650644363
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "temp_mean_24h",
+   "mean_abs_shap": 0.19999359828580623
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "radiation_mean_24h",
+   "mean_abs_shap": 0.24445691799563637
+  },
+  {
+   "model": "ET-level-F1",
+   "sector": 5,
+   "feature": "rain_mean_24h",
+   "mean_abs_shap": 0.12784478615941108
+  }
+ ],
+ "identity_et_max": 0.0,
+ "identity_et_n": 25,
+ "additivity_et_max": 8.526512829121202e-13,
+ "mdi_mean_top": {
+  "sm_max_24h": 0.141,
+  "doy_sin": 0.111,
+  "quarter": 0.106,
+  "sm_mean_6h": 0.098,
+  "sm_mean_24h": 0.09,
+  "doy_cos": 0.073,
+  "soil_moisture": 0.061,
+  "hours_since_irrigation": 0.049
+ },
+ "dataset": [
+  {
+   "sector": "S1",
+   "rows": 9531,
+   "first row": "2025-02-28 15:00:00",
+   "last row": "2025-09-04 18:50:00",
+   "% rows where row i+144 is exactly 24 h later": 48.3,
+   "median span to row i+144 (h)": 24.7,
+   "90th percentile span (h)": 155.6
+  },
+  {
+   "sector": "S2",
+   "rows": 11929,
+   "first row": "2025-02-28 14:20:00",
+   "last row": "2025-09-23 10:10:00",
+   "% rows where row i+144 is exactly 24 h later": 60.1,
+   "median span to row i+144 (h)": 24.0,
+   "90th percentile span (h)": 122.5
+  },
+  {
+   "sector": "S3",
+   "rows": 1118,
+   "first row": "2025-02-14 13:10:00",
+   "last row": "2025-06-25 08:10:00",
+   "% rows where row i+144 is exactly 24 h later": 0.0,
+   "median span to row i+144 (h)": 335.7,
+   "90th percentile span (h)": 551.8
+  },
+  {
+   "sector": "S4",
+   "rows": 12676,
+   "first row": "2025-03-01 07:10:00",
+   "last row": "2025-09-23 14:40:00",
+   "% rows where row i+144 is exactly 24 h later": 30.1,
+   "median span to row i+144 (h)": 24.3,
+   "90th percentile span (h)": 117.3
+  },
+  {
+   "sector": "S5",
+   "rows": 11814,
+   "first row": "2025-02-11 09:20:00",
+   "last row": "2025-09-22 20:00:00",
+   "% rows where row i+144 is exactly 24 h later": 19.1,
+   "median span to row i+144 (h)": 28.3,
+   "90th percentile span (h)": 115.0
+  }
+ ],
+ "ranges": [
+  {
+   "sector": 1,
+   "column": "weather_temp",
+   "min": 2.4516666666666667,
+   "median": 26.719166666666663,
+   "max": 41.285,
+   "mean": 26.57721540237121,
+   "std": 5.48244106612459
+  },
+  {
+   "sector": 1,
+   "column": "weather_radiation",
+   "min": 0.0,
+   "median": 191.525,
+   "max": 813.325,
+   "mean": 271.2040350785157,
+   "std": 274.30058620623834
+  },
+  {
+   "sector": 1,
+   "column": "ec",
+   "min": 97.0,
+   "median": 173.0,
+   "max": 679.0,
+   "mean": 236.00208039411032,
+   "std": 116.24442157929019
+  },
+  {
+   "sector": 1,
+   "column": "ph",
+   "min": 4.9,
+   "median": 5.9,
+   "max": 8.2,
+   "mean": 6.219233619367864,
+   "std": 0.679603668367879
+  },
+  {
+   "sector": 1,
+   "column": "soil_moisture",
+   "min": 7.0,
+   "median": 23.0,
+   "max": 80.0,
+   "mean": 32.43511646417593,
+   "std": 15.740699476314264
+  },
+  {
+   "sector": 1,
+   "column": "target_mean_24h",
+   "min": 18.958333333333332,
+   "median": 22.721180555555556,
+   "max": 56.69066329051383,
+   "mean": 32.21809724951378,
+   "std": 14.60059129929434
+  },
+  {
+   "sector": 1,
+   "column": "water_vol_to_24h",
+   "min": 0.0,
+   "median": 0.0,
+   "max": 515.9,
+   "mean": 49.64668974923932,
+   "std": 90.2025445968008
+  },
+  {
+   "sector": 1,
+   "column": "water_vol_past_4h",
+   "min": 0.0,
+   "median": 0.0,
+   "max": 236.5,
+   "mean": 8.34296506137866,
+   "std": 26.249157515701125
+  },
+  {
+   "sector": 2,
+   "column": "weather_temp",
+   "min": 1.7641666666666669,
+   "median": 24.418333333333333,
+   "max": 41.285,
+   "mean": 24.194346969569956,
+   "std": 5.865262185531908
+  },
+  {
+   "sector": 2,
+   "column": "weather_radiation",
+   "min": 0.0,
+   "median": 73.425,
+   "max": 800.325,
+   "mean": 211.7839040713108,
+   "std": 248.97956080852347
+  },
+  {
+   "sector": 2,
+   "column": "ec",
+   "min": 0.0,
+   "median": 29.0,
+   "max": 529.0,
+   "mean": 86.68358373987442,
+   "std": 118.02158519170645
+  },
+  {
+   "sector": 2,
+   "column": "ph",
+   "min": 3.0,
+   "median": 6.1,
+   "max": 7.9,
+   "mean": 6.172876155228507,
+   "std": 0.43998569289101247
+  },
+  {
+   "sector": 2,
+   "column": "soil_moisture",
+   "min": 3.0,
+   "median": 19.0,
+   "max": 82.0,
+   "mean": 25.510080003242678,
+   "std": 13.80011042539168
+  },
+  {
+   "sector": 2,
+   "column": "target_mean_24h",
+   "min": 15.125,
+   "median": 18.63888888888889,
+   "max": 53.01283391343134,
+   "mean": 25.316512725593714,
+   "std": 13.135269204830308
+  },
+  {
+   "sector": 2,
+   "column": "water_vol_to_24h",
+   "min": 0.0,
+   "median": 0.0,
+   "max": 775.5,
+   "mean": 69.74409422415961,
+   "std": 157.38565603496562
+  },
+  {
+   "sector": 2,
+   "column": "water_vol_past_4h",
+   "min": 0.0,
+   "median": 0.0,
+   "max": 213.4,
+   "mean": 11.645301366417971,
+   "std": 32.76413244967037
+  },
+  {
+   "sector": 3,
+   "column": "weather_temp",
+   "min": 2.1141666666666667,
+   "median": 17.07208333333333,
+   "max": 34.92666666666666,
+   "mean": 17.32698717948718,
+   "std": 5.638258141886508
+  },
+  {
+   "sector": 3,
+   "column": "weather_radiation",
+   "min": 0.0,
+   "median": 61.63333333333334,
+   "max": 800.025,
+   "mean": 193.0720557543232,
+   "std": 227.7318550318992
+  },
+  {
+   "sector": 3,
+   "column": "ec",
+   "min": -32256.0,
+   "median": 235.00990099009903,
+   "max": 31488.0,
+   "mean": 153.7832270182032,
+   "std": 2886.826700504067
+  },
+  {
+   "sector": 3,
+   "column": "ph",
+   "min": 3.0,
+   "median": 6.0,
+   "max": 76.75463917525774,
+   "mean": 6.3567995876470995,
+   "std": 5.7366058478494235
+  },
+  {
+   "sector": 3,
+   "column": "soil_moisture",
+   "min": 21.0,
+   "median": 79.0,
+   "max": 100.0,
+   "mean": 77.55757353077314,
+   "std": 17.13346983912266
+  },
+  {
+   "sector": 3,
+   "column": "target_mean_24h",
+   "min": 59.59641811331068,
+   "median": 75.24625213522394,
+   "max": 95.81075849811326,
+   "mean": 77.8716611546259,
+   "std": 10.85678093232616
+  },
+  {
+   "sector": 3,
+   "column": "water_vol_to_24h",
+   "min": 0.0,
+   "median": 199.64999999999998,
+   "max": 292.6,
+   "mean": 166.9707513416816,
+   "std": 86.90310038927531
+  },
+  {
+   "sector": 3,
+   "column": "water_vol_past_4h",
+   "min": 0.0,
+   "median": 22.0,
+   "max": 154.0,
+   "mean": 28.383542039355994,
+   "std": 27.149582617853564
+  },
+  {
+   "sector": 4,
+   "column": "weather_temp",
+   "min": 2.6275000000000004,
+   "median": 25.63125,
+   "max": 41.285,
+   "mean": 25.590165535920903,
+   "std": 5.619694368758735
+  },
+  {
+   "sector": 4,
+   "column": "weather_radiation",
+   "min": 0.0,
+   "median": 135.64166666666665,
+   "max": 813.325,
+   "mean": 247.2243991269591,
+   "std": 266.1676416771192
+  },
+  {
+   "sector": 4,
+   "column": "ec",
+   "min": 102.0,
+   "median": 234.5,
+   "max": 956.3333333333334,
+   "mean": 260.2927973677109,
+   "std": 99.8862357682137
+  },
+  {
+   "sector": 4,
+   "column": "ph",
+   "min": 4.6,
+   "median": 6.8,
+   "max": 7.6,
+   "mean": 6.643940544527015,
+   "std": 0.4322004481473087
+  },
+  {
+   "sector": 4,
+   "column": "soil_moisture",
+   "min": 35.0,
+   "median": 80.0,
+   "max": 100.0,
+   "mean": 76.7267117074402,
+   "std": 11.51768921142138
+  },
+  {
+   "sector": 4,
+   "column": "target_mean_24h",
+   "min": 55.0,
+   "median": 79.25347222222223,
+   "max": 95.47247781154032,
+   "mean": 76.51053332362716,
+   "std": 10.549312169374282
+  },
+  {
+   "sector": 4,
+   "column": "water_vol_to_24h",
+   "min": 0.0,
+   "median": 23.1,
+   "max": 832.7,
+   "mean": 113.86319028084567,
+   "std": 191.4834647857558
+  },
+  {
+   "sector": 4,
+   "column": "water_vol_past_4h",
+   "min": 0.0,
+   "median": 0.0,
+   "max": 262.90000000000003,
+   "mean": 19.08355948248659,
+   "std": 41.308664338270795
+  },
+  {
+   "sector": 5,
+   "column": "weather_temp",
+   "min": 1.7641666666666669,
+   "median": 24.255000000000003,
+   "max": 41.285,
+   "mean": 24.00413584165679,
+   "std": 6.02644413937113
+  },
+  {
+   "sector": 5,
+   "column": "weather_radiation",
+   "min": 0.0,
+   "median": 87.85416666666666,
+   "max": 802.875,
+   "mean": 213.11640003385813,
+   "std": 246.11718389771187
+  },
+  {
+   "sector": 5,
+   "column": "ec",
+   "min": -32256.0,
+   "median": 245.0,
+   "max": 31488.0,
+   "mean": 215.45839091407836,
+   "std": 902.325858420039
+  },
+  {
+   "sector": 5,
+   "column": "ph",
+   "min": 0.0,
+   "median": 5.0,
+   "max": 55.89090909090909,
+   "mean": 5.09190413061993,
+   "std": 2.2970316892169422
+  },
+  {
+   "sector": 5,
+   "column": "soil_moisture",
+   "min": 0.0,
+   "median": 66.0,
+   "max": 100.0,
+   "mean": 54.1138084383201,
+   "std": 27.414714076796923
+  },
+  {
+   "sector": 5,
+   "column": "target_mean_24h",
+   "min": 0.0,
+   "median": 66.25,
+   "max": 76.7678024593011,
+   "mean": 53.82389568773834,
+   "std": 27.025281969584512
+  },
+  {
+   "sector": 5,
+   "column": "water_vol_to_24h",
+   "min": 0.0,
+   "median": 6.6,
+   "max": 245.3,
+   "mean": 21.44124767225326,
+   "std": 38.748487298550835
+  },
+  {
+   "sector": 5,
+   "column": "water_vol_past_4h",
+   "min": 0.0,
+   "median": 0.0,
+   "max": 118.8,
+   "mean": 3.5910614525139666,
+   "std": 10.884301989803813
+  }
+ ]
+}
