@@ -136,3 +136,33 @@ From `reports/tables/phase7_F_table3_summary.csv`; full table in `PHASE7_PLAN.md
 - Merge, gate verdict, and update the chunk plan with the measured Kaggle speed.
 - Then step 7.2: chunks A + C, B, E part 1, E part 2 (and D, F if the gate fails).
 - The water-response and ablation analysis code is added to `phase7_analysis.py` at step 7.2, before any step 7.2 result is read.
+
+---
+
+## Step 7.1 addendum: first Kaggle gate attempt stopped at the feature-cache check (2026-12-12)
+
+### What happened
+- The first `gate_S3` session on Kaggle stopped before any task ran, with `FEATURE CACHE MISMATCH in sectors [1, 2, 3, 4, 5]`. This is the P7-D14 safety check.
+- **Kaggle environment:** Python 3.13.18, 4 CPUs, Intel Xeon @ 2.20 GHz with AVX-512. All 39 pinned packages matched and all 32 dataset files matched.
+- **Diagnosis:** a cell run on Kaggle compared each column of the rebuilt caches with the Phase 4 caches (column hashes).
+  - 17 of the 21 engineered columns are identical.
+  - Only `hour_sin`, `hour_cos`, `doy_sin` and `doy_cos` differ. These are the only columns computed with `np.sin`/`np.cos`.
+  - numpy picks a different code path for these on a CPU with AVX-512, so the values differ by floating-point rounding. Neither the data nor the code differs.
+- **The output zip came back empty** because the notebook printed only to the screen.
+
+### Fix (P7-D16 in `PHASE7_DECISIONS.md`)
+- **Reference caches in the zip.** The code zip now carries the five Phase 4 caches in `phase7_ref_caches/`. `build-zip` checks them against `phase7_cache_manifest.csv` when it builds the zip. Before the unchanged hash check, `prepare` copies them to where `phase4.track_r_data` reads its cache. Every F1 run on Kaggle therefore uses exactly the Phase 4 inputs, so the gate now tests only whether the models reproduce.
+- **Notebook log.** The notebook now writes everything it prints to `notebook_log.txt` in the output folder. A failed run's zip therefore shows why it stopped.
+- **Clean-tree check.** `build-zip` now ignores untracked files in its clean-tree check, because they are never archived. The member's dataset zip at the project root is untracked and was left alone.
+- **Tests and dry run.** New test `test_ref_caches_replace_rebuilt_ones`. A local dry run of the notebook from the new zip produced a log containing "feature caches: the Phase 4 reference files from the code zip", 5/5 cache hashes OK, the task done, and `notebook_log.txt` in the output zip. The dry run first found a bug in the new log helper (`flush=` passed twice), which was fixed before the zip was built.
+
+### New code zip (replaces the step 7.1 zip; upload this one only)
+
+| Item | Value |
+|---|---|
+| Commit | **`8e2fbce41090205ac9b605824b1cc873f0c4b8da`** |
+| File | `data/external/phase7_kaggle/farmguard_phase7_code_8e2fbce410.zip` (10.40 MB, 285 files) |
+| **SHA-256** | **`ff5dc40a0ab69928bcfdd9cf8e5b73d20ef47df55d15d8231444c28bb990af8a`** |
+
+- **Remove the old zip from Kaggle.** The old zip (`2ec19e3d94`) must not stay attached: the notebook stops if it finds two code zips.
+- **Gate commit.** Gate records must come from this commit (P7-D13).
