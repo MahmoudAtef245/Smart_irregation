@@ -1,0 +1,253 @@
+effect,x,y,metric,sector,mean_diff,sd_diff,x better in seeds
+"feature effect, XGB-mono (B − A)",B,A,F1_macro,1,0.027738690800501908,0.019476826166196077,5/5
+"feature effect, XGB-mono (B − A)",B,A,F1_macro,2,0.04706656821059545,0.030098863590444593,5/5
+"feature effect, XGB-mono (B − A)",B,A,F1_macro,3,0.05815156298031372,0.018345641812223916,5/5
+"feature effect, XGB-mono (B − A)",B,A,F1_macro,4,0.1379012824080415,0.03439075488767146,5/5
+"feature effect, XGB-mono (B − A)",B,A,F1_macro,5,0.03575324564981432,0.005985904928198033,5/5
+"feature effect, XGB-mono (B − A)",B,A,F1_macro,mean over sectors,0.06132227000985337,,—
+"feature effect, XGB-mono (B − A)",B,A,Accuracy,1,0.01629807607192497,0.003781603987190551,5/5
+"feature effect, XGB-mono (B − A)",B,A,Accuracy,2,0.03010571040693246,0.01012894505659418,5/5
+"feature effect, XGB-mono (B − A)",B,A,Accuracy,3,0.06667669780626546,0.02285261180807208,5/5
+"feature effect, XGB-mono (B − A)",B,A,Accuracy,4,0.07860749909214718,0.011433331311846328,5/5
+"feature effect, XGB-mono (B − A)",B,A,Accuracy,5,0.03683299112694027,0.0056786023652958435,5/5
+"feature effect, XGB-mono (B − A)",B,A,Accuracy,mean over sectors,0.045704194900842064,,—
+"feature effect, XGB-mono (B − A)",B,A,MAE,1,-0.3449324943491338,0.03440743370155676,5/5
+"feature effect, XGB-mono (B − A)",B,A,MAE,2,-0.21241043477204763,0.030722879609265428,5/5
+"feature effect, XGB-mono (B − A)",B,A,MAE,3,-1.6207456909122464,0.24694043259215592,5/5
+"feature effect, XGB-mono (B − A)",B,A,MAE,4,-0.5828782367548966,0.15437900880660838,5/5
+"feature effect, XGB-mono (B − A)",B,A,MAE,5,-0.3785727686183681,0.13137791522834158,5/5
+"feature effect, XGB-mono (B − A)",B,A,MAE,mean over sectors,-0.6279079250813385,,—
+"feature effect, XGB-mono (B − A)",B,A,R2,1,0.0245587990226942,0.0019442315092525883,5/5
+"feature effect, XGB-mono (B − A)",B,A,R2,2,0.010029811996036097,0.0024989955685368495,5/5
+"feature effect, XGB-mono (B − A)",B,A,R2,3,0.20093828729720298,0.025113788525020758,5/5
+"feature effect, XGB-mono (B − A)",B,A,R2,4,0.04041947026959727,0.011728188335669661,5/5
+"feature effect, XGB-mono (B − A)",B,A,R2,5,0.0023023750552053413,0.002554081711380979,4/5
+"feature effect, XGB-mono (B − A)",B,A,R2,mean over sectors,0.05564974872814717,,—
+"feature effect, XGB-mono (B − A)",B,A,RMSE,1,-0.9103712708051546,0.052987795435456744,5/5
+"feature effect, XGB-mono (B − A)",B,A,RMSE,2,-0.4959497649142387,0.07210551416105208,5/5
+"feature effect, XGB-mono (B − A)",B,A,RMSE,3,-2.0214418086342585,0.2479302897865899,5/5
+"feature effect, XGB-mono (B − A)",B,A,RMSE,4,-0.8326719147701667,0.16763155617272538,5/5
+"feature effect, XGB-mono (B − A)",B,A,RMSE,5,-0.3155521220035743,0.2874618534615887,4/5
+"feature effect, XGB-mono (B − A)",B,A,RMSE,mean over sectors,-0.9151973762254786,,—
+"feature effect, XGB-mono (B − A)",B,A,max_abs_err,1,-8.539376672357413,0.7825523679121745,n/a
+"feature effect, XGB-mono (B − A)",B,A,max_abs_err,2,-4.929528482608014,0.3206679952944669,n/a
+"feature effect, XGB-mono (B − A)",B,A,max_abs_err,3,-4.827855943213182,0.9882776197271143,n/a
+"feature effect, XGB-mono (B − A)",B,A,max_abs_err,4,-4.763489151176435,1.2088089036739749,n/a
+"feature effect, XGB-mono (B − A)",B,A,max_abs_err,5,-6.691840914314474,4.947700536506412,n/a
+"feature effect, XGB-mono (B − A)",B,A,max_abs_err,mean over sectors,-5.950418232733904,,—
+"feature effect, XGB-mono (B − A)",B,A,bias,1,-0.43118944449448177,0.053823308181216854,n/a
+"feature effect, XGB-mono (B − A)",B,A,bias,2,-0.03361480688888344,0.018141424808328747,n/a
+"feature effect, XGB-mono (B − A)",B,A,bias,3,-0.250051749216145,0.3820210557526745,n/a
+"feature effect, XGB-mono (B − A)",B,A,bias,4,-0.27433400924065515,0.07369569644482386,n/a
+"feature effect, XGB-mono (B − A)",B,A,bias,5,-0.060273135217758456,0.28944549277192905,n/a
+"feature effect, XGB-mono (B − A)",B,A,bias,mean over sectors,-0.20989262901158473,,—
+"feature effect, ET (D − C)",D,C,F1_macro,1,0.008949666591422578,0.0029710384484769843,5/5
+"feature effect, ET (D − C)",D,C,F1_macro,2,0.029777222179450735,0.013520817982524299,5/5
+"feature effect, ET (D − C)",D,C,F1_macro,3,0.09490691094795303,0.006066728837662771,5/5
+"feature effect, ET (D − C)",D,C,F1_macro,4,0.051543932615330655,0.011759364359799872,5/5
+"feature effect, ET (D − C)",D,C,F1_macro,5,0.04929073681832748,0.007716781375721486,5/5
+"feature effect, ET (D − C)",D,C,F1_macro,mean over sectors,0.046893693830496894,,—
+"feature effect, ET (D − C)",D,C,Accuracy,1,0.007016102412380621,0.0029796860080245945,5/5
+"feature effect, ET (D − C)",D,C,Accuracy,2,0.014600819467159187,0.003622987701811024,5/5
+"feature effect, ET (D − C)",D,C,Accuracy,3,0.09627597149105635,0.006809846688309553,5/5
+"feature effect, ET (D − C)",D,C,Accuracy,4,0.044131371027045806,0.0077355748668701966,5/5
+"feature effect, ET (D − C)",D,C,Accuracy,5,0.0492400608447995,0.006597226100227128,5/5
+"feature effect, ET (D − C)",D,C,Accuracy,mean over sectors,0.0422528650484883,,—
+"feature effect, ET (D − C)",D,C,MAE,1,-0.23544144142526666,0.04651217026178923,5/5
+"feature effect, ET (D − C)",D,C,MAE,2,-0.14744142317777528,0.008021981778564165,5/5
+"feature effect, ET (D − C)",D,C,MAE,3,-1.8763028737638645,0.058094683414490284,5/5
+"feature effect, ET (D − C)",D,C,MAE,4,-0.26465364650449247,0.06822188939707109,5/5
+"feature effect, ET (D − C)",D,C,MAE,5,-0.5168781483145806,0.15438625718685395,5/5
+"feature effect, ET (D − C)",D,C,MAE,mean over sectors,-0.608143506637196,,—
+"feature effect, ET (D − C)",D,C,R2,1,0.009860836997933609,0.004398089854544722,5/5
+"feature effect, ET (D − C)",D,C,R2,2,0.005516552919869766,0.0005363556666717474,5/5
+"feature effect, ET (D − C)",D,C,R2,3,0.22769329905799376,0.02895730664206163,5/5
+"feature effect, ET (D − C)",D,C,R2,4,0.013306881557443506,0.0034714165139604156,5/5
+"feature effect, ET (D − C)",D,C,R2,5,0.01182587150398462,0.007519022301501669,5/5
+"feature effect, ET (D − C)",D,C,R2,mean over sectors,0.053640688407445056,,—
+"feature effect, ET (D − C)",D,C,RMSE,1,-0.37309296191050445,0.11696342164592174,5/5
+"feature effect, ET (D − C)",D,C,RMSE,2,-0.18751918841680043,0.011324295566544122,5/5
+"feature effect, ET (D − C)",D,C,RMSE,3,-2.4122611760280903,0.1515725585490905,5/5
+"feature effect, ET (D − C)",D,C,RMSE,4,-0.33456403297985043,0.06979676610980358,5/5
+"feature effect, ET (D − C)",D,C,RMSE,5,-0.8368885982392389,0.316916726261042,5/5
+"feature effect, ET (D − C)",D,C,RMSE,mean over sectors,-0.8288651915148968,,—
+"feature effect, ET (D − C)",D,C,max_abs_err,1,-2.507857276886784,1.3250010452585688,n/a
+"feature effect, ET (D − C)",D,C,max_abs_err,2,-1.1086972072114398,0.052128461985288435,n/a
+"feature effect, ET (D − C)",D,C,max_abs_err,3,-6.584274714773407,0.5213009533984682,n/a
+"feature effect, ET (D − C)",D,C,max_abs_err,4,-3.5449870024244525,0.7538596757478572,n/a
+"feature effect, ET (D − C)",D,C,max_abs_err,5,-6.256281575189344,3.2862124777314183,n/a
+"feature effect, ET (D − C)",D,C,max_abs_err,mean over sectors,-4.000419555297086,,—
+"feature effect, ET (D − C)",D,C,bias,1,-0.11185902622760838,0.04517873309929183,n/a
+"feature effect, ET (D − C)",D,C,bias,2,-0.013032681246804295,0.0142014833022729,n/a
+"feature effect, ET (D − C)",D,C,bias,3,0.11499921210142035,0.11145535919225637,n/a
+"feature effect, ET (D − C)",D,C,bias,4,-0.12432438337813675,0.02851043271837297,n/a
+"feature effect, ET (D − C)",D,C,bias,5,-0.11337577874104113,0.1862541587949808,n/a
+"feature effect, ET (D − C)",D,C,bias,mean over sectors,-0.04951853149843404,,—
+"algorithm effect, F1 (D − B)",D,B,F1_macro,1,-0.0071721954506447135,0.004725373653160294,0/5
+"algorithm effect, F1 (D − B)",D,B,F1_macro,2,-0.031358637962610646,0.028804784026142824,1/5
+"algorithm effect, F1 (D − B)",D,B,F1_macro,3,0.07175075257062831,0.017690569449168053,5/5
+"algorithm effect, F1 (D − B)",D,B,F1_macro,4,0.011779433364653369,0.00939807829948546,5/5
+"algorithm effect, F1 (D − B)",D,B,F1_macro,5,-0.0006048701909914245,0.0033598037102144083,2/5
+"algorithm effect, F1 (D − B)",D,B,F1_macro,mean over sectors,0.008878896466206978,,—
+"algorithm effect, F1 (D − B)",D,B,Accuracy,1,-0.007586832525080833,0.0035433376182765135,0/5
+"algorithm effect, F1 (D − B)",D,B,Accuracy,2,-0.00918606542425875,0.00979049014815239,1/5
+"algorithm effect, F1 (D − B)",D,B,Accuracy,3,0.06363897650214634,0.01664652260048205,5/5
+"algorithm effect, F1 (D − B)",D,B,Accuracy,4,0.014003672579780102,0.008926838081673275,5/5
+"algorithm effect, F1 (D − B)",D,B,Accuracy,5,0.00035824855771002804,0.003325534861356151,4/5
+"algorithm effect, F1 (D − B)",D,B,Accuracy,mean over sectors,0.012245599938059378,,—
+"algorithm effect, F1 (D − B)",D,B,MAE,1,0.013058385004187855,0.02520518811476011,1/5
+"algorithm effect, F1 (D − B)",D,B,MAE,2,-0.02346682615017016,0.03449647803497053,3/5
+"algorithm effect, F1 (D − B)",D,B,MAE,3,-0.7981308030043157,0.13849630217572853,5/5
+"algorithm effect, F1 (D − B)",D,B,MAE,4,0.05935913359871177,0.09269129838499864,1/5
+"algorithm effect, F1 (D − B)",D,B,MAE,5,-0.13217469552941347,0.1318824011189216,4/5
+"algorithm effect, F1 (D − B)",D,B,MAE,mean over sectors,-0.17627096121619995,,—
+"algorithm effect, F1 (D − B)",D,B,R2,1,-0.008732744407006377,0.001479704285896469,0/5
+"algorithm effect, F1 (D − B)",D,B,R2,2,-0.001890364159405844,0.0028897830462984455,1/5
+"algorithm effect, F1 (D − B)",D,B,R2,3,0.08784032633769148,0.014950617062640965,5/5
+"algorithm effect, F1 (D − B)",D,B,R2,4,-0.009839664270439563,0.004961730604619238,0/5
+"algorithm effect, F1 (D − B)",D,B,R2,5,-0.0016264483254328833,0.005036388460647643,4/5
+"algorithm effect, F1 (D − B)",D,B,R2,mean over sectors,0.013150221035081367,,—
+"algorithm effect, F1 (D − B)",D,B,RMSE,1,0.3087472989785075,0.029560546390551366,0/5
+"algorithm effect, F1 (D − B)",D,B,RMSE,2,0.004469125065056634,0.09306400775619214,3/5
+"algorithm effect, F1 (D − B)",D,B,RMSE,3,-1.0692707633414353,0.11137774606191296,5/5
+"algorithm effect, F1 (D − B)",D,B,RMSE,4,0.1858327994759712,0.07315146727534044,0/5
+"algorithm effect, F1 (D − B)",D,B,RMSE,5,-0.22206573280846326,0.27596087371517797,4/5
+"algorithm effect, F1 (D − B)",D,B,RMSE,mean over sectors,-0.15845745452607263,,—
+"algorithm effect, F1 (D − B)",D,B,max_abs_err,1,2.2632161741063994,0.8433194826920899,n/a
+"algorithm effect, F1 (D − B)",D,B,max_abs_err,2,-0.4974842927940177,0.39202179955876815,n/a
+"algorithm effect, F1 (D − B)",D,B,max_abs_err,3,-3.1469715018057065,0.4308156726073625,n/a
+"algorithm effect, F1 (D − B)",D,B,max_abs_err,4,0.7864578914047996,0.4494961375249965,n/a
+"algorithm effect, F1 (D − B)",D,B,max_abs_err,5,-2.644285782789876,3.77034250649166,n/a
+"algorithm effect, F1 (D − B)",D,B,max_abs_err,mean over sectors,-0.6478135023756803,,—
+"algorithm effect, F1 (D − B)",D,B,bias,1,0.24725831751853883,0.0711169318810529,n/a
+"algorithm effect, F1 (D − B)",D,B,bias,2,0.1050978024740298,0.039395993987516684,n/a
+"algorithm effect, F1 (D − B)",D,B,bias,3,-0.0319198471129772,0.28125610264688244,n/a
+"algorithm effect, F1 (D − B)",D,B,bias,4,0.2104999954807941,0.05976661858396283,n/a
+"algorithm effect, F1 (D − B)",D,B,bias,5,0.6461372523043291,0.4057825605288184,n/a
+"algorithm effect, F1 (D − B)",D,B,bias,mean over sectors,0.2354147041329429,,—
+"algorithm effect, F0 (C − A)",C,A,F1_macro,1,0.011616828758434616,0.020499010705917062,4/5
+"algorithm effect, F0 (C − A)",C,A,F1_macro,2,-0.014069291931465933,0.012492663848387492,1/5
+"algorithm effect, F0 (C − A)",C,A,F1_macro,3,0.034995404602989,0.01657685965585076,5/5
+"algorithm effect, F0 (C − A)",C,A,F1_macro,4,0.09813678315736421,0.031088988917259464,5/5
+"algorithm effect, F0 (C − A)",C,A,F1_macro,5,-0.014142361359504575,0.014386484762962334,1/5
+"algorithm effect, F0 (C − A)",C,A,F1_macro,mean over sectors,0.023307472645563466,,—
+"algorithm effect, F0 (C − A)",C,A,Accuracy,1,0.001695141134463518,0.005807550235757502,2/5
+"algorithm effect, F0 (C − A)",C,A,Accuracy,2,0.006318825515514525,0.00616260981896436,4/5
+"algorithm effect, F0 (C − A)",C,A,Accuracy,3,0.034039702817355445,0.011673538934892097,5/5
+"algorithm effect, F0 (C − A)",C,A,Accuracy,4,0.048479800644881464,0.011328453788626824,5/5
+"algorithm effect, F0 (C − A)",C,A,Accuracy,5,-0.012048821160149204,0.012542835850105027,2/5
+"algorithm effect, F0 (C − A)",C,A,Accuracy,mean over sectors,0.01569692979041315,,—
+"algorithm effect, F0 (C − A)",C,A,MAE,1,-0.09643266791967928,0.04864778703236541,5/5
+"algorithm effect, F0 (C − A)",C,A,MAE,2,-0.08843583774444252,0.011837325646190078,5/5
+"algorithm effect, F0 (C − A)",C,A,MAE,3,-0.5425736201526977,0.15990416625492984,5/5
+"algorithm effect, F0 (C − A)",C,A,MAE,4,-0.25886545665169236,0.1061153748229283,5/5
+"algorithm effect, F0 (C − A)",C,A,MAE,5,0.006130684166799005,0.22247063284922644,2/5
+"algorithm effect, F0 (C − A)",C,A,MAE,mean over sectors,-0.1960353796603426,,—
+"algorithm effect, F0 (C − A)",C,A,R2,1,0.005965217617754215,0.0022764512375718616,5/5
+"algorithm effect, F0 (C − A)",C,A,R2,2,0.0026228949167604876,0.0007072234331907893,5/5
+"algorithm effect, F0 (C − A)",C,A,R2,3,0.061085314576900675,0.01765254097328405,5/5
+"algorithm effect, F0 (C − A)",C,A,R2,4,0.0172729244417142,0.008025663043071443,5/5
+"algorithm effect, F0 (C − A)",C,A,R2,5,-0.011149944774212162,0.011541450699302262,2/5
+"algorithm effect, F0 (C − A)",C,A,R2,mean over sectors,0.015159281355783483,,—
+"algorithm effect, F0 (C − A)",C,A,RMSE,1,-0.22853100991614256,0.0869601268401616,5/5
+"algorithm effect, F0 (C − A)",C,A,RMSE,2,-0.3039614514323816,0.025700330821496413,5/5
+"algorithm effect, F0 (C − A)",C,A,RMSE,3,-0.6784513959476037,0.16592701378854943,5/5
+"algorithm effect, F0 (C − A)",C,A,RMSE,4,-0.3122750823143451,0.12166058281620622,5/5
+"algorithm effect, F0 (C − A)",C,A,RMSE,5,0.2992707434272012,0.46552331794999235,2/5
+"algorithm effect, F0 (C − A)",C,A,RMSE,mean over sectors,-0.24478963923665434,,—
+"algorithm effect, F0 (C − A)",C,A,max_abs_err,1,-3.768303221364229,1.4271899106765276,n/a
+"algorithm effect, F0 (C − A)",C,A,max_abs_err,2,-4.318315568190592,0.3497969097758106,n/a
+"algorithm effect, F0 (C − A)",C,A,max_abs_err,3,-1.390552730245482,1.034929062160011,n/a
+"algorithm effect, F0 (C − A)",C,A,max_abs_err,4,-0.43204425734718266,1.0124841474562136,n/a
+"algorithm effect, F0 (C − A)",C,A,max_abs_err,5,-3.079845121915006,4.27753593437768,n/a
+"algorithm effect, F0 (C − A)",C,A,max_abs_err,mean over sectors,-2.597812179812498,,—
+"algorithm effect, F0 (C − A)",C,A,bias,1,-0.07207210074833462,0.035854593088182514,n/a
+"algorithm effect, F0 (C − A)",C,A,bias,2,0.08451567683195065,0.020349699241947274,n/a
+"algorithm effect, F0 (C − A)",C,A,bias,3,-0.3969708084305425,0.25309374153057623,n/a
+"algorithm effect, F0 (C − A)",C,A,bias,4,0.0604903696182757,0.10958554489292084,n/a
+"algorithm effect, F0 (C − A)",C,A,bias,5,0.6992398958276118,0.5674009259042246,n/a
+"algorithm effect, F0 (C − A)",C,A,bias,mean over sectors,0.0750406066197922,,—
+"constraint effect, ET (E − D)",E,D,F1_macro,1,0.0032151817508830893,0.00677090291694643,3/5
+"constraint effect, ET (E − D)",E,D,F1_macro,2,0.028522574296676484,0.02154230083042518,4/5
+"constraint effect, ET (E − D)",E,D,F1_macro,3,-0.014755232263082396,0.013520792745295163,1/5
+"constraint effect, ET (E − D)",E,D,F1_macro,4,0.007804893964270443,0.00646826433075739,5/5
+"constraint effect, ET (E − D)",E,D,F1_macro,5,-0.0034806301592036127,0.0006327755265590131,0/5
+"constraint effect, ET (E − D)",E,D,F1_macro,mean over sectors,0.004261357517908801,,—
+"constraint effect, ET (E − D)",E,D,Accuracy,1,0.002928102214699324,0.005607427705806871,3/5
+"constraint effect, ET (E − D)",E,D,Accuracy,2,0.006759636396127778,0.007075051722759611,4/5
+"constraint effect, ET (E − D)",E,D,Accuracy,3,-0.011911189230866958,0.01355657085522129,0/5
+"constraint effect, ET (E − D)",E,D,Accuracy,4,0.010302900893240707,0.005659980050524953,5/5
+"constraint effect, ET (E − D)",E,D,Accuracy,5,-0.003867032728814124,0.0009223918057005224,0/5
+"constraint effect, ET (E − D)",E,D,Accuracy,mean over sectors,0.0008424835088773454,,—
+"constraint effect, ET (E − D)",E,D,MAE,1,-0.05423556514923218,0.04041541146636078,4/5
+"constraint effect, ET (E − D)",E,D,MAE,2,-0.011834340518311249,0.002359090981112067,5/5
+"constraint effect, ET (E − D)",E,D,MAE,3,0.3276144540147886,0.1294477087616063,0/5
+"constraint effect, ET (E − D)",E,D,MAE,4,-0.009799780579426187,0.026808444556189345,3/5
+"constraint effect, ET (E − D)",E,D,MAE,5,0.038535602984652105,0.06599535542789206,1/5
+"constraint effect, ET (E − D)",E,D,MAE,mean over sectors,0.05805607415049421,,—
+"constraint effect, ET (E − D)",E,D,R2,1,0.004194084812880994,0.004975635301877184,4/5
+"constraint effect, ET (E − D)",E,D,R2,2,0.0017087350217559472,0.0006383596876750877,5/5
+"constraint effect, ET (E − D)",E,D,R2,3,-0.020157744408693955,0.014871581551671752,1/5
+"constraint effect, ET (E − D)",E,D,R2,4,0.00025760423575729165,0.0022893664357822065,2/5
+"constraint effect, ET (E − D)",E,D,R2,5,-0.00032137796892046656,0.0024456888542453916,1/5
+"constraint effect, ET (E − D)",E,D,R2,mean over sectors,-0.0028637396614440377,,—
+"constraint effect, ET (E − D)",E,D,RMSE,1,-0.1720338039959274,0.1543207651523262,5/5
+"constraint effect, ET (E − D)",E,D,RMSE,2,-0.04892106227682991,0.015408668733959194,5/5
+"constraint effect, ET (E − D)",E,D,RMSE,3,0.36690923031035966,0.16583832004530402,0/5
+"constraint effect, ET (E − D)",E,D,RMSE,4,-0.0007355913990640062,0.045485836958537064,2/5
+"constraint effect, ET (E − D)",E,D,RMSE,5,0.036072665994048944,0.11668626047863423,1/5
+"constraint effect, ET (E − D)",E,D,RMSE,mean over sectors,0.03625828772651746,,—
+"constraint effect, ET (E − D)",E,D,max_abs_err,1,-0.8193996220513793,1.3359610907373207,n/a
+"constraint effect, ET (E − D)",E,D,max_abs_err,2,-0.27891016949809017,0.19034423925994381,n/a
+"constraint effect, ET (E − D)",E,D,max_abs_err,3,0.5710474868134703,0.23938405077690061,n/a
+"constraint effect, ET (E − D)",E,D,max_abs_err,4,-0.05391006278337542,0.43996733809363103,n/a
+"constraint effect, ET (E − D)",E,D,max_abs_err,5,0.2683545253247946,0.3162573850235764,n/a
+"constraint effect, ET (E − D)",E,D,max_abs_err,mean over sectors,-0.062563568438916,,—
+"constraint effect, ET (E − D)",E,D,bias,1,-0.03180731380681677,0.06702483151120009,n/a
+"constraint effect, ET (E − D)",E,D,bias,2,-0.01885513229785285,0.0084235488758082,n/a
+"constraint effect, ET (E − D)",E,D,bias,3,-0.01380656100819958,0.0952576969373183,n/a
+"constraint effect, ET (E − D)",E,D,bias,4,-0.04929384679110978,0.015129459054985927,n/a
+"constraint effect, ET (E − D)",E,D,bias,5,-0.020844322845313935,0.04293242849652412,n/a
+"constraint effect, ET (E − D)",E,D,bias,mean over sectors,-0.02692143534985858,,—
+"constraint effect, XGB (B − F)",B,F,F1_macro,1,0.0007686421501386543,0.00210896256886117,3/5
+"constraint effect, XGB (B − F)",B,F,F1_macro,2,0.02062014221620556,0.023465969933447055,4/5
+"constraint effect, XGB (B − F)",B,F,F1_macro,3,-0.0013579502655625575,0.026170779286245397,3/5
+"constraint effect, XGB (B − F)",B,F,F1_macro,4,0.004404033677779728,0.012202711220872416,3/5
+"constraint effect, XGB (B − F)",B,F,F1_macro,5,-0.0013611988266221341,0.0025556761004862346,2/5
+"constraint effect, XGB (B − F)",B,F,F1_macro,mean over sectors,0.004614733790387851,,—
+"constraint effect, XGB (B − F)",B,F,Accuracy,1,0.0009134370209313181,0.002478855428875812,3/5
+"constraint effect, XGB (B − F)",B,F,Accuracy,2,0.006206468866430281,0.006968870544421083,4/5
+"constraint effect, XGB (B − F)",B,F,Accuracy,3,-0.0029608878064366407,0.02311730147229949,2/5
+"constraint effect, XGB (B − F)",B,F,Accuracy,4,0.006893083835350056,0.00699696894787042,4/5
+"constraint effect, XGB (B − F)",B,F,Accuracy,5,-0.0016877489520584986,0.0027325048620353595,2/5
+"constraint effect, XGB (B − F)",B,F,Accuracy,mean over sectors,0.001872870592843303,,—
+"constraint effect, XGB (B − F)",B,F,MAE,1,0.028233983324230882,0.01916101209460209,0/5
+"constraint effect, XGB (B − F)",B,F,MAE,2,-0.008113132072180207,0.03105541996757567,3/5
+"constraint effect, XGB (B − F)",B,F,MAE,3,0.013740850179901898,0.09429573381453454,3/5
+"constraint effect, XGB (B − F)",B,F,MAE,4,-0.0062349388869419094,0.028406722399931576,2/5
+"constraint effect, XGB (B − F)",B,F,MAE,5,-0.026312502140377614,0.1430893158181527,3/5
+"constraint effect, XGB (B − F)",B,F,MAE,mean over sectors,0.0002628520809266094,,—
+"constraint effect, XGB (B − F)",B,F,R2,1,-0.0006661701106775109,0.0006138387148728125,1/5
+"constraint effect, XGB (B − F)",B,F,R2,2,0.0022812494627765913,0.0024772009440793144,4/5
+"constraint effect, XGB (B − F)",B,F,R2,3,0.006118725631718247,0.013043765558870218,4/5
+"constraint effect, XGB (B − F)",B,F,R2,4,-7.992270927763556e-05,0.0005016766264657761,2/5
+"constraint effect, XGB (B − F)",B,F,R2,5,0.001948504021191888,0.006740737342946814,2/5
+"constraint effect, XGB (B − F)",B,F,R2,mean over sectors,0.0019204772591463162,,—
+"constraint effect, XGB (B − F)",B,F,RMSE,1,0.03472047959827225,0.0448224160343084,0/5
+"constraint effect, XGB (B − F)",B,F,RMSE,2,-0.07479642633928232,0.07552575111069094,4/5
+"constraint effect, XGB (B − F)",B,F,RMSE,3,0.02819873376890447,0.12980375110661407,3/5
+"constraint effect, XGB (B − F)",B,F,RMSE,4,-0.016054087762042712,0.02060646678043514,3/5
+"constraint effect, XGB (B − F)",B,F,RMSE,5,-0.02310397512577067,0.23118935831189025,3/5
+"constraint effect, XGB (B − F)",B,F,RMSE,mean over sectors,-0.010207055171983798,,—
+"constraint effect, XGB (B − F)",B,F,max_abs_err,1,-0.2936001922898724,0.2815845225416835,n/a
+"constraint effect, XGB (B − F)",B,F,max_abs_err,2,-0.480318546567071,0.506288167607705,n/a
+"constraint effect, XGB (B − F)",B,F,max_abs_err,3,-0.2522971311412128,0.6931397276137071,n/a
+"constraint effect, XGB (B − F)",B,F,max_abs_err,4,-0.5868282665144701,0.3353622533539389,n/a
+"constraint effect, XGB (B − F)",B,F,max_abs_err,5,-1.065606192949406,1.5917731103534865,n/a
+"constraint effect, XGB (B − F)",B,F,max_abs_err,mean over sectors,-0.5357300658924065,,—
+"constraint effect, XGB (B − F)",B,F,bias,1,-0.036496784943873636,0.017015161927253566,n/a
+"constraint effect, XGB (B − F)",B,F,bias,2,-0.04467139124971769,0.03007162880309196,n/a
+"constraint effect, XGB (B − F)",B,F,bias,3,0.21175748558615287,0.26328827800301463,n/a
+"constraint effect, XGB (B − F)",B,F,bias,4,-0.03746700253538486,0.04089864898088047,n/a
+"constraint effect, XGB (B − F)",B,F,bias,5,-0.045766174561942784,0.09755927673223586,n/a
+"constraint effect, XGB (B − F)",B,F,bias,mean over sectors,0.009471226459046782,,—

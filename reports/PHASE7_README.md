@@ -81,3 +81,10 @@ S4, seed 42, outer fold 0, 3 trials, 4 workers on this laptop. Timing only; no s
 | B (monotone XGB-F1) | 11.1, 9.2, 1.4 | 25.9 |
 
 **Result:** the monotone constraint adds no measurable cost to Extra Trees, and the weights add about 3 %. E is therefore estimated at ≈ 13.0–13.4 CPU-h. This replaces the plan's 13–19 h assumption.
+
+## Step 7.2 tables and figures (after merging the Kaggle zips)
+```
+python -m src.evaluation.phase7_analysis --stage ablation
+python -m src.viz.phase7_figures
+```
+The water check runs on Kaggle with the notebook parameter `STAGE = "water"` (see `PHASE7_REVIEW_PACKET.md`, step 7.2).

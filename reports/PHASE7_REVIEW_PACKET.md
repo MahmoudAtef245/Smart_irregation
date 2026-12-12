@@ -228,3 +228,66 @@ From `reports/tables/phase7_F_table3_summary.csv`; full table in `PHASE7_PLAN.md
 
 ### Open question for the reviewer
 - **Approve step 7.2 with the D and F re-runs above?** Claude would push the 7 notebooks, merge the outputs, and run the analysis code. The water-response and ablation analysis is added to `phase7_analysis.py` before any step 7.2 result is read.
+
+---
+
+## Step 7.2: ablation A–F and water response — CHECKPOINT 7.2 (2026-12-12)
+
+### What was done
+- 7 private Kaggle sessions (code `8e2fbce`, dataset `code-data`), 750 tasks: A, B, C, D, E, F × 5 sectors ×
+  seeds 42–46 × 5 folds. All sessions ended COMPLETE.
+- Merged with `phase7_merge --expect full:A,B,C,D,E,F --allow-identical-repeats` → 750 records, one environment
+  (commit 8e2fbce, Python 3.13.18, 4 CPUs). The 15 gate tasks repeated in these sessions are identical to the gate
+  run (same predictions, same hyperparameters).
+- Ablation tables with the code fixed before results (`32f1d9f`, P7-D18): `python -m src.evaluation.phase7_analysis --stage ablation`.
+- Water check on Kaggle (private session `farmguard-phase7-s72-water`, code dataset `farmguard-phase7-code-32f1d9f`,
+  records dataset `farmguard-phase7-water72-records` = the 150 seed-42 records + the 25 Phase 4 R predictions):
+  175/175 refits reproduce their records exactly, R included; **water check passed**.
+- Figures (new script `src/viz/phase7_figures.py`, presentation only, reads the tables):
+  `phase7_ablation_table3`, `phase7_ablation_effects`, `phase7_water_response` (PNG 300 dpi + PDF).
+- Results write-up: `reports/PHASE7_RESULTS.md`.
+
+### Output zips (`data/external/phase7_kaggle/s72/`, gitignored; SHA-256)
+| zip | SHA-256 |
+|---|---|
+| phase7_s72_F_20261212_152420.zip | 6429114732f83d0100fa995b3fe3c986de97e7a543fb88f18badada72efc05e3 |
+| phase7_s72_D1_20261212_161120.zip | d2661b51f598e3907681ae97a042119b17144246ae4c689814102c6a6f40f816 |
+| phase7_s72_D2_20261212_161112.zip | 03c59c9aa4fb2d7eb06021f7b6f9fa2d57ca63d543cc8fe275b01bae290d4125 |
+| phase7_s72_E1_20261212_161235.zip | 6e3d7585c90ace28c734144d4fc240483dc1403b3691623204c6db555a9d3b49 |
+| phase7_s72_E2_20261212_161948.zip | e4664b10aeed22c0abac5cd264336df7a56e6dc96a6a82ec3b3a67e8c1986334 |
+| phase7_s72_B_20261212_173355.zip | e658cca05b6a935992ef324df858615df75ce263296565a121f475acfd054a10 |
+| phase7_s72_AC_20261212_192157.zip | c777ee26eab06fc7d11597d93ddec5f7ce42411e4d2cca84cd85dac6c5f382a4 |
+| phase7_s72_water_20261212_193600.zip | 14ec6557ff7c5c5766b0dde453aa434168061ec3ea4dd0d9d2a76b1ef787c8cf |
+
+### Commands to reproduce the tables and figures from the merged records
+```
+python -m src.evaluation.phase7_merge --zip data/external/phase7_kaggle/s72/phase7_s72_{F,D1,D2,E1,E2,B,AC}_*.zip --allow-identical-repeats --expect full:A,B,C,D,E,F
+python -m src.evaluation.phase7_analysis --stage ablation
+python -m src.viz.phase7_figures
+```
+(The water tables come from the Kaggle water session; XGBoost refits only reproduce on the platform that trained them, P7-D17.)
+
+### Key tables
+Cells (of 20) where the mean beats the published Table 3 value (`phase7_ablation_table3_counts.csv`):
+A 6 · B 14 · C 6 · D 14 · **E 15** · F 13. F1-macro: D 1, E 1, others 0.
+
+Mean effects over sectors (`phase7_ablation_decomposition.csv`, MAE in % VWC, negative = first better):
+features B − A ΔMAE −0.628, ΔF1 +0.061; D − C ΔMAE −0.608, ΔF1 +0.047 (better in 5/5 seeds in every sector);
+algorithm D − B ΔMAE −0.176, ΔF1 +0.009; constraint E − D ΔMAE +0.058, ΔF1 +0.004; B − F ΔMAE +0.000, ΔF1 +0.005.
+
+Water: monotone R, A, B, E never lower the prediction when water is added; unconstrained C, D, F do so for
+5.8 %–53.8 % of test rows depending on sector and amount (`phase7_water_boxstats.csv`).
+
+### Deviations, new assumptions, things that look suspicious
+- The figure script was added after the results were read; it only draws numbers from the tables (no analysis choice).
+- F on Kaggle beats 13 cells vs 14 on the laptop (Phase 4 records): the platform effect of P7-D17, not a code change.
+- Nothing looks too good: the improvements over the reproduction come from the F1 features, as in Phase 4.
+
+### Open questions for the reviewer
+- Approve step 7.3 (3a/3b/3c and the D-rt ET re-tune, code `8e2fbce`, on Kaggle)? A time estimate per chunk will be
+  given before pushing.
+- Should 7.3 focus on E (best cells, monotone) as well as D? The pre-registered plan names B, D, E for the
+  class-weight and F1-aware variants, so no change is needed unless you want one.
+
+### Next
+Stop here. Step 7.3 only after approval. Nothing has been pushed to GitHub.
