@@ -296,3 +296,4 @@ Stop here. Step 7.3 only after approval. Nothing has been pushed to GitHub.
 
 ## Items to fix only when the member approves a push ("push approved")
 - `README.md` (changed by `b27bad8`, already on the `smart` remote) says `data/interim/` is "not in git", but the Phase 7 records under `data/interim/phase7/` are force-added. Fix the sentence then; not now (P7-D21, add-only rule).
+- Fig. 5, Sector 4 (P7-D22): `configs/audit.yaml` (`paper_fig5_class_pct`, S4) and `reports/tables/00_class_distribution_vs_paper.csv` (row "4, paper Fig. 5") swap Excess and Saturation. Correct values: Excess 5.0 %, Saturation 4.9 %. The comparison document `01_Original_Paper_vs_Our_Best_Findings` (Table 9) is correct and needs no change. These are pre-Phase 7 files, so they are left as they are until you approve the fix.

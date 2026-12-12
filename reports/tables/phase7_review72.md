@@ -114,20 +114,88 @@ Per cell: `phase7_ablation_win_tie_loss_cells.csv`.
 
 ## Rare classes: are they in the training folds? (S4 Saturation, S3 Stress)
 
-| sector | class | seed | fold | Saturation rows in test fold | Saturation rows in training folds | training rows | training max of target (% VWC) | class threshold | E prediction max on this test fold | E predicts Saturation rows | Stress rows in test fold | Stress rows in training folds | training min of target (% VWC) | E prediction min on this test fold | E predicts Stress rows |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | Saturation | 42 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 92.96 | 0 |  |  |  |  |  |
-| 4 | Saturation | 43 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93 | 0 |  |  |  |  |  |
-| 4 | Saturation | 44 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93.29 | 0 |  |  |  |  |  |
-| 4 | Saturation | 45 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93.16 | 0 |  |  |  |  |  |
-| 4 | Saturation | 46 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93.03 | 0 |  |  |  |  |  |
-| 3 | Stress | 42 | 3 |  |  | 893 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.75 | 0 |
-| 3 | Stress | 43 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.42 | 0 |
-| 3 | Stress | 44 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.48 | 0 |
-| 3 | Stress | 45 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.49 | 0 |
-| 3 | Stress | 46 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.9 | 0 |
+| sector | class | seed | fold | config | algorithm | features | class rows in test fold | class rows in training folds | training max of target (% VWC) | class threshold | prediction max on this test fold | prediction outside training range | rows predicted in the class | of which truly in the class | training min of target (% VWC) | prediction min on this test fold |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | Saturation | 42 | 3 | A | xgb_mono | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.63 | False | 0 | 0 |  |  |
+| 4 | Saturation | 42 | 3 | B | xgb_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.02 | False | 0 | 0 |  |  |
+| 4 | Saturation | 42 | 3 | C | et | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.86 | False | 0 | 0 |  |  |
+| 4 | Saturation | 42 | 3 | D | et | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.88 | False | 0 | 0 |  |  |
+| 4 | Saturation | 42 | 3 | E | et_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.96 | False | 0 | 0 |  |  |
+| 4 | Saturation | 42 | 3 | F | xgb | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.11 | False | 0 | 0 |  |  |
+| 4 | Saturation | 43 | 3 | A | xgb_mono | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 95.83 | True | 5 | 0 |  |  |
+| 4 | Saturation | 43 | 3 | B | xgb_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.02 | False | 0 | 0 |  |  |
+| 4 | Saturation | 43 | 3 | C | et | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.94 | False | 0 | 0 |  |  |
+| 4 | Saturation | 43 | 3 | D | et | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.86 | False | 0 | 0 |  |  |
+| 4 | Saturation | 43 | 3 | E | et_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93 | False | 0 | 0 |  |  |
+| 4 | Saturation | 43 | 3 | F | xgb | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.87 | False | 0 | 0 |  |  |
+| 4 | Saturation | 44 | 3 | A | xgb_mono | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 94.84 | True | 0 | 0 |  |  |
+| 4 | Saturation | 44 | 3 | B | xgb_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 94.19 | False | 0 | 0 |  |  |
+| 4 | Saturation | 44 | 3 | C | et | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.52 | False | 0 | 0 |  |  |
+| 4 | Saturation | 44 | 3 | D | et | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.28 | False | 0 | 0 |  |  |
+| 4 | Saturation | 44 | 3 | E | et_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.29 | False | 0 | 0 |  |  |
+| 4 | Saturation | 44 | 3 | F | xgb | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 94.11 | False | 0 | 0 |  |  |
+| 4 | Saturation | 45 | 3 | A | xgb_mono | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 94.46 | False | 0 | 0 |  |  |
+| 4 | Saturation | 45 | 3 | B | xgb_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 94.08 | False | 0 | 0 |  |  |
+| 4 | Saturation | 45 | 3 | C | et | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.45 | False | 0 | 0 |  |  |
+| 4 | Saturation | 45 | 3 | D | et | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.27 | False | 0 | 0 |  |  |
+| 4 | Saturation | 45 | 3 | E | et_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.16 | False | 0 | 0 |  |  |
+| 4 | Saturation | 45 | 3 | F | xgb | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 95.59 | True | 4 | 0 |  |  |
+| 4 | Saturation | 46 | 3 | A | xgb_mono | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.92 | False | 0 | 0 |  |  |
+| 4 | Saturation | 46 | 3 | B | xgb_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.49 | False | 0 | 0 |  |  |
+| 4 | Saturation | 46 | 3 | C | et | F0 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.77 | False | 0 | 0 |  |  |
+| 4 | Saturation | 46 | 3 | D | et | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.06 | False | 0 | 0 |  |  |
+| 4 | Saturation | 46 | 3 | E | et_mono | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 93.03 | False | 0 | 0 |  |  |
+| 4 | Saturation | 46 | 3 | F | xgb | F1 | 13 | 0 | 94.64 | Saturation ≥ SP = 95.0 | 92.47 | False | 0 | 0 |  |  |
+| 3 | Stress | 42 | 3 | A | xgb_mono | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 63.19 |
+| 3 | Stress | 42 | 3 | B | xgb_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 63.67 |
+| 3 | Stress | 42 | 3 | C | et | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.4 |
+| 3 | Stress | 42 | 3 | D | et | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.81 |
+| 3 | Stress | 42 | 3 | E | et_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.75 |
+| 3 | Stress | 42 | 3 | F | xgb | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 62.36 |
+| 3 | Stress | 43 | 3 | A | xgb_mono | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.69 |
+| 3 | Stress | 43 | 3 | B | xgb_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.03 |
+| 3 | Stress | 43 | 3 | C | et | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.43 |
+| 3 | Stress | 43 | 3 | D | et | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.11 |
+| 3 | Stress | 43 | 3 | E | et_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.42 |
+| 3 | Stress | 43 | 3 | F | xgb | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.47 |
+| 3 | Stress | 44 | 3 | A | xgb_mono | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 61.81 |
+| 3 | Stress | 44 | 3 | B | xgb_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.6 |
+| 3 | Stress | 44 | 3 | C | et | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.59 |
+| 3 | Stress | 44 | 3 | D | et | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.48 |
+| 3 | Stress | 44 | 3 | E | et_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.48 |
+| 3 | Stress | 44 | 3 | F | xgb | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.27 |
+| 3 | Stress | 45 | 3 | A | xgb_mono | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 63.35 |
+| 3 | Stress | 45 | 3 | B | xgb_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.35 |
+| 3 | Stress | 45 | 3 | C | et | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.71 |
+| 3 | Stress | 45 | 3 | D | et | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.33 |
+| 3 | Stress | 45 | 3 | E | et_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.49 |
+| 3 | Stress | 45 | 3 | F | xgb | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 64.8 |
+| 3 | Stress | 46 | 3 | A | xgb_mono | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 63.07 |
+| 3 | Stress | 46 | 3 | B | xgb_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 63.63 |
+| 3 | Stress | 46 | 3 | C | et | F0 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.12 |
+| 3 | Stress | 46 | 3 | D | et | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.65 |
+| 3 | Stress | 46 | 3 | E | et_mono | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 65.9 |
+| 3 | Stress | 46 | 3 | F | xgb | F1 | 8 | 0 |  | Stress < MADP = 60.0 |  | False | 0 | 0 | 61.55 | 63.21 |
 
-Class shares of the target (`00_class_distribution_vs_paper.csv`, %):
+**S3 Stress:** the training folds hold 0 rows of the class in every seed (training min 61.55 % VWC; Stress < MADP = 60.0).  
+A (xgb_mono): prediction min 61.81–64.69; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+B (xgb_mono): prediction min 63.63–65.35; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+C (et): prediction min 64.43–65.59; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+D (et): prediction min 64.81–65.65; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+E (et_mono): prediction min 65.42–65.90; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+F (xgb): prediction min 62.36–65.27; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.
+
+**S4 Saturation:** the training folds hold 0 rows of the class in every seed (training max 94.64 % VWC; Saturation ≥ SP = 95.0).  
+A (xgb_mono): prediction max 92.63–95.84; outside the training range in 2/5 seeds; 5 rows predicted in the class, 0 correct.  
+B (xgb_mono): prediction max 92.49–94.19; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+C (et): prediction max 92.77–93.52; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+D (et): prediction max 92.86–93.28; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+E (et_mono): prediction max 92.96–93.29; outside the training range in 0/5 seeds; 0 rows predicted in the class, 0 correct.  
+F (xgb): prediction max 92.47–95.59; outside the training range in 1/5 seeds; 4 rows predicted in the class, 0 correct.
+
+**Conclusion.** No configuration predicts a single true row of these blocks (0 correct). The Extra Trees configurations never leave the training range (0 cases), as expected, since their predictions are averages of training targets. The XGBoost configurations leave it in 3 of 30 (configuration, seed) cases and then predict 9 rows in the class, all wrong. With no training row of the class, the models do not learn where the class is; the missed block is a data limitation, consistent with the class shares below.
+
+Class shares of the target (`00_class_distribution_vs_paper.csv`, %; S4 paper values read with the swap of P7-D22: Excess 5.0, Saturation 4.9):
 
 | sector | source | Stress | Saturation |
 |---|---|---|---|

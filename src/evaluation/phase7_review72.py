@@ -33,6 +33,7 @@ from src.evaluation.phase4_tables import load_level
 from src.evaluation.phase7_analysis import HIGHER, TABLE3, load_records7
 from src.evaluation.phase7_analysis73 import CLASS_NAMES, classes_of, full_records
 from src.models.phase4 import read_tasks
+from src.models.phase7 import spec_of
 from src.utils import PROJECT_ROOT, load_config
 
 TOL = 1e-12
@@ -155,10 +156,12 @@ def win_tie_loss(cfg: dict, configs: list[str], prefix: str = "phase7_ablation")
     return pd.DataFrame(rows), pd.DataFrame(cells)
 
 
-def rare_class_check(cfg: dict, recs: list[dict]) -> pd.DataFrame:
+def rare_class_check(cfg: dict, recs: list[dict], configs: tuple[str, ...] = ("A", "B", "C", "D", "E", "F")) -> pd.DataFrame:
     """Per seed, the outer fold that holds the S4 Saturation block and the one that holds the S3 Stress block:
-    rows of that class in the training folds, the training max (S4) / min (S3) of the target, the class threshold,
-    and E's prediction range on that test fold (from its record)."""
+    rows of that class in the training folds, the training max (S4) / min (S3) of the target and the class threshold;
+    then, for every configuration, its prediction extreme on that test fold and the rows it predicts in the class
+    (from its record). Extra Trees predictions are averages of training targets, so they cannot leave the training
+    range; XGBoost predictions are sums of tree outputs and can, in principle, so they are checked, not assumed."""
     from src.features.trackm import agronomic_class
     from src.models.phase4 import outer_folds
     from src.models.phase7 import get_data
@@ -166,26 +169,60 @@ def rare_class_check(cfg: dict, recs: list[dict]) -> pd.DataFrame:
     by = {(r["config"], r["sector"], r["seed"], r["fold"]): r for r in recs}
     rows = []
     for s, k, name, thr, ext in cases:
-        data = get_data(cfg, s, "F1")
         th = cfg["thresholds"][s]
-        y = np.asarray(data["y"], dtype=float)
-        cl = agronomic_class(y, th)
         for seed in cfg["phase7"]["seeds"]:
-            for fold, (tr, te) in enumerate(outer_folds(cfg, data, seed, False)):
-                if not (cl[te] == k).any():
-                    continue
-                e = by[("E", s, seed, fold)]
-                assert e["te"] == [int(i) for i in te]
-                pe = np.asarray(e["p"], dtype=float)
-                rows.append({"sector": s, "class": name, "seed": seed, "fold": fold,
-                             f"{name} rows in test fold": int((cl[te] == k).sum()),
-                             f"{name} rows in training folds": int((cl[tr] == k).sum()),
-                             "training rows": len(tr),
-                             f"training {ext} of target (% VWC)": float(y[tr].max() if ext == "max" else y[tr].min()),
-                             "class threshold": f"{name} {'≥' if ext == 'max' else '<'} {thr} = {th[thr]}",
-                             f"E prediction {ext} on this test fold": float(pe.max() if ext == "max" else pe.min()),
-                             f"E predicts {name} rows": int((agronomic_class(pe, th) == k).sum())})
+            for c in configs:
+                data = get_data(cfg, s, spec_of(cfg, c)["fs"])
+                y = np.asarray(data["y"], dtype=float)
+                cl = agronomic_class(y, th)
+                for fold, (tr, te) in enumerate(outer_folds(cfg, data, seed, False)):
+                    if not (cl[te] == k).any():
+                        continue
+                    r = by[(c, s, seed, fold)]
+                    assert r["te"] == [int(i) for i in te]
+                    pe = np.asarray(r["p"], dtype=float)
+                    ytr = float(y[tr].max() if ext == "max" else y[tr].min())
+                    pex = float(pe.max() if ext == "max" else pe.min())
+                    rows.append({"sector": s, "class": name, "seed": seed, "fold": fold, "config": c,
+                                 "algorithm": spec_of(cfg, c)["algo"], "features": spec_of(cfg, c)["fs"],
+                                 "class rows in test fold": int((cl[te] == k).sum()),
+                                 "class rows in training folds": int((cl[tr] == k).sum()),
+                                 f"training {ext} of target (% VWC)": ytr,
+                                 "class threshold": f"{name} {'≥' if ext == 'max' else '<'} {thr} = {th[thr]}",
+                                 f"prediction {ext} on this test fold": pex,
+                                 "prediction outside training range": bool(pex > ytr if ext == "max" else pex < ytr),
+                                 "rows predicted in the class": int((agronomic_class(pe, th) == k).sum()),
+                                 "of which truly in the class": int(((agronomic_class(pe, th) == k) & (cl[te] == k)).sum())})
     return pd.DataFrame(rows)
+
+
+def rare_class_summary(rc: pd.DataFrame) -> str:
+    """Conclusion worded from the numbers of ``rare_class_check``."""
+    out = []
+    for (s, name), g in rc.groupby(["sector", "class"]):
+        ext = "max" if name == "Saturation" else "min"
+        tr = int(g["class rows in training folds"].max())
+        lines = [f"**S{s} {name}:** the training folds hold {tr} rows of the class in every seed "
+                 f"(training {ext} {g[f'training {ext} of target (% VWC)'].iloc[0]:.2f} % VWC; {g['class threshold'].iloc[0]})."]
+        for c, h in g.groupby("config"):
+            n_out = int(h["prediction outside training range"].sum())
+            n_pred = int(h["rows predicted in the class"].sum())
+            n_true = int(h["of which truly in the class"].sum())
+            lines.append(f"{c} ({h['algorithm'].iloc[0]}): prediction {ext} {h[f'prediction {ext} on this test fold'].min():.2f}"
+                         f"–{h[f'prediction {ext} on this test fold'].max():.2f}; outside the training range in {n_out}/{len(h)} seeds; "
+                         f"{n_pred} rows predicted in the class, {n_true} correct.")
+        out.append("  \n".join(lines))
+    tot_true = int(rc["of which truly in the class"].sum())
+    et = rc[rc["algorithm"].str.startswith("et")]
+    xgb = rc[~rc["algorithm"].str.startswith("et")]
+    concl = (f"**Conclusion.** No configuration predicts a single true row of these blocks ({tot_true} correct). "
+             f"The Extra Trees configurations never leave the training range ({int(et['prediction outside training range'].sum())} "
+             "cases), as expected, since their predictions are averages of training targets. The XGBoost configurations "
+             f"leave it in {int(xgb['prediction outside training range'].sum())} of {len(xgb)} (configuration, seed) cases and "
+             f"then predict {int(xgb['rows predicted in the class'].sum())} rows in the class, all wrong. With no training row "
+             "of the class, the models do not learn where the class is; the missed block is a data limitation, "
+             "consistent with the class shares below.")
+    return "\n\n".join(out) + "\n\n" + concl
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -195,7 +232,7 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     cfg = load_config(PROJECT_ROOT / a.config)
     td = cfg["paths"]["tables_dir"]
-    recs = full_records(PROJECT_ROOT / cfg["phase7"]["out_dir"] / "L0" / "tasks.jsonl", ["A", "D", "E"])
+    recs = full_records(PROJECT_ROOT / cfg["phase7"]["out_dir"] / "L0" / "tasks.jsonl", ["A", "B", "C", "D", "E", "F"])
     tasks, met = d_vs_phase4(cfg, recs)
     ep, ea, cc = e_vs_paper(cfg), e_vs_a(cfg, recs), class_counts(cfg, recs, [2, 3, 4])
     tasks.to_csv(td / "phase7_D_kaggle_vs_phase4_tasks.csv", index=False)
@@ -228,7 +265,9 @@ def main(argv: list[str] | None = None) -> None:
            "strict comparison of the unrounded mean (the earlier count).\n\n" + df_to_markdown(wtl) +
            "\n\nPer cell: `phase7_ablation_win_tie_loss_cells.csv`.\n"
            "\n## Rare classes: are they in the training folds? (S4 Saturation, S3 Stress)\n\n" + df_to_markdown(rc.round(3)) +
-           "\n\nClass shares of the target (`00_class_distribution_vs_paper.csv`, %):\n\n" +
+           "\n\n" + rare_class_summary(rc) +
+           "\n\nClass shares of the target (`00_class_distribution_vs_paper.csv`, %; S4 paper values read with "
+           "the swap of P7-D22: Excess 5.0, Saturation 4.9):\n\n" +
            df_to_markdown(sh[["sector", "source", "Stress", "Saturation"]]) + "\n")
     md = md.replace("## b. E vs A, cell by cell over 25 (seed, fold) pairs\n\n",
                     "## b. E vs A, cell by cell over 25 (seed, fold) pairs\n\n" + A_NOTE + "\n\n")
