@@ -2,6 +2,33 @@
 
 Graduation project, AquaGuard Egypt (Smart Irrigation). Rules and plan: [CLAUDE.md](CLAUDE.md).
 
+## Start here
+
+- Final results (thesis chapter): [reports/REPORT.md](reports/REPORT.md)
+- Reviewer entry point: [reports/REVIEW_PACKET.md](reports/REVIEW_PACKET.md)
+- Plain-English defence notes: [reports/DEFENSE_NOTES.md](reports/DEFENSE_NOTES.md)
+- Every decision and assumption: [reports/DECISIONS.md](reports/DECISIONS.md), [reports/ASSUMPTIONS.md](reports/ASSUMPTIONS.md)
+
+## Repository map
+
+| Folder | What is in it |
+|---|---|
+| `configs/` | One YAML config per phase / script (all paths, seeds and hyperparameters) |
+| `src/data/` | Data audit, Track M builder, split, dataset version checks |
+| `src/features/` | Feature engineering (past values only) |
+| `src/models/` | Adamo reproduction ladder, candidate models, Phase 4 nested CV |
+| `src/evaluation/` | Metrics, bootstrap / Wilcoxon tests, water check, report builders |
+| `src/viz/` | Figure code |
+| `src/run_phase*.py` | One entry point per phase (see the table below) |
+| `tests/` | pytest tests: target builder, split (no overlap, 24-h gaps), no future data in features |
+| `data/splits/` | The locked train / validation / test cut dates |
+| `data/processed/` | Derived data and saved test predictions (CC BY 4.0, see [data/README.md](data/README.md)) |
+| `models/<name>-v1.0/` | Saved final models with preprocessor, feature list, config and `model_card.md` |
+| `reports/` | Reports, `results.csv`, `test_log.csv`, `tables/`, `figures/`, `paper/`, `supervisor/`, `academic_docs/` |
+| `notebooks/` | Exploration only; no reported number comes from a notebook |
+
+Not in git: the paper PDF, the original dataset (folder and zip), `data/interim/`, `data/external/` and `.venv/`.
+
 ## Setup (Windows, Python 3.11)
 
 ```powershell
