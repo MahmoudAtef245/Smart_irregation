@@ -1,4 +1,4 @@
-sector,metric,E mean,A mean,E − A (mean over pairs),pairs,E better in pairs,equal
+sector,metric,E mean,"A mean (paper architecture, our search space)",E − A (mean over pairs),pairs,E better in pairs,equal
 1,F1_macro,0.9614950119015826,0.9377133348008424,0.023781677100740237,25,20/25,0
 1,Accuracy,0.9640512592789918,0.9524119135174481,0.011639345761543449,25,19/25,0
 1,MAE,0.7511889262357004,1.1372986007298787,-0.38610967449417805,25,25/25,0

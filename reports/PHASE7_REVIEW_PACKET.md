@@ -291,3 +291,8 @@ Water: monotone R, A, B, E never lower the prediction when water is added; uncon
 
 ### Next
 Stop here. Step 7.3 only after approval. Nothing has been pushed to GitHub.
+
+---
+
+## Items to fix only when the member approves a push ("push approved")
+- `README.md` (changed by `b27bad8`, already on the `smart` remote) says `data/interim/` is "not in git", but the Phase 7 records under `data/interim/phase7/` are force-added. Fix the sentence then; not now (P7-D21, add-only rule).

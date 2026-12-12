@@ -31,7 +31,9 @@ next to D and E of step 7.2:
   max |Δ prediction| per task; this is the criterion (P7-D19); (ii) against the Phase 4 L0 ET-level-F1 predictions
   (laptop), max |Δ prediction| per task, reported only (expected not identical, P7-D17).
 Outputs: phase7_73_metrics.csv, phase7_73_<c>_table3.csv, phase7_73_table3_counts.csv, phase7_73_changes.csv,
-phase7_73_f1sel_choice.csv, phase7_73_drt_check.csv, phase7_73.md. The water response of the new configurations
+phase7_73_f1sel_choice.csv, phase7_73_drt_check.csv, phase7_73.md; added on reviewer request before any 7.3 result
+(P7-D21): phase7_73_weights_per_class.csv (per-class F1 before / after weights, S2 Stress highlighted),
+phase7_73_drt_vs_d_metrics.csv (D-rt − D per sector and metric), phase7_73_win_tie_loss(_cells).csv. The water response of the new configurations
 comes from the Kaggle water stage (``phase7 --stage water --configs D-w E-w D-f1sel E-f1sel``).
 """
 from __future__ import annotations
@@ -262,12 +264,70 @@ def stage_3bc(cfg: dict, records: Path) -> None:
             f"tasks identical, max |Δp| = {drt['vs D: max |Δp|'].max():.3g}.  \n"
             f"vs Phase 4 laptop (reported only, P7-D17): {int(drt['vs Phase 4: identical'].sum())}/{len(drt)} identical, "
             f"max |Δp| = {drt['vs Phase 4: max |Δp|'].max():.3g}.\n\n")
+    pcw = per_class_weights(cfg, records)
+    pcw.to_csv(td / "phase7_73_weights_per_class.csv", index=False)
+    dvd = drt_vs_d_metrics(cfg, u)
+    dvd.to_csv(td / "phase7_73_drt_vs_d_metrics.csv", index=False)
+    from src.evaluation.phase7_review72 import win_tie_loss
+    wtl, wtl_cells = win_tie_loss(cfg, NEW73, prefix="phase7_73")
+    wtl.to_csv(td / "phase7_73_win_tie_loss.csv", index=False)
+    wtl_cells.to_csv(td / "phase7_73_win_tie_loss_cells.csv", index=False)
+    head += ("## Table 3 cells at the paper's precision (win / tie / loss at 2 d.p.; unrounded better beside)\n\n" +
+             df_to_markdown(wtl) + "\n\n## 3b: per-class F1 before and after class weights (S2 Stress highlighted)\n\n" +
+             df_to_markdown(pcw.round(3)) +
+             "\n\n## 3c baseline: D-rt (its own MAE-selected trials) vs D of step 7.2, per sector and metric\n\n"
+             "The 3c change for D is D-f1sel − D-rt: same trials, only the selection rule differs.\n\n" +
+             df_to_markdown(dvd.round(4)) + "\n\n")
     (td / "phase7_73.md").write_text(head + "\n".join(md), encoding="utf-8")
     print(cnt.to_string())
     print(mo.to_string())
     print(selt.to_string())
     print(f"D-rt vs D: {int(drt['vs D: identical'].sum())}/{len(drt)} identical; "
           f"vs Phase 4: {int(drt['vs Phase 4: identical'].sum())}/{len(drt)} identical")
+
+
+# ============================================================================ reviewer requests (2026-12-12, before 7.3 results)
+WEIGHT_PAIRS = [("D", "D-w"), ("E", "E-w")]
+
+
+def per_class_weights(cfg: dict, records: Path) -> pd.DataFrame:
+    """Per-class F1 before (D, E) and after (D-w, E-w) class weights, every sector; union labels per fold, mean over
+    folds then seeds (as 3a). S2 Stress is flagged: the one class the weights can plausibly help (the others are
+    either common or absent from the training folds, phase7_3a_rare_class_training.csv)."""
+    recs = full_records(records, [c for pr in WEIGHT_PAIRS for c in pr])
+    rows = []
+    for r in recs:
+        if r["seed"] not in cfg["phase7"]["seeds"]:
+            continue
+        ct, cp = classes_of(cfg, r)
+        lab = np.union1d(ct, cp)
+        for c, f in zip(lab, f1_score(ct, cp, average=None, labels=lab, zero_division=0)):
+            rows.append({"config": r["config"], "sector": r["sector"], "seed": r["seed"], "class": int(c), "f1": f,
+                         "support": int((ct == c).sum())})
+    d = pd.DataFrame(rows).groupby(["config", "sector", "seed", "class"]).mean().groupby(
+        ["config", "sector", "class"]).agg(f1=("f1", "mean"), f1_sd=("f1", "std"), support=("support", "mean")).reset_index()
+    out = []
+    for base, w in WEIGHT_PAIRS:
+        b, x = d[d["config"] == base].set_index(["sector", "class"]), d[d["config"] == w].set_index(["sector", "class"])
+        for (s, c) in sorted(set(b.index) | set(x.index)):
+            fb = b["f1"].get((s, c), np.nan)
+            fx = x["f1"].get((s, c), np.nan)
+            out.append({"pair": f"{w} vs {base}", "sector": s, "class": CLASS_NAMES[c],
+                        "mean true rows per fold": b["support"].get((s, c), np.nan),
+                        f"F1 before ({base})": fb, f"F1 after ({w})": fx, "change": fx - fb,
+                        "highlight": "S2 Stress (weights can plausibly help)" if (s == 2 and c == 1) else ""})
+    return pd.DataFrame(out)
+
+
+def drt_vs_d_metrics(cfg: dict, u: pd.DataFrame) -> pd.DataFrame:
+    """Per sector and Table 3 metric: mean over seeds of D (step 7.2) and D-rt, and the difference D-rt − D."""
+    rows = []
+    for s in cfg["sectors"]:
+        for m in TABLE3:
+            a = u[(u["config"] == "D") & (u["sector"] == s)][m].mean()
+            b = u[(u["config"] == "D-rt") & (u["sector"] == s)][m].mean()
+            rows.append({"sector": s, "metric": m, "D (step 7.2)": a, "D-rt (step 7.3)": b, "D-rt − D": b - a})
+    return pd.DataFrame(rows)
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -62,7 +62,9 @@ Overall: 68/125 tasks identical; max |Δp| = 4.6236 % VWC.
 
 ## b. E vs A, cell by cell over 25 (seed, fold) pairs
 
-| sector | metric | E mean | A mean | E − A (mean over pairs) | pairs | E better in pairs | equal |
+A = the paper's architecture (XGBoost, monotone on water, the paper's F0 inputs) **tuned with our search space** (Phase 4 zoo, 30 Optuna trials, nested CV); it is not the authors' unpublished hyperparameters. The untuned reproduction with XGBoost defaults is R.
+
+| sector | metric | E mean | A mean (paper architecture, our search space) | E − A (mean over pairs) | pairs | E better in pairs | equal |
 |---|---|---|---|---|---|---|---|
 | 1 | F1_macro | 0.9615 | 0.9377 | 0.0238 | 25 | 20/25 | 0 |
 | 1 | Accuracy | 0.9641 | 0.9524 | 0.0116 | 25 | 19/25 | 0 |
@@ -94,3 +96,42 @@ Overall: 68/125 tasks identical; max |Δp| = 4.6236 % VWC.
 | 4 | 0 | 0 | 1372 | 1841 | 871 | 1032 | 140 | 151 | 0 | 13 | 2389 | 2889 |
 
 Every fold: `phase7_3a_class_counts.csv`.
+
+## Table 3 cells at the paper's precision (reviewer rule 2026-12-12)
+
+Each cell: mean rounded to 2 d.p. vs the printed value → win / tie / loss; "better, unrounded" = the strict comparison of the unrounded mean (the earlier count).
+
+| config | wins (2 d.p.) | ties (2 d.p.) | losses (2 d.p.) | better, unrounded | cells |
+|---|---|---|---|---|---|
+| A | 4 | 3 | 13 | 6 | 20 |
+| B | 13 | 3 | 4 | 14 | 20 |
+| C | 5 | 1 | 14 | 6 | 20 |
+| D | 13 | 1 | 6 | 14 | 20 |
+| E | 13 | 3 | 4 | 15 | 20 |
+| F | 12 | 3 | 5 | 13 | 20 |
+
+Per cell: `phase7_ablation_win_tie_loss_cells.csv`.
+
+## Rare classes: are they in the training folds? (S4 Saturation, S3 Stress)
+
+| sector | class | seed | fold | Saturation rows in test fold | Saturation rows in training folds | training rows | training max of target (% VWC) | class threshold | E prediction max on this test fold | E predicts Saturation rows | Stress rows in test fold | Stress rows in training folds | training min of target (% VWC) | E prediction min on this test fold | E predicts Stress rows |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | Saturation | 42 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 92.96 | 0 |  |  |  |  |  |
+| 4 | Saturation | 43 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93 | 0 |  |  |  |  |  |
+| 4 | Saturation | 44 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93.29 | 0 |  |  |  |  |  |
+| 4 | Saturation | 45 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93.16 | 0 |  |  |  |  |  |
+| 4 | Saturation | 46 | 3 | 13 | 0 | 10267 | 94.64 | Saturation ≥ SP = 95.0 | 93.03 | 0 |  |  |  |  |  |
+| 3 | Stress | 42 | 3 |  |  | 893 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.75 | 0 |
+| 3 | Stress | 43 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.42 | 0 |
+| 3 | Stress | 44 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.48 | 0 |
+| 3 | Stress | 45 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.49 | 0 |
+| 3 | Stress | 46 | 3 |  |  | 890 |  | Stress < MADP = 60.0 |  |  | 8 | 0 | 61.55 | 65.9 | 0 |
+
+Class shares of the target (`00_class_distribution_vs_paper.csv`, %):
+
+| sector | source | Stress | Saturation |
+|---|---|---|---|
+| 3 | dataset (all rows) | 0.7 | 20.2 |
+| 3 | paper Fig. 5 (p. 10) | 16.8 | 32.2 |
+| 4 | dataset (all rows) | 58.1 | 0.1 |
+| 4 | paper Fig. 5 (p. 10) | 49.6 | 5 |

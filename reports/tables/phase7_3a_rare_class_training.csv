@@ -1,0 +1,11 @@
+sector,class,seed,fold,Saturation rows in test fold,Saturation rows in training folds,training rows,training max of target (% VWC),class threshold,E prediction max on this test fold,E predicts Saturation rows,Stress rows in test fold,Stress rows in training folds,training min of target (% VWC),E prediction min on this test fold,E predicts Stress rows
+4,Saturation,42,3,13.0,0.0,10267,94.63752254689754,Saturation ≥ SP = 95.0,92.95969896022105,0.0,,,,,
+4,Saturation,43,3,13.0,0.0,10267,94.63752254689754,Saturation ≥ SP = 95.0,93.00274077068553,0.0,,,,,
+4,Saturation,44,3,13.0,0.0,10267,94.63752254689754,Saturation ≥ SP = 95.0,93.28598347919493,0.0,,,,,
+4,Saturation,45,3,13.0,0.0,10267,94.63752254689754,Saturation ≥ SP = 95.0,93.15782005233426,0.0,,,,,
+4,Saturation,46,3,13.0,0.0,10267,94.63752254689754,Saturation ≥ SP = 95.0,93.03379168471994,0.0,,,,,
+3,Stress,42,3,,,893,,Stress < MADP = 60.0,,,8.0,0.0,61.54765502856014,65.74791344109262,0.0
+3,Stress,43,3,,,890,,Stress < MADP = 60.0,,,8.0,0.0,61.54765502856014,65.41826027307127,0.0
+3,Stress,44,3,,,890,,Stress < MADP = 60.0,,,8.0,0.0,61.54765502856014,65.47679308138505,0.0
+3,Stress,45,3,,,890,,Stress < MADP = 60.0,,,8.0,0.0,61.54765502856014,65.48710289400897,0.0
+3,Stress,46,3,,,890,,Stress < MADP = 60.0,,,8.0,0.0,61.54765502856014,65.89986688574405,0.0

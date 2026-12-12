@@ -15,6 +15,9 @@ Outputs (reports/tables/):
 - phase7_E_vs_A.csv                     cell by cell E − A over the 25 (seed, fold) pairs: mean difference and
                                          number of pairs where E is better
 - phase7_3a_class_counts.csv            rows of each true agronomic class in each outer test fold (S2, S3, S4)
+- phase7_ablation_win_tie_loss(.csv, _cells.csv)  Table 3 cells at 2 d.p.: win / tie / loss, plus unrounded better
+- phase7_3a_rare_class_training.csv     S4 Saturation / S3 Stress: rows in the training folds, training extreme,
+                                         threshold, E's prediction extreme on that test fold
 - phase7_review72.md                    the same tables in Markdown
 """
 from __future__ import annotations
@@ -33,6 +36,8 @@ from src.models.phase4 import read_tasks
 from src.utils import PROJECT_ROOT, load_config
 
 TOL = 1e-12
+A_NOTE = ("A = the paper's architecture (XGBoost, monotone on water, the paper's F0 inputs) **tuned with our search space** (Phase 4 zoo, 30 Optuna trials, nested CV); it is not the authors' unpublished hyperparameters. "
+          "The untuned reproduction with XGBoost defaults is R.")
 
 
 def d_vs_phase4(cfg: dict, recs: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -99,7 +104,8 @@ def e_vs_a(cfg: dict, recs: list[dict]) -> pd.DataFrame:
         for m in TABLE3:
             d = (e.loc[s][m] - a.loc[s][m]).dropna()
             better = (d > 0) if HIGHER[m] else (d < 0)
-            rows.append({"sector": s, "metric": m, "E mean": e.loc[s][m].mean(), "A mean": a.loc[s][m].mean(),
+            rows.append({"sector": s, "metric": m, "E mean": e.loc[s][m].mean(),
+                         "A mean (paper architecture, our search space)": a.loc[s][m].mean(),
                          "E − A (mean over pairs)": d.mean(), "pairs": len(d),
                          "E better in pairs": f"{int(better.sum())}/{len(d)}",
                          "equal": int((d == 0).sum())})
@@ -117,6 +123,69 @@ def class_counts(cfg: dict, recs: list[dict], sectors: list[int]) -> pd.DataFram
         row |= {CLASS_NAMES[k]: int((ct == k).sum()) for k in range(5)}
         rows.append(row)
     return pd.DataFrame(rows).sort_values(["sector", "seed", "fold"])
+
+
+def win_tie_loss(cfg: dict, configs: list[str], prefix: str = "phase7_ablation") -> pd.DataFrame:
+    """Reviewer rule (2026-12-12) for every Table 3 comparison: each cell classified at the paper's two-decimal
+    precision (mean rounded to 2 d.p. vs the printed value) as win / tie / loss, with the unrounded "better" count
+    (strict comparison of the unrounded mean) beside it. Cells from ``<prefix>_<c>_table3.csv``, unrounded means from
+    ``<prefix>_metrics.csv``."""
+    rows, cells = [], []
+    td = cfg["paths"]["tables_dir"]
+    for c in configs:
+        t = pd.read_csv(td / f"{prefix}_{c}_table3.csv")
+        t = t[t["metric"].isin(TABLE3)]
+        mt = pd.read_csv(td / f"{prefix}_metrics.csv")           # unrounded seed means (not the 3-d.p. strings)
+        w = ti = lo = bet = 0
+        for _, r in t.iterrows():
+            mean = float(mt[(mt["config"] == c) & (mt["sector"] == r["sector"]) & (mt["metric"] == r["metric"])]["mean"].iloc[0])
+            pub = float(r["published (Table 3, p. 11)"])
+            hi = HIGHER[r["metric"]]
+            rd = round(mean, 2)
+            cls = "tie" if rd == round(pub, 2) else ("win" if (rd > pub if hi else rd < pub) else "loss")
+            better = mean > pub if hi else mean < pub
+            w += cls == "win"
+            ti += cls == "tie"
+            lo += cls == "loss"
+            bet += better
+            cells.append({"config": c, "sector": r["sector"], "metric": r["metric"], "mean": mean,
+                          "mean at 2 d.p.": rd, "published": pub, "at 2 d.p.": cls, "unrounded better": better})
+        rows.append({"config": c, "wins (2 d.p.)": w, "ties (2 d.p.)": ti, "losses (2 d.p.)": lo,
+                     "better, unrounded": bet, "cells": len(t)})
+    return pd.DataFrame(rows), pd.DataFrame(cells)
+
+
+def rare_class_check(cfg: dict, recs: list[dict]) -> pd.DataFrame:
+    """Per seed, the outer fold that holds the S4 Saturation block and the one that holds the S3 Stress block:
+    rows of that class in the training folds, the training max (S4) / min (S3) of the target, the class threshold,
+    and E's prediction range on that test fold (from its record)."""
+    from src.features.trackm import agronomic_class
+    from src.models.phase4 import outer_folds
+    from src.models.phase7 import get_data
+    cases = [(4, 4, "Saturation", "SP", "max"), (3, 1, "Stress", "MADP", "min")]
+    by = {(r["config"], r["sector"], r["seed"], r["fold"]): r for r in recs}
+    rows = []
+    for s, k, name, thr, ext in cases:
+        data = get_data(cfg, s, "F1")
+        th = cfg["thresholds"][s]
+        y = np.asarray(data["y"], dtype=float)
+        cl = agronomic_class(y, th)
+        for seed in cfg["phase7"]["seeds"]:
+            for fold, (tr, te) in enumerate(outer_folds(cfg, data, seed, False)):
+                if not (cl[te] == k).any():
+                    continue
+                e = by[("E", s, seed, fold)]
+                assert e["te"] == [int(i) for i in te]
+                pe = np.asarray(e["p"], dtype=float)
+                rows.append({"sector": s, "class": name, "seed": seed, "fold": fold,
+                             f"{name} rows in test fold": int((cl[te] == k).sum()),
+                             f"{name} rows in training folds": int((cl[tr] == k).sum()),
+                             "training rows": len(tr),
+                             f"training {ext} of target (% VWC)": float(y[tr].max() if ext == "max" else y[tr].min()),
+                             "class threshold": f"{name} {'≥' if ext == 'max' else '<'} {thr} = {th[thr]}",
+                             f"E prediction {ext} on this test fold": float(pe.max() if ext == "max" else pe.min()),
+                             f"E predicts {name} rows": int((agronomic_class(pe, th) == k).sum())})
+    return pd.DataFrame(rows)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -147,7 +216,25 @@ def main(argv: list[str] | None = None) -> None:
           "\n\n## b. E vs A, cell by cell over 25 (seed, fold) pairs\n\n" + df_to_markdown(ea.round(4)) +
           "\n\n## c. True class rows per outer test fold (S2, S3, S4; min and max over 5 seeds × 5 folds)\n\n" +
           df_to_markdown(rng.reset_index()) + "\n\nEvery fold: `phase7_3a_class_counts.csv`.\n")
+    wtl, wtl_cells = win_tie_loss(cfg, ["A", "B", "C", "D", "E", "F"])
+    wtl.to_csv(td / "phase7_ablation_win_tie_loss.csv", index=False)
+    wtl_cells.to_csv(td / "phase7_ablation_win_tie_loss_cells.csv", index=False)
+    rc = rare_class_check(cfg, recs)
+    rc.to_csv(td / "phase7_3a_rare_class_training.csv", index=False)
+    shares = pd.read_csv(td / "00_class_distribution_vs_paper.csv")
+    sh = shares[shares["sector"].isin([3, 4]) & shares["source"].isin(["dataset (all rows)", "paper Fig. 5 (p. 10)"])]
+    md += ("\n## Table 3 cells at the paper's precision (reviewer rule 2026-12-12)\n\n"
+           "Each cell: mean rounded to 2 d.p. vs the printed value → win / tie / loss; \"better, unrounded\" = the "
+           "strict comparison of the unrounded mean (the earlier count).\n\n" + df_to_markdown(wtl) +
+           "\n\nPer cell: `phase7_ablation_win_tie_loss_cells.csv`.\n"
+           "\n## Rare classes: are they in the training folds? (S4 Saturation, S3 Stress)\n\n" + df_to_markdown(rc.round(3)) +
+           "\n\nClass shares of the target (`00_class_distribution_vs_paper.csv`, %):\n\n" +
+           df_to_markdown(sh[["sector", "source", "Stress", "Saturation"]]) + "\n")
+    md = md.replace("## b. E vs A, cell by cell over 25 (seed, fold) pairs\n\n",
+                    "## b. E vs A, cell by cell over 25 (seed, fold) pairs\n\n" + A_NOTE + "\n\n")
     (td / "phase7_review72.md").write_text(md, encoding="utf-8")
+    print(wtl.to_string())
+    print(rc.to_string())
     print(summ.to_string())
     print(met.round(4).to_string())
     print(ep.to_string())
