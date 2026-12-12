@@ -31,6 +31,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import sys
 import time
 import warnings
@@ -316,8 +317,32 @@ def cache_paths(cfg: dict) -> dict[int, Path]:
     return {s: cfg["paths"]["interim_dir"] / "phase4" / f"trackR_eng_sector{s}.csv" for s in cfg["sectors"]}
 
 
+def ref_cache_dir(cfg: dict) -> Path:
+    return PROJECT_ROOT / cfg["phase7"]["ref_cache_dir"]
+
+
+def install_ref_caches(cfg: dict) -> bool:
+    """P7-D16: if the code zip carries the Phase 4 F1 caches (``ref_cache_dir``), put them where
+    ``phase4.track_r_data`` reads its cache, replacing any cache built here. ``hour_sin``/``hour_cos``/``doy_sin``/
+    ``doy_cos`` rebuilt on another CPU differ in the last bits (numpy sin/cos code path), so the inputs are taken
+    from Phase 4 instead of rebuilt. Returns True if the reference caches were installed."""
+    ref = ref_cache_dir(cfg)
+    if not ref.is_dir():
+        return False
+    for s, f in cache_paths(cfg).items():
+        src = ref / f.name
+        if not src.exists():
+            raise SystemExit(f"{ref} lacks {f.name}: rebuild the code zip")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, f)
+    print(f"feature caches: the Phase 4 reference files from the code zip ({ref.name}/, P7-D16)", flush=True)
+    return True
+
+
 def prepare(cfg: dict) -> None:
-    """Build the Track R F1 feature caches (``phase4.track_r_data``) and check them against the committed hashes."""
+    """Build the Track R F1 feature caches (``phase4.track_r_data``) and check them against the committed hashes.
+    Where the code zip carries the Phase 4 caches, those are used instead of rebuilt ones (P7-D16)."""
+    install_ref_caches(cfg)
     for s in cfg["sectors"]:
         phase4.track_r_data(cfg, s, "F1")
     man = pd.read_csv(PROJECT_ROOT / cfg["phase7"]["cache_manifest"]).set_index("sector")
@@ -589,9 +614,11 @@ ZIP_EXCLUDE = ["data/interim", "data/processed", "models", "reports/figures", "r
 FILES_LIST = "PHASE7_FILES.sha256"
 
 
-def build_zip(commit: str, out_dir: Path) -> Path:
+def build_zip(cfg: dict, commit: str, out_dir: Path) -> Path:
     """P7-D03 / P7-D15: ``git archive`` of ``commit`` (without data, models and figures) plus PHASE7_COMMIT and a
-    per-file SHA-256 list; prints and stores the zip's SHA-256. The working tree must be clean."""
+    per-file SHA-256 list; prints and stores the zip's SHA-256. The working tree must be clean.
+    P7-D16: also adds the five Phase 4 F1 caches (``data/interim/phase4/trackR_eng_sector*.csv``, gitignored) under
+    ``ref_cache_dir``, after checking each against ``phase7_cache_manifest.csv``."""
     import subprocess
     import zipfile
 
@@ -604,7 +631,13 @@ def build_zip(commit: str, out_dir: Path) -> Path:
     z = out_dir / f"farmguard_phase7_code_{full[:10]}.zip"
     spec = ["."] + [f":(exclude){x}" for x in ZIP_EXCLUDE]
     subprocess.run(["git", "archive", "--format=zip", "-o", str(z), full, "--", *spec], cwd=PROJECT_ROOT, check=True)
-    with zipfile.ZipFile(z, "a") as zf:
+    man = pd.read_csv(PROJECT_ROOT / cfg["phase7"]["cache_manifest"]).set_index("sector")
+    with zipfile.ZipFile(z, "a", zipfile.ZIP_DEFLATED) as zf:
+        for s, f in cache_paths(cfg).items():
+            if not f.exists() or sha256_lf(f) != man.loc[s, "sha256_lf"]:
+                z.unlink()
+                raise SystemExit(f"{f} is missing or differs from phase7_cache_manifest.csv: no zip built")
+            zf.write(f, f"{cfg['phase7']['ref_cache_dir']}/{f.name}")
         names = sorted(n for n in zf.namelist() if not n.endswith("/"))
         lines = [f"{hashlib.sha256(zf.read(n)).hexdigest()}  {n}" for n in names]
         zf.writestr(COMMIT_FILE, full + "\n")
@@ -654,7 +687,7 @@ def main(argv: list[str] | None = None) -> None:
     elif a.stage == "cache-manifest":
         cache_manifest(cfg, PROJECT_ROOT / cfg["phase7"]["out_dir"] / "cache_check")
     elif a.stage == "build-zip":
-        build_zip(a.commit, PROJECT_ROOT / "data" / "external" / "phase7_kaggle")
+        build_zip(cfg, a.commit, PROJECT_ROOT / "data" / "external" / "phase7_kaggle")
     elif a.stage == "status":
         status(cfg, tasks, a.chunk or "custom", out)
     else:

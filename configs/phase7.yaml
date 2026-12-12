@@ -20,6 +20,7 @@ phase7:
     identity_tol: 1.0e-6
   dataset_manifest: reports/tables/phase4_dataset_manifest.csv
   cache_manifest: reports/tables/phase7_cache_manifest.csv
+  ref_cache_dir: phase7_ref_caches   # P7-D16: the Phase 4 F1 caches shipped in the code zip; used when present
   requirements: requirements.txt
   # kind: tune  = nested CV with Optuna, every trial recorded (P7-D07)
   #       f1sel = no tuning: 3c trial choice on the recorded trials of `base`, refit on the outer training fold

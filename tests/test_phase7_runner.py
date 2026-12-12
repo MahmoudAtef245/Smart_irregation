@@ -116,3 +116,22 @@ def test_merge_refuses_duplicates_missing_and_mixed_versions(tmp_path: Path) -> 
     e = _write(tmp_path / "z4", wrong)
     with pytest.raises(SystemExit, match="outer test rows differ"):
         phase7_merge.merge(_cfg(tmp_path), [e], [])
+
+
+def test_ref_caches_replace_rebuilt_ones(tmp_path):
+    """P7-D16: reference caches shipped in the code zip replace a cache built on this machine, byte for byte."""
+    import copy as _copy
+    from src.models import phase7 as p7
+    from src.utils import load_config
+    cfg = _copy.deepcopy(load_config("configs/phase7.yaml"))
+    cfg["paths"]["interim_dir"] = tmp_path / "interim"
+    cfg["phase7"]["ref_cache_dir"] = str(tmp_path / "ref")
+    assert p7.install_ref_caches(cfg) is False            # no reference folder: nothing happens
+    (tmp_path / "ref").mkdir()
+    for s, f in p7.cache_paths(cfg).items():
+        (tmp_path / "ref" / f.name).write_bytes(f"ref,{s}\r\n0.5,1\r\n".encode())
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("rebuilt,with,other,bits\n")
+    assert p7.install_ref_caches(cfg) is True
+    for s, f in p7.cache_paths(cfg).items():
+        assert f.read_bytes() == f"ref,{s}\r\n0.5,1\r\n".encode()
