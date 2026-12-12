@@ -1,0 +1,138 @@
+# Phase 7 review packet
+
+**What this file is.** The Phase 7 checkpoints, kept here instead of in `reports/REVIEW_PACKET.md`, which stays unchanged under the add-only rule (P7-D04).
+
+**Related files.** Plan: `reports/PHASE7_PLAN.md`. Decisions: `reports/PHASE7_DECISIONS.md`. Commands: `reports/PHASE7_README.md`.
+
+---
+
+## Step 7.1: environment, notebook, merge script, smoke test; reproduction gate prepared (2026-12-12)
+
+### What I did
+- **Recorded first** the member's answers to the plan: P7-D01 … P7-D09 in `PHASE7_DECISIONS.md`. This includes:
+  - the three approved CLAUDE.md deviations (P7-D04);
+  - the A-07 pooled vs fold-mean discrepancy (P7-D09; the fold mean stays primary).
+- **Then recorded the implementation decisions** P7-D10 … P7-D15 and assumptions P7-A01 … P7-A02, before any run.
+- **Plan addendum** (`PHASE7_PLAN.md` §10):
+  - configuration F;
+  - confirmation that every trial records the inner MAE and the inner F1-macro;
+  - the full 5-seed Table 3 comparison of XGB-level-F1 (no constraint) from existing records.
+  - The §1 S2 sentence is corrected to "equal at 2 d.p." (P7-D08); a second error in the same sentence ("the only seed-42 result") is corrected too.
+- **`src/models/phase7.py`:**
+  - `tune7`, `WeightedCandidate`, `MonoETCandidate`, `class_weights`, `select_f1_aware`;
+  - the parallel runner `run_chunk`: parent-only writes, resume, a lock, repair of a line cut off mid-write;
+  - the environment check (fails on any pinned version difference), the dataset check (32 SHA-256), and a cache build plus hash check;
+  - the code-zip builder.
+- **`src/evaluation/phase7_merge.py`:** merge plus validation, and the reproduction gate against `data/interim/phase4/L0`.
+- **`src/evaluation/phase7_analysis.py`:** the Table 3 comparison from records.
+- **`notebooks/phase7_runner.ipynb`** for Kaggle and Colab, and **`configs/phase7.yaml`**.
+- **19 new tests:**
+  - `tests/test_phase7_wrappers.py`
+  - `tests/test_phase7_selection.py`
+  - `tests/test_phase7_runner.py`
+- **Local runs (small only):**
+  - smoke: S3, seed 42, fold 0, 3 trials, all 10 tuned code paths plus the 3 f1sel paths;
+  - timing probe: S4, fold 0, 3 trials;
+  - a one-fold pre-gate check at the full budget;
+  - a dry run of the notebook from the code zip, with only the pip step skipped.
+
+### Git
+- **Start commit:** `8935afb6c963ac4994a6980916e1ebb0a1fe5261`. **Branch:** `phase7-followup`.
+- **Step 7.0 commit:** `088aa06` (plan).
+- **Step 7.1 code commit:** **`2ec19e3d94cd76e669d4f908583173d208b2ed1c`**. The packet is committed after it; the packet commit changes no file under `src/`.
+- **Code zip** (P7-D03, P7-D15):
+
+| Item | Value |
+|---|---|
+| File | `data/external/phase7_kaggle/farmguard_phase7_code_2ec19e3d94.zip` (gitignored, not committed) |
+| Size | 8.67 MB; 279 archived files + `PHASE7_COMMIT` + `PHASE7_FILES.sha256` |
+| **SHA-256** | **`6b9ab1fd1afaa10b01abaf5ba726dae5574ed2b614e9c5ff49d5b43cb7b810c0`** (also in `…zip.sha256`) |
+| Commit inside (`PHASE7_COMMIT`) | `2ec19e3d94cd76e669d4f908583173d208b2ed1c` |
+
+- **Nothing pushed.**
+
+### How resume handles an interrupted task (P7-D02 (b))
+1. **Workers never touch the record file.** `run_task7` has no path argument; it returns its record. The parent appends it as one line (write, flush, fsync).
+   - Test `test_parallel_workers_parent_writes`: 2 workers. Every record was computed in a worker process (its PID ≠ the parent's) and written by the parent.
+2. **A task interrupted mid-run** (12-h limit, kill, crash) has produced no line. On restart, `run_chunk` reads the finished keys and runs every other task from the start. A task is deterministic (fixed outer seed, TPE sampler seed, model seeds, one thread per model), so the re-run produces the record the interrupted run would have produced. The pre-gate check and the D/D-rt pair in the smoke test show that a repeated task reproduces exactly.
+3. **A line cut off mid-write** (kill during the append) is moved to `tasks.corrupt.jsonl` before anything new is appended. Without this, the next record would be glued onto the broken line.
+4. **Test `test_resume_after_interrupt_and_cut_line`:**
+   - a simulated session end while fold 2 runs leaves folds 0–1 recorded, a "STOPPED" log line and no lock;
+   - a cut-off line is then added;
+   - the resume moves the cut line aside, logs "2 already done, 2 to run", and ends with exactly 4 valid lines (folds 0–3, none repeated).
+5. **Live check:** re-running the smoke chunk logged "10 already done, 0 to run".
+
+### Per-trial records (request b): checked
+- Every tuned task's record holds `trials`: per trial, the parameters, the inner MAE (objective), `user_attrs.inner_mae_folds`, `inner_f1_folds`, `inner_f1`, `inner_acc_folds` and `inner_acc`.
+- In all 10 smoke records, every trial has `inner_f1`. The merge refuses a record without it.
+- **Tests:**
+  - `test_recording_changes_nothing`: identical trial parameters, objective values, chosen trial and refit predictions with and without the recording; monotone XGB-F0 with 12 trials (past TPE's 10 random start-up trials), and weighted monotone ET-F1;
+  - `test_tune7_equals_phase4_tune`: the same best parameters and bit-identical predictions as `phase4.tune`, for ET-F1 and monotone XGB-F0.
+
+### Local checks (small runs; no score below is a result)
+- **Feature caches.** Rebuilt from the code, they are byte-identical to the Phase 4 caches in all 5 sectors (`reports/tables/phase7_cache_manifest.csv`, column `equals_phase4_cache`). Kaggle checks the LF-normalised hash (P7-A01).
+- **Dataset.** 32/32 files equal to `phase4_dataset_manifest.csv`.
+- **Smoke test** (`data/interim/phase7/smoke`, 3 trials):
+  - every configuration ran end to end: A, B, C, D, E, F, D-rt, B-w, D-w, E-w, and B-f1sel, D-f1sel, E-f1sel.
+  - D and D-rt gave identical records, as they must.
+  - The MAEs from 3 trials are pipeline checks, not results, and are not reported.
+- **Local pre-gate check** (`data/interim/phase7/pregate_local`): ET-level-F1 and XGB-level-F1, S3, seed 42, outer fold 0, **30 trials**, through the Phase 7 path. Compared by the gate code with `data/interim/phase4/L0`: **identical**. Same hyperparameters, max \|Δ prediction\| = 0, \|Δ\| = 0 in every metric, for both.
+- **Notebook dry run** from the zip (pip skipped; a local folder stood in for `/kaggle/input`):
+  - zip SHA-256 printed and matched;
+  - 279/279 code files verified;
+  - commit printed;
+  - versions checked; 32/32 dataset files checked; caches checked;
+  - a 5-task run with 2 workers; output zip written.
+  - The merge read that zip and refused a second merge of it ("duplicate task").
+- **Timing probe** (`data/interim/phase7/timing`; S4, fold 0, 3 trials, same 3 random-start trials for D, E and D-w):
+
+| Configuration | Task time | Change vs D |
+|---|---|---|
+| D | 64.3 s | — |
+| E | 64.8 s | +0.8 % |
+| D-w | 66.6 s | +3.6 % |
+| B | 25.9 s | — |
+
+  So E ≈ 13.0–13.4 laptop CPU-h, not the plan's 13–19 h. Chunk plan: `PHASE7_README.md`.
+
+### Key table (from existing records; no training): configuration F vs Table 3
+From `reports/tables/phase7_F_table3_summary.csv`; full table in `PHASE7_PLAN.md` §10.3 and `reports/tables/phase7_F_table3.md`.
+- **Beats Table 3:** XGB-level-F1 (no constraint, existing Phase 4 run) beats the published value in **14 of 20** cells: F1-macro 1/5, accuracy 4/5, MAE 5/5, R² 4/5.
+- **Equal at 2 d.p.:** 0 of the wins. Of the losses, S2 accuracy (0.957 vs 0.96) and S5 F1-macro (0.976 vs 0.98) are equal at 2 d.p.
+- **Seed range:** the published value is inside F's seed range in 6 of 20 cells.
+- **Same losses as ET-level-F1:** F1-macro in S1, S2, S4 and S5; accuracy and R² in S2.
+- **Check of the table code:** the same function on ET-level-F1 gives exactly the P-09 counts (14/20, 1 equal at 2 d.p., 18/20 better than the reproduction): `phase7_D_table3_summary.csv`.
+
+### What looks suspicious or needs care
+- **Smoke records carry the step 7.0 commit.** The smoke, timing and pre-gate records say `"commit": "088aa06"`. They ran from the working tree before the step 7.1 commit. No file under `src/` changed between those runs and commit `2ec19e3`, but the records cannot prove it. They are checks only and are never merged into the result records.
+- **Python version on Kaggle and Colab.** Their Python minor version may differ from 3.11.7. This is not pinned (P7-A02); the gate decides whether it matters.
+- **Unchecked Kaggle behaviour.** Whether Kaggle unpacks the uploaded zip has not been checked. The notebook handles both cases (P7-D15). If Kaggle unpacks it, the zip SHA-256 can only be compared with the value above, not recomputed there.
+- **Privacy of the Kaggle datasets** cannot be checked from the notebook. It prints a reminder. Please set both datasets to **Private**.
+
+### Your step: run the reproduction gate on Kaggle
+1. **Upload** `farmguard_phase7_code_2ec19e3d94.zip` and the dataset folder as two **private** Kaggle datasets. Import `notebooks/phase7_runner.ipynb` (the copy in the zip is identical) and attach both datasets. Settings: CPU only, Internet On.
+2. **Fill in the parameter cell:**
+   - `EXPECTED_COMMIT = "2ec19e3d94cd76e669d4f908583173d208b2ed1c"`
+   - `EXPECTED_ZIP_SHA256 = "6b9ab1fd1afaa10b01abaf5ba726dae5574ed2b614e9c5ff49d5b43cb7b810c0"`
+3. **Run `CHUNK = "gate_S3"`** with Run All. About 5–10 min: 10 tasks, S3, D and F.
+4. **Run `CHUNK = "gate_S2"`.** Set it, then re-run the parameter cell and the run and zip cells in the same session. About 15–30 min.
+   - The output folder is shared, so the last zip holds both chunks.
+   - Two separate "Save & Run All" versions also work; then bring both zips.
+5. **Bring back the last output zip.** I then run:
+   `.\.venv\Scripts\python.exe -m src.evaluation.phase7_merge --zip <zip> --expect gate_S3 gate_S2 --gate`
+   This writes `reports/tables/phase7_gate.csv` with a verdict per configuration: identical → reuse D (and F); not identical → re-run in the new environment (P7-D05).
+
+**Please also send** the printed lines "Python …", "os.cpu_count() = …" and "wall time this session". They let me turn the chunk plan's Kaggle speed range into a measured value.
+
+### Deviations and new assumptions since step 7.0
+- P7-D10 … P7-D15 and P7-A01 … P7-A02 (all in `PHASE7_DECISIONS.md`).
+- The plan's E runtime assumption (13–19 CPU-h) is replaced by the measured ≈ 13.0–13.4.
+
+### Open questions for the reviewer
+1. **P7-D13 commit tolerance.** Later chunks may come from a newer commit if no file under `src/` changed, checked with `git diff` at merge time. Is this acceptable, or should every Phase 7 record come from one commit (and one zip)?
+2. **P7-D12.** Should the f1sel of the monotone configuration that is *not* the better of B and E be run at all (it would be labelled "exploratory"), or skipped?
+
+### Next (after the gate result)
+- Merge, gate verdict, and update the chunk plan with the measured Kaggle speed.
+- Then step 7.2: chunks A + C, B, E part 1, E part 2 (and D, F if the gate fails).
+- The water-response and ablation analysis code is added to `phase7_analysis.py` at step 7.2, before any step 7.2 result is read.
