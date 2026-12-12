@@ -653,7 +653,8 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/phase7.yaml")
     ap.add_argument("--stage", required=True,
-                    choices=["env", "verify-data", "prepare", "run", "status", "cache-manifest", "build-zip"])
+                    choices=["env", "verify-data", "prepare", "run", "status", "cache-manifest", "build-zip",
+                             "water"])
     ap.add_argument("--chunk", help="a named chunk of configs/phase7.yaml, or the name of a custom chunk")
     ap.add_argument("--configs", nargs="*", help="custom chunk: configuration IDs (A, B, ...)")
     ap.add_argument("--sectors", nargs="*", type=int, help="custom chunk: sectors (default all)")
@@ -664,7 +665,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--workers", type=int, default=None, help="parallel tasks (default: os.cpu_count())")
     ap.add_argument("--dataset-root", default=None, help="dataset folder on Kaggle / Colab")
     ap.add_argument("--commit", default="HEAD", help="build-zip: the commit to archive")
-    ap.add_argument("--records", nargs="*", default=[], help="extra folders with base records for f1sel chunks")
+    ap.add_argument("--records", nargs="*", default=[], help="extra folders with base records for f1sel chunks; "
+                    "water: the folder holding L0/tasks.jsonl (and phase4_R_pred/ for the reproduction R)")
     a = ap.parse_args(argv)
     cfg = rebase_dataset(load_config(a.config), a.dataset_root)
     out = Path(a.out) if a.out else PROJECT_ROOT / cfg["phase7"]["out_dir"]
@@ -690,6 +692,18 @@ def main(argv: list[str] | None = None) -> None:
         build_zip(cfg, a.commit, PROJECT_ROOT / "data" / "external" / "phase7_kaggle")
     elif a.stage == "status":
         status(cfg, tasks, a.chunk or "custom", out)
+    elif a.stage == "water":                   # step 7.2 item 4 on the platform that trained the models (P7-D17)
+        from src.evaluation.phase7_analysis import ABLATION, water_response
+        env = check_env(cfg)
+        prepare(cfg)
+        if len(a.records) != 1:
+            raise SystemExit("water: give --records with exactly one folder holding L0/tasks.jsonl")
+        rd = Path(a.records[0])
+        w = resolve_workers(cfg, a.workers)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "env_water.json").write_text(json.dumps(env | {"workers": w}, indent=1), encoding="utf-8")
+        water_response(cfg, rd / "L0" / "tasks.jsonl", a.configs or ABLATION + ["R"], out, w,
+                       rd / "phase4_R_pred" if (rd / "phase4_R_pred").is_dir() else None)
     else:
         env = check_env(cfg)                       # fail loudly before any task
         prepare(cfg)
