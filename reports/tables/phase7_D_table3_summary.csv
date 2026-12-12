@@ -1,0 +1,15 @@
+count,cells,n
+cells where the mean beats the published value,20,14
+… of which equal at 2 d.p.,20,1
+cells not better but equal at 2 d.p.,20,0
+cells with the published value inside the seed range,20,1
+beats the published value: F1_macro,5,1
+beats the published value: Accuracy,5,4
+beats the published value: MAE,5,5
+beats the published value: R2,5,4
+beats the published value: sector 1,4,3
+beats the published value: sector 2,4,1
+beats the published value: sector 3,4,4
+beats the published value: sector 4,4,3
+beats the published value: sector 5,4,3
+better than the reproduction in all seeds (Table 3 metrics),20,18

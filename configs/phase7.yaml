@@ -1,0 +1,50 @@
+# Phase 7: follow-up to Phase 4 / P-09 (reports/PHASE7_PLAN.md, reports/PHASE7_DECISIONS.md).
+# Same protocol as Phase 4 L0 (published files, published target, 3-day StratifiedGroupKFold, nested Optuna CV).
+# Inherits sectors, thresholds, cv, seeds, adamo_xgb, paper_table3, phase4.* through configs/phase4.yaml.
+base_config: configs/phase4.yaml
+
+phase7:
+  level: L0                         # the paper's protocol (P-09); no purging
+  trials: 30                        # Phase 4 final budget; no time cap (Phase 4 L0 had 0 cap hits, P7-D10)
+  seeds: [42, 43, 44, 45, 46]       # steps 7.2-7.4
+  confirm_seeds: [47, 48, 49, 50, 51]   # step 7.5 only; never used for any choice
+  folds: [0, 1, 2, 3, 4]
+  out_dir: data/interim/phase7      # local merged records (Kaggle: /kaggle/working/phase7, Colab: Drive)
+  workers: auto                     # P7-D02: os.cpu_count() parallel tasks, one thread per model
+  weight_clip: 10.0                 # 3b: w = 1/class share on the fitted rows, mean 1, then clipped (P7-D11)
+  f1sel_tol: 0.05                   # 3c: eligible trials have inner MAE <= (1 + tol) x best inner MAE
+  water:                            # D-51 (3) method (P-09), used from step 7.2 on
+    seed: 42
+    minutes: [10, 30, 60, 120, 180]
+    flow_rate: 1.1                  # L/min, the published volumes (A-26)
+    identity_tol: 1.0e-6
+  dataset_manifest: reports/tables/phase4_dataset_manifest.csv
+  cache_manifest: reports/tables/phase7_cache_manifest.csv
+  requirements: requirements.txt
+  # kind: tune  = nested CV with Optuna, every trial recorded (P7-D07)
+  #       f1sel = no tuning: 3c trial choice on the recorded trials of `base`, refit on the outer training fold
+  configs:
+    A:       {kind: tune, algo: xgb_mono, target: level, fs: F0, weighted: false, step: "7.2"}
+    B:       {kind: tune, algo: xgb_mono, target: level, fs: F1, weighted: false, step: "7.2"}
+    C:       {kind: tune, algo: et,       target: level, fs: F0, weighted: false, step: "7.2"}
+    D:       {kind: tune, algo: et,       target: level, fs: F1, weighted: false, step: "7.2",
+              phase4_record: [et, level, F1]}       # = ET-level-F1; reused only if the gate passes
+    E:       {kind: tune, algo: et_mono,  target: level, fs: F1, weighted: false, step: "7.2"}
+    F:       {kind: tune, algo: xgb,      target: level, fs: F1, weighted: false, step: "7.2",
+              phase4_record: [xgb, level, F1]}      # existing Phase 4 run; only the gate re-runs part of it
+    D-rt:    {kind: tune, algo: et,       target: level, fs: F1, weighted: false, step: "7.3c",
+              phase4_record: [et, level, F1]}       # re-tune of D with trial history (P7-D06)
+    B-w:     {kind: tune, algo: xgb_mono, target: level, fs: F1, weighted: true, step: "7.3b"}
+    D-w:     {kind: tune, algo: et,       target: level, fs: F1, weighted: true, step: "7.3b"}
+    E-w:     {kind: tune, algo: et_mono,  target: level, fs: F1, weighted: true, step: "7.3b"}
+    B-f1sel: {kind: f1sel, base: B,    step: "7.3c"}
+    D-f1sel: {kind: f1sel, base: D-rt, step: "7.3c"}
+    E-f1sel: {kind: f1sel, base: E,    step: "7.3c"}
+  # Chunks = what one notebook session runs. Step 7.2+ chunks are listed in reports/PHASE7_README.md and
+  # added here at the start of step 7.2 (from the gate timings). Missing keys fall back to the phase7 defaults.
+  chunks:
+    gate_S3:  {configs: [D, F], sectors: [3], seeds: [42]}          # step 7.1 gate, part 1
+    gate_S2:  {configs: [D], sectors: [2], seeds: [42]}             # step 7.1 gate, part 2
+    smoke:    {configs: [A, B, C, D, E, F, D-rt, B-w, D-w, E-w], sectors: [3], seeds: [42], folds: [0], trials: 3}
+    smoke_f1sel: {configs: [B-f1sel, D-f1sel, E-f1sel], sectors: [3], seeds: [42], folds: [0]}
+    timing:   {configs: [D, E, D-w, B], sectors: [4], seeds: [42], folds: [0], trials: 3}   # timing only

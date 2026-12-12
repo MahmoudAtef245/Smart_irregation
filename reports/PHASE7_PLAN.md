@@ -1,6 +1,6 @@
 # Phase 7 plan: follow-up experiments on Table 3 (pre-registration)
 
-Status: **Phase 0 (audit and plan) only. Nothing trained, no existing file changed.**
+Status: **Phase 0 (audit and plan), approved 2026-12-12 with the answers recorded in `reports/PHASE7_DECISIONS.md` (P7-D01 … P7-D09).** The addendum (§10) was added at the start of step 7.1, before any run. One sentence of §1 was corrected (wording, P7-D08); the correction is marked in place.
 Written 2026-12-12 on branch `phase7-followup`.
 
 ## 0. Starting point and naming
@@ -66,7 +66,7 @@ So the configuration for your experiment B (**monotone** XGBoost on F0 + F1) was
 
 Notes for reading this table (descriptive only, nothing is decided from it):
 - These are single-seed values. Table 3 is compared with the 5-seed mean, and the gap between the 10-trial screen and the 30-trial L0 is of the same order as many of the differences here (XGB-level-F1, S2 F1-macro: 0.924 at screen vs 0.897 at L0).
-- The S2 row of XGB-mono-level-F1 is the only seed-42 result in the screen above the paper on S2 accuracy (0.980 vs 0.96) and R² (0.990 vs 0.99). It is still below the paper on S2 F1-macro (0.960 vs 0.97). Step 7.2 (experiment B, 5 seeds) tests whether this holds.
+- *(Corrected at step 7.1, P7-D08.)* In S2, seed 42, XGB-mono-level-F1 (screen) is above the paper on accuracy (0.980 vs 0.96); so is XGB-level-F1 (screen, 0.969). Its R² (0.990 vs 0.99) is **equal at 2 d.p.**, not above. It is below the paper on F1-macro (0.960 vs 0.97). These are single-seed screen values; step 7.2 (experiment B, 5 seeds) tests whether anything holds. *(The first version said "the only seed-42 result … above the paper on S2 accuracy and R²"; both parts were wrong.)*
 
 For reference, the 5-seed L0 means (mean ± SD, ddof 1, over the seed-level CV means) of the unconstrained XGB-level-F1 finalist, from the same L0 records:
 
@@ -498,3 +498,74 @@ Every chunk is far above the 30-min line of CLAUDE.md rule 9, so this is the war
    - the merge script in `src/evaluation/` rather than `scripts/`.
 5. **Optional XGB-level-F1 S3 check in the gate**, so the unconstrained XGB reference row can be reused.
 6. **3c for D needs a full D re-tune** (about 13 CPU-h). It also gives a 125-task identity check of D in the new environment.
+
+---
+
+## 10. Addendum at the start of step 7.1 (2026-12-12, before any run)
+
+### 10.1 Configuration F (P7-D05)
+If the XGB part of the gate passes, the existing Phase 4 L0 run of **XGB-level-F1 without the constraint** (5 seeds, 30 trials, tag `v1.1-trackR`) is **configuration F**. It appears in every Phase 7 table, labelled **"existing Phase 4 run"**. The constraint effect is then B − F for XGBoost and E − D for Extra Trees, paired by seed. If the gate does not pass, F is re-run in the new environment like D.
+
+### 10.2 Per-trial records for 3c (request b): confirmed for every configuration
+- **Every configuration runs through `tune7`** (`src/models/phase7.py`), including A, B, C, D and F. In every trial it records, as Optuna user attributes:
+  - the inner-CV MAE of each of the 3 inner folds;
+  - the inner-CV F1-macro of each inner fold (primary definition: `regression_and_class_metrics`, the inner validation rows only) and their mean `inner_f1`;
+  - the inner accuracy of each fold and their mean.
+- **Nothing else changes:** the objective value, the TPE sampler and its seed, and the trial count.
+- **Tests** (`tests/test_phase7_selection.py`):
+  - `test_tune7_equals_phase4_tune`: `tune7` gives the same best parameters and bit-identical refit predictions as `phase4.tune`, for ET-F1 (3 trials) and monotone XGB-F0 (12 trials, past TPE's 10 random start-up trials);
+  - `test_recording_changes_nothing`: with and without the recording, the trial parameters, objective values, chosen trial and refit predictions are identical (monotone XGB-F0, and weighted monotone ET-F1), and every recorded trial carries what 3c needs;
+  - `test_f1sel_task_uses_only_trial_records`: the 3c choice and refit use the trial records only.
+- The merge script also refuses any record in which a complete trial has no inner F1.
+
+### 10.3 XGB-level-F1 without the constraint: Table 3 comparison from existing records (request c)
+**Source.** `data/interim/phase4/L0/tasks.jsonl` (tag `v1.1-trackR`), read by `python -m src.evaluation.phase7_analysis --stage table3-existing --which F`. Written to `reports/tables/phase7_F_table3.{csv,md}` and `phase7_F_table3_summary.csv`. **No training.**
+
+**Conventions** (those of COMPARISON.md):
+- ± = SD (ddof 1) over the 5 seed-level CV means;
+- outcome = the 5-seed mean against the printed value, with "equal at 2 d.p." added where the rounded values match.
+
+**Check of the function.** The same function run on ET-level-F1 (`phase7_D_table3.*`) gives the P-09 counts exactly: 14/20 cells, 1 equal at 2 d.p., F1 1/5, accuracy 4/5, MAE 5/5, R² 4/5, 18/20 better than the reproduction.
+
+| Sector | Metric | Published (Table 3, p. 11) | F: mean ± SD (5 seeds) | Seed range | F − published | Outcome | Published inside seed range |
+|---|---|---|---|---|---|---|---|
+| 1 | F1-macro | 0.97 | 0.953 ± 0.022 | 0.915 to 0.968 | -0.017 (-1.8 %) | NOT better | no |
+| 1 | Accuracy | 0.95 | 0.960 ± 0.015 | 0.934 to 0.971 | +0.010 (+1.0 %) | better | yes |
+| 1 | MAE | 1.71 | 0.796 ± 0.092 | 0.733 to 0.955 | -0.914 (-53.4 %) | better | no |
+| 1 | R² | 0.89 | 0.988 ± 0.002 | 0.985 to 0.990 | +0.098 (+11.0 %) | better | no |
+| 2 | F1-macro | 0.97 | 0.910 ± 0.022 | 0.886 to 0.943 | -0.060 (-6.2 %) | NOT better | no |
+| 2 | Accuracy | 0.96 | 0.957 ± 0.012 | 0.937 to 0.970 | -0.003 (-0.3 %) | NOT better (equal at 2 d.p.) | yes |
+| 2 | MAE | 0.60 | 0.550 ± 0.030 | 0.513 to 0.598 | -0.050 (-8.3 %) | better | no |
+| 2 | R² | 0.99 | 0.983 ± 0.003 | 0.980 to 0.988 | -0.007 (-0.7 %) | NOT better | no |
+| 3 | F1-macro | 0.66 | 0.669 ± 0.025 | 0.636 to 0.700 | +0.009 (+1.4 %) | better | yes |
+| 3 | Accuracy | 0.76 | 0.782 ± 0.026 | 0.746 to 0.815 | +0.022 (+2.9 %) | better | yes |
+| 3 | MAE | 3.69 | 3.582 ± 0.318 | 3.143 to 3.963 | -0.108 (-2.9 %) | better | yes |
+| 3 | R² | 0.65 | 0.764 ± 0.049 | 0.704 to 0.831 | +0.114 (+17.6 %) | better | no |
+| 4 | F1-macro | 0.92 | 0.798 ± 0.025 | 0.755 to 0.818 | -0.122 (-13.3 %) | NOT better | no |
+| 4 | Accuracy | 0.87 | 0.892 ± 0.013 | 0.871 to 0.904 | +0.022 (+2.5 %) | better | no |
+| 4 | MAE | 2.07 | 1.255 ± 0.069 | 1.184 to 1.368 | -0.815 (-39.4 %) | better | no |
+| 4 | R² | 0.92 | 0.957 ± 0.005 | 0.950 to 0.962 | +0.037 (+4.0 %) | better | no |
+| 5 | F1-macro | 0.98 | 0.976 ± 0.003 | 0.973 to 0.980 | -0.004 (-0.4 %) | NOT better (equal at 2 d.p.) | yes |
+| 5 | Accuracy | 0.95 | 0.974 ± 0.003 | 0.971 to 0.977 | +0.024 (+2.5 %) | better | no |
+| 5 | MAE | 2.08 | 1.466 ± 0.127 | 1.258 to 1.591 | -0.614 (-29.5 %) | better | no |
+| 5 | R² | 0.98 | 0.988 ± 0.003 | 0.985 to 0.992 | +0.008 (+0.8 %) | better | no |
+
+**Counts** (`phase7_F_table3_summary.csv`):
+- F's mean beats the published value in **14 of 20** cells: F1-macro 1/5, accuracy 4/5, MAE 5/5, R² 4/5.
+- None of the 14 is equal at 2 d.p. Two of the six losses are equal at 2 d.p.: S2 accuracy and S5 F1-macro.
+- The published value lies inside F's seed range in 6 of 20 cells.
+- F is better than our reproduction in all 5 seeds in 18 of 20 Table 3 cells (`phase7_F_table3.csv`).
+
+**Descriptive note** (no decision is taken from it):
+- F loses the same six cells as ET-level-F1: F1-macro in S1, S2, S4 and S5, and accuracy and R² in S2.
+- Against ET, F is closer to the paper on F1-macro in S2 (0.910 vs 0.892) and S5 (0.976 vs 0.974), and further away in S1 and S4.
+- Its F1-macro seed SDs are larger than ET's in S1–S4 (0.022–0.025 against 0.005–0.020) and smaller in S5 (0.003 against 0.005).
+
+### 10.4 Implementation choices made at step 7.1 (recorded in PHASE7_DECISIONS.md)
+| Decision | Choice |
+|---|---|
+| P7-D10 | all configurations go through `tune7` (equal to `phase4.tune`, tested), not through `phase4.run_task` |
+| P7-D11 | 3b weight details: classes = the agronomic class of the row's target; computed separately for every inner training fold and for the outer refit |
+| P7-D12 | the 3c choice is a separate cheap task (`*-f1sel`): it reads the base configuration's recorded trials and refits once per outer fold |
+| P7-D13 | the notebook's parameter cell may define a chunk directly (configurations, sectors, seeds, folds), so later chunks need no new commit. The merge requires identical Python and package versions across all tasks; records from different commits are accepted only if `git diff` shows no change under `src/` between those commits |
+| P7-A01 | feature-cache hashes are taken with CRLF normalised to LF (pandas writes `os.linesep`; Windows vs Linux) |

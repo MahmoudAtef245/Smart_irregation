@@ -1,0 +1,6 @@
+sector,file,sha256_lf,rows,equals_phase4_cache
+1,data/interim/phase4/trackR_eng_sector1.csv,8ac2f7fe21bec2c467e57f5a410a85d4474e3c7cd0f9fd163e69e8c4e5aadd0c,9531,True
+2,data/interim/phase4/trackR_eng_sector2.csv,51bfc9478b39fba229f3069759858d63deb6c039f009523535842bb739de21fb,11929,True
+3,data/interim/phase4/trackR_eng_sector3.csv,395996b53a9e8426c2e9d4b79b329a205051c721f42a963d8eef9ef5cb6b1f6e,1118,True
+4,data/interim/phase4/trackR_eng_sector4.csv,2c0c55bdc1c29ad6ed1663f32c1aa9b8e3e3d876f626de32b0ac89335f90ab6b,12676,True
+5,data/interim/phase4/trackR_eng_sector5.csv,0563499327b74d5da26456611376a9bab5d3497a13caa9fc3703145df4c89313,11814,True

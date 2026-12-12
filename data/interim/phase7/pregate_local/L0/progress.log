@@ -1,0 +1,5 @@
+2026-12-12 04:30:08  record file: nothing to repair
+2026-12-12 04:30:08  START 2 tasks, 0 already done, 2 to run; workers 2 (os.cpu_count() = 8), one thread per model, PID 23824
+2026-12-12 04:31:20  1/2 done  F__s3__seed42__fold0  69 s  MAE 2.640  elapsed 1.2 min  ETA 1 min
+2026-12-12 04:31:45  2/2 done  D__s3__seed42__fold0  93 s  MAE 2.434  elapsed 1.6 min  ETA 0 min
+2026-12-12 04:31:45  ALL 2 TASKS DONE
