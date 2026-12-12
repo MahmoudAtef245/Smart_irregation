@@ -166,3 +166,65 @@ From `reports/tables/phase7_F_table3_summary.csv`; full table in `PHASE7_PLAN.md
 
 - **Remove the old zip from Kaggle.** The old zip (`2ec19e3d94`) must not stay attached: the notebook stops if it finds two code zips.
 - **Gate commit.** Gate records must come from this commit (P7-D13).
+
+---
+
+## Step 7.1 result: the reproduction gate on Kaggle (2026-12-12)
+
+### How it ran
+- **Who ran it.** Claude ran it through the Kaggle CLI, which is installed in its own environment outside the project. The member placed the API token on the machine themselves.
+- **Notebooks.** Two private notebooks, `farmguard-phase7-gate-s3` and `farmguard-phase7-gate-s2`. Each is `notebooks/phase7_runner.ipynb` with only the parameter cell filled in.
+- **Inputs.** The private datasets `code-data` (commit `8e2fbce`, unpacked by Kaggle; all 285 files verified) and `soil-moisture-irrigation-actuator-and-weather` (32/32 files OK).
+- **Environment.** Python 3.13.18, 4 CPUs; all 39 pins equal; feature caches = the Phase 4 files (P7-D16), 5/5 hashes OK.
+- **Wall time.** `gate_S3`: 10 tasks in 5.3 min. `gate_S2`: 5 tasks in 11.2 min.
+- **Saved outputs.**
+  - Output zips (gitignored) in `data/external/phase7_kaggle/`: `phase7_gate_S3_20261212_125636.zip` (SHA-256 `5d1401876f4a614530ffbaa4f8cd9e54dc2db95ffde9de37f09df25c33df51f4`) and `phase7_gate_S2_20261212_130106.zip` (SHA-256 `1fc40f45c943e05dbce80e37699667d27a939fc38d6e379e1f6afbf15b18dff3`).
+  - Notebook logs: `data/interim/phase7/kaggle_logs/`.
+  - Merged records: `data/interim/phase7/L0/tasks.jsonl`.
+
+### Gate table (`reports/tables/phase7_gate.csv`; differences = \|Kaggle − Phase 4\| on the outer test fold)
+
+| Config | Sector | Fold | Identical | Max \|Δ pred\| | \|Δ MAE\| | \|Δ R²\| | \|Δ F1-macro\| | \|Δ accuracy\| |
+|---|---|---|---|---|---|---|---|---|
+| D | 2 | 0 | no | 0.0543 | 0.0001 | 0.0000 | 0.0011 | 0.0004 |
+| D | 2 | 1 | no | 0.0228 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| D | 2 | 2 | yes | 0 | 0 | 0 | 0 | 0 |
+| D | 2 | 3 | yes | 0 | 0 | 0 | 0 | 0 |
+| D | 2 | 4 | no | 0.8769 | 0.0216 | 0.0004 | 0.0000 | 0.0000 |
+| D | 3 | 0–4 | yes (5/5) | 0 | 0 | 0 | 0 | 0 |
+| F | 3 | 0 | no | 4.2960 | 0.1997 | 0.0333 | 0.0645 | 0.0415 |
+| F | 3 | 1 | no | 3.3138 | 0.1970 | 0.0414 | 0.0152 | 0.0050 |
+| F | 3 | 2 | no | 7.4784 | 0.0443 | 0.0017 | 0.0213 | 0.0000 |
+| F | 3 | 3 | no | 8.7250 | 0.2623 | 0.0027 | 0.0560 | 0.0444 |
+| F | 3 | 4 | no | 4.7434 | 0.0090 | 0.0010 | 0.0088 | 0.0044 |
+
+**Verdict.** GATE D: NOT IDENTICAL (8/10 folds identical). GATE F: NOT IDENTICAL (0/5).
+
+### Why (P7-D17)
+- **Extra Trees.** The model fits reproduce. Optuna's TPE suggestions differ in the last digit from trial 10 onward, the end of the random start-up phase. On S3 this changed nothing; on S2 two folds moved to other trials. The test differences are at the rounding level: \|Δ MAE\| ≤ 0.022, \|Δ F1\| ≤ 0.0011.
+- **XGBoost.** It does not reproduce across Windows and Linux. With identical parameters, already in trial 0, the inner MAE is 4.239 on the laptop and 5.648 on Kaggle. Its subsampling random draws are implemented differently by the two compilers' C++ standard libraries.
+
+### Consequence (pre-registered rule P7-D05)
+- **D and F are re-run on Kaggle** with 5 seeds × 5 folds. Configuration F is therefore **not** the "existing Phase 4 run". Every Phase 7 comparison (B − F, E − D, A … E vs D) stays within the Kaggle environment.
+- **Phase 4 and P-09 numbers stay unchanged** for their own claims.
+- **Kaggle self-check.** The D and F re-runs include the seed-42 gate tasks again. The merge (`--allow-identical-repeats`) then also checks that Kaggle reproduces itself.
+
+### Measured Kaggle speed (same tasks, sum of task times, Kaggle ÷ laptop)
+- **Per task:** D S3 1.67×, D S2 0.91×, F S3 1.71×. So a Kaggle task takes about 1.3× as long as on the laptop, with 4 tasks in parallel.
+- **Planning rule:** Kaggle wall time ≈ laptop CPU-h × 1.3 ÷ 4.
+
+### Step 7.2 chunk plan, updated (Kaggle wall-time estimates; 12-h limit per session)
+
+| Chunk | Content | Laptop CPU-h | Kaggle wall (est.) |
+|---|---|---|---|
+| A + C | `CONFIGS=["A","C"]` | ≈ 8.3 | ≈ 2.7 h |
+| B | `CONFIGS=["B"]` | ≈ 6.3 | ≈ 2.0 h |
+| E-1 | `CONFIGS=["E"]`, `SECTORS=[1,2,3]` | ≈ 6.5 | ≈ 2.1 h |
+| E-2 | `CONFIGS=["E"]`, `SECTORS=[4,5]` | ≈ 6.6 | ≈ 2.1 h |
+| D-1 | `CONFIGS=["D"]`, `SECTORS=[1,2,3]` | ≈ 6.4 | ≈ 2.1 h |
+| D-2 | `CONFIGS=["D"]`, `SECTORS=[4,5]` | ≈ 6.5 | ≈ 2.1 h |
+| F | `CONFIGS=["F"]` | ≈ 6.0 | ≈ 2.0 h |
+| **Total** | 7 sessions | ≈ 46.6 | ≈ 15 h if run one after another; less in parallel, up to Kaggle's limit on sessions running at once |
+
+### Open question for the reviewer
+- **Approve step 7.2 with the D and F re-runs above?** Claude would push the 7 notebooks, merge the outputs, and run the analysis code. The water-response and ablation analysis is added to `phase7_analysis.py` before any step 7.2 result is read.

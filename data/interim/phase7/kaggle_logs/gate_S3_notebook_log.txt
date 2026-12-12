@@ -1,0 +1,119 @@
+===== 2026-12-12 12:48:12  notebook start  CHUNK=gate_S3
+platform: Kaggle | input /kaggle/input | output /kaggle/working/phase7
+os.cpu_count() = 4
+REMINDER: both input datasets must be PRIVATE (Kaggle dataset settings -> Sharing -> Private).
+the code zip was unpacked by the platform: the zip itself cannot be hashed here; checking every file against PHASE7_FILES.sha256 (the zip SHA-256 is in reports/PHASE7_README.md)
+code commit: 8e2fbce41090205ac9b605824b1cc873f0c4b8da  (285 files verified)
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+bigframes 2.51.0 requires google-cloud-bigquery-storage<3.0.0,>=2.30.0, which is not installed.
+ydata-profiling 4.18.4 requires matplotlib<=3.10,>=3.5, but you have matplotlib 3.11.2 which is incompatible.
+ydata-profiling 4.18.4 requires numba<0.63,>=0.60, but you have numba 0.68.1 which is incompatible.
+ydata-profiling 4.18.4 requires numpy<2.4,>=1.22, but you have numpy 2.4.6 which is incompatible.
+ydata-profiling 4.18.4 requires pandas!=1.4.0,<3.0,>1.5, but you have pandas 3.1.2 which is incompatible.
+ydata-profiling 4.18.4 requires scipy<1.17,>=1.8, but you have scipy 1.17.1 which is incompatible.
+botocore 1.44.4 requires python-dateutil<3.0.0,>=2.1, but you have python-dateutil 4.0.0 which is incompatible.
+google-colab 1.0.0 requires jupyter-server==2.20.0, but you have jupyter-server 2.12.5 which is incompatible.
+google-colab 1.0.0 requires pandas==2.2.3, but you have pandas 3.1.2 which is incompatible.
+google-colab 1.0.0 requires requests==2.32.4, but you have requests 2.34.2 which is incompatible.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+holidays 0.107 requires python-dateutil<3,>=2.9.0.post0, but you have python-dateutil 4.0.0 which is incompatible.
+ibis-framework 9.5.0 requires python-dateutil<3,>=2.8.2, but you have python-dateutil 4.0.0 which is incompatible.
+moviepy 1.0.3 requires decorator<5.0,>=4.0.2, but you have decorator 5.3.1 which is incompatible.
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+bigframes 2.51.0 requires python-dateutil<3,>=2.8.2, but you have python-dateutil 4.0.0 which is incompatible.
+google-cloud-bigquery 3.46.2 requires python-dateutil<3.0.0,>=2.8.2, but you have python-dateutil 4.0.0 which is incompatible.
+betterproto 2.0.0b7 requires python-dateutil<3.0,>=2.8, but you have python-dateutil 4.0.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+pytensor 2.38.3 requires numba<=0.65.1,>=0.58, but you have numba 0.68.1 which is incompatible.
+
+> src.models.phase7 --config configs/phase7.yaml --stage env
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+Python 3.13.18  |  os.cpu_count() = 4  |  commit 8e2fbce41090205ac9b605824b1cc873f0c4b8da
+  numpy         2.4.6  (pinned 2.4.6)
+  pandas        3.1.2  (pinned 3.1.2)
+  scikit-learn  1.9.1  (pinned 1.9.1)
+  xgboost       3.2.0  (pinned 3.2.0)
+  optuna        5.1.0  (pinned 5.1.0)
+  joblib        1.6.0  (pinned 1.6.0)
+  scipy         1.17.1  (pinned 1.17.1)
+all 39 pinned packages match requirements.txt
+dataset folder: /kaggle/input/datasets/mahmoudatefelhmely/soil-moisture-irrigation-actuator-and-weather/Soil Moisture, Irrigation Actuator and Weather Dat
+> src.models.phase7 --config configs/phase7.yaml --stage verify-data --dataset-root /kaggle/input/datasets/mahmoudatefelhmely/soil-moisture-irrigation-actuator-and-weather/Soil Moisture, Irrigation Actuator and Weather Dat
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+OK   01_raw_data/raw_irrigation_actuators/raw_actuators.csv
+OK   01_raw_data/raw_irrigation_actuators/raw_measurements.csv
+OK   01_raw_data/raw_irrigation_actuators/raw_nominal_flow_rates.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_all.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_ce.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_ph.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_ste.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_sti.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_sue.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_sui.csv
+OK   01_raw_data/raw_sensor/MEASUREMENT_sut.csv
+OK   02_processed_data/irrigation_events/final_irrigation_events.csv
+OK   02_processed_data/irrigation_events/sector_statistics_report.csv
+OK   02_processed_data/merged/dataset_zone_1.csv
+OK   02_processed_data/merged/dataset_zone_2.csv
+OK   02_processed_data/merged/dataset_zone_3.csv
+OK   02_processed_data/merged/dataset_zone_4.csv
+OK   02_processed_data/merged/dataset_zone_5.csv
+OK   02_processed_data/preprocessed/dataset_zone_1_preprocessed.csv
+OK   02_processed_data/preprocessed/dataset_zone_2_preprocessed.csv
+OK   02_processed_data/preprocessed/dataset_zone_3_preprocessed.csv
+OK   02_processed_data/preprocessed/dataset_zone_4_preprocessed.csv
+OK   02_processed_data/preprocessed/dataset_zone_5_preprocessed.csv
+OK   02_processed_data/preprocessed/inspecting.ipynb
+OK   03_code/00_irrigation_actuators_cleaning.py
+OK   03_code/01_merge_datasets.py
+OK   03_code/02_preprocessing.py
+OK   03_code/README.md
+OK   03_code/config.py
+OK   03_code/requirements.txt
+OK   DATA_DICTIONARY.md
+OK   README.md
+dataset check passed: 32/32 files, SHA-256 equal to the Phase 4 manifest
+> src.models.phase7 --config configs/phase7.yaml --stage run --out /kaggle/working/phase7 --dataset-root /kaggle/input/datasets/mahmoudatefelhmely/soil-moisture-irrigation-actuator-and-weather/Soil Moisture, Irrigation Actuator and Weather Dat --chunk gate_S3
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+Python 3.13.18  |  os.cpu_count() = 4  |  commit 8e2fbce41090205ac9b605824b1cc873f0c4b8da
+  numpy         2.4.6  (pinned 2.4.6)
+  pandas        3.1.2  (pinned 3.1.2)
+  scikit-learn  1.9.1  (pinned 1.9.1)
+  xgboost       3.2.0  (pinned 3.2.0)
+  optuna        5.1.0  (pinned 5.1.0)
+  joblib        1.6.0  (pinned 1.6.0)
+  scipy         1.17.1  (pinned 1.17.1)
+all 39 pinned packages match requirements.txt
+feature caches: the Phase 4 reference files from the code zip (phase7_ref_caches/, P7-D16)
+OK   feature cache sector 1: 8ac2f7fe21bec2c467e57f5a410a85d4474e3c7cd0f9fd163e69e8c4e5aadd0c
+OK   feature cache sector 2: 51bfc9478b39fba229f3069759858d63deb6c039f009523535842bb739de21fb
+OK   feature cache sector 3: 395996b53a9e8426c2e9d4b79b329a205051c721f42a963d8eef9ef5cb6b1f6e
+OK   feature cache sector 4: 2c0c55bdc1c29ad6ed1663f32c1aa9b8e3e3d876f626de32b0ac89335f90ab6b
+OK   feature cache sector 5: 0563499327b74d5da26456611376a9bab5d3497a13caa9fc3703145df4c89313
+feature caches equal to the Phase 4 caches (phase7_cache_manifest.csv)
+parallel tasks: 4 (os.cpu_count() = 4)
+2026-12-12 12:51:25  record file: nothing to repair
+2026-12-12 12:51:25  START 10 tasks, 0 already done, 10 to run; workers 4 (os.cpu_count() = 4), one thread per model, PID 79
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+2026-12-12 12:54:04  1/10 done  D__s3__seed42__fold2  155 s  MAE 2.293  elapsed 2.7 min  ETA 24 min
+2026-12-12 12:54:04  2/10 done  D__s3__seed42__fold0  155 s  MAE 2.434  elapsed 2.7 min  ETA 11 min
+2026-12-12 12:54:11  3/10 done  D__s3__seed42__fold3  162 s  MAE 2.830  elapsed 2.8 min  ETA 6 min
+2026-12-12 12:54:17  4/10 done  D__s3__seed42__fold1  168 s  MAE 2.945  elapsed 2.9 min  ETA 4 min
+2026-12-12 12:55:35  5/10 done  F__s3__seed42__fold1  84 s  MAE 4.161  elapsed 4.2 min  ETA 4 min
+2026-12-12 12:55:50  6/10 done  D__s3__seed42__fold4  106 s  MAE 1.851  elapsed 4.4 min  ETA 3 min
+2026-12-12 12:56:22  7/10 done  F__s3__seed42__fold0  138 s  MAE 2.441  elapsed 5.0 min  ETA 2 min
+2026-12-12 12:56:25  8/10 done  F__s3__seed42__fold3  50 s  MAE 4.239  elapsed 5.0 min  ETA 1 min
+2026-12-12 12:56:31  9/10 done  F__s3__seed42__fold2  134 s  MAE 2.632  elapsed 5.1 min  ETA 1 min
+2026-12-12 12:56:35  10/10 done  F__s3__seed42__fold4  45 s  MAE 2.055  elapsed 5.2 min  ETA 0 min
+2026-12-12 12:56:35  ALL 10 TASKS DONE
+wall time this session: 0.09 h
