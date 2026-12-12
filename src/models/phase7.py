@@ -637,7 +637,7 @@ def build_zip(cfg: dict, commit: str, out_dir: Path) -> Path:
             if not f.exists() or sha256_lf(f) != man.loc[s, "sha256_lf"]:
                 z.unlink()
                 raise SystemExit(f"{f} is missing or differs from phase7_cache_manifest.csv: no zip built")
-            zf.write(f, f"{cfg['phase7']['ref_cache_dir']}/{f.name}")
+            zf.writestr(f"{cfg['phase7']['ref_cache_dir']}/{f.name}", f.read_bytes())
         names = sorted(n for n in zf.namelist() if not n.endswith("/"))
         lines = [f"{hashlib.sha256(zf.read(n)).hexdigest()}  {n}" for n in names]
         zf.writestr(COMMIT_FILE, full + "\n")
