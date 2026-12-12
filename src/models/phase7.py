@@ -625,7 +625,7 @@ def build_zip(cfg: dict, commit: str, out_dir: Path) -> Path:
     def git(*a: str) -> str:
         return subprocess.run(["git", *a], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout
     full = git("rev-parse", commit).strip()
-    if git("status", "--porcelain").strip():
+    if git("status", "--porcelain", "--untracked-files=no").strip():     # untracked files are never archived
         raise SystemExit("the working tree is not clean: commit first, then build the zip from that commit")
     out_dir.mkdir(parents=True, exist_ok=True)
     z = out_dir / f"farmguard_phase7_code_{full[:10]}.zip"
