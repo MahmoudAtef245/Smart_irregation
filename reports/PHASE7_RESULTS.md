@@ -174,3 +174,53 @@ do not change that.
 - **3c:** the F1-aware rule chose a different trial from the MAE rule in most tasks (17–21 of 25 per sector), yet F1 changed by only about 0.001 on average. The F1-macro gap is therefore not a tuning problem.
 - **D-w: report only, no new variant** (member, 2026-12-13, P7-D24). E already reaches S2 Stress F1 0.818 without weights, close to D-w's 0.828; E-w already tested the monotone model with weights; and a variant designed after seeing these results would be post hoc.
 - These are seeds 42–46 only; nothing here is a new final model. Confirmation on seeds 47–51 happens only in step 7.5, with approval.
+
+## Step 7.4: equal-weight ensemble of B and E (2026-12-13)
+
+### What ran
+- Nothing was trained.
+- **ENS = 0.5 × B + 0.5 × E**, built from the recorded out-of-fold predictions of step 7.2 (seeds 42–46, the same outer folds). The weights are not tuned. Metrics come from the record metric code, aggregated per fold, then per seed.
+- **Members** (P7-D23, fixed before any result): B is the best monotone XGB (mean sector MAE 1.5259 vs A 2.1538); E is the best monotone ET (1.4077 vs E-f1sel 1.4329, E-w 1.5623).
+- **Checks:** both members hold identical test rows in every fold. B's and E's metrics, recomputed from their predictions, equal the records (max deviation 0), and their win / tie / loss rows equal the step 7.2 table.
+- **Command:** `python -m src.evaluation.phase7_ensemble74` (code committed before results, `047825f`). Tables: `phase7_74*.csv`, `phase7_74.md`.
+
+### Table 3 cells at the paper's precision (`phase7_74_win_tie_loss.csv`; 20 cells)
+| config | wins | ties | losses | better, unrounded |
+|---|---|---|---|---|
+| B | 13 | 3 | 4 | 14 |
+| E | 13 | 3 | 4 | 15 |
+| **ENS** | **14** | **3** | **3** | **15** |
+
+Only two cells differ from E, both in sector 5:
+- F1: loss → tie (0.98 at 2 d.p.);
+- R²: tie → win.
+
+ENS's three losses are F1 in S1, S2 and S4. Its ties are S2 Accuracy, S2 R² and S5 F1.
+
+### ENS − E, seed-paired (`phase7_74_changes.csv`; MAE in % VWC, negative = ENS better)
+| sector | ΔMAE | ENS better (seeds) | ΔF1 | ENS better (seeds) |
+|---|---|---|---|---|
+| 1 | −0.033 | 5/5 | +0.002 | 3/5 |
+| 2 | −0.011 | 4/5 | +0.004 | 3/5 |
+| 3 | +0.047 | 2/5 | −0.015 | 1/5 |
+| 4 | −0.084 | 5/5 | −0.000 | 2/5 |
+| 5 | −0.159 | 5/5 | +0.005 | 5/5 |
+| mean over sectors | −0.048 | — | −0.001 | — |
+
+ENS lowers MAE in 4 of 5 sectors; sector 3 is the exception. Its effect on F1 is mixed and small.
+
+### Water check
+- **Method:** the step 7.2 refits of B and E are exact (seed 42). Because the ensemble is linear in its members, Δ_ENS = 0.5 Δ_B + 0.5 Δ_E row by row (`phase7_74_water_boxstats.csv`).
+- **Result:** the share of negative Δ is 0 % in every sector and water amount. **Passed.**
+- The median rise in the prediction, averaged over sectors, is 0.21 / 0.51 / 0.74 / 1.00 / 1.37 % VWC for 10 / 30 / 60 / 120 / 180 min.
+
+### Candidate decision (P7-D23)
+| condition | ENS | E | holds |
+|---|---|---|---|
+| (1) lower mean sector MAE than E | 1.3596 | 1.4077 | yes |
+| (2) no more Table 3 losses at 2 d.p. than E | 3 | 4 | yes |
+| (3) passes the water check | pass | pass | yes |
+
+**The candidate for step 7.5 is ENS.** Per P7-D24, B and E (the members) and A run on seeds 47–51.
+
+**Caveat:** the members were chosen on the same folds that are reported here (as D-41), so these ENS numbers are slightly optimistic. Seeds 47–51 test that.

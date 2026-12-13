@@ -97,3 +97,8 @@ python -m src.evaluation.phase7_analysis73 --stage 3bc
 python -m src.evaluation.phase7_review72
 ```
 3c (E-f1sel, D-f1sel) runs on Kaggle with `RECORD_DIRS` pointing to a records dataset that holds the base records (E, D-rt) as `L0/tasks.jsonl`; the water check as in step 7.2 with `CONFIGS = ['D-w', 'E-w', 'D-f1sel', 'E-f1sel']`. Full commands: `PHASE7_REVIEW_PACKET.md`, step 7.3.
+
+## Step 7.4 tables (recorded predictions only, nothing trained)
+```
+python -m src.evaluation.phase7_ensemble74
+```

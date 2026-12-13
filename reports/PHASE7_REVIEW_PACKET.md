@@ -358,6 +358,73 @@ Stop here. Step 7.4 only after approval. Nothing has been pushed to GitHub.
 
 ---
 
+## Step 7.4: ensemble and candidate decision — CHECKPOINT 7.4 (2026-12-13)
+
+### What was done
+- The member's decisions of 2026-12-13 were recorded before any 7.4 result (commit `029d23c`):
+  - P7-D23: 7.4 members B and E by the D-48 rule, and the candidate rule;
+  - P7-D24: 7.5 scope (candidate + A on seeds 47–51), purge scope, D-w report-only;
+  - `PHASE7_PLAN.md` §11: the purged CV (143 rows before and 143 rows after each test block), pre-registered;
+  - the 7.3 conclusions on 3c ("not a tuning problem") and D-w.
+- The ensemble code and tests were committed before results (`047825f`; `src/evaluation/phase7_ensemble74.py`, `tests/test_phase7_ensemble74.py`). Nothing was trained and nothing ran on Kaggle.
+- Item 7 of your message was already done: P7-D22 (Fig. 5 S4 is Excess 5.0 %, Saturation 4.9 %) and the rare-class table for A–F (`phase7_3a_rare_class_training.csv`, `phase7_review72.md`), both in commit `77a12c8`.
+
+### Result
+- **ENS = 0.5 B + 0.5 E:** 14 wins, 3 ties, 3 losses at 2 d.p. (15 better unrounded), against E's 13 / 3 / 4 (15).
+- Mean sector MAE is 1.3596 vs E 1.4077. ENS is lower in 4 of 5 sectors, in 4–5 of 5 seeds each; sector 3 is worse (+0.047, 2/5).
+- ΔF1 vs E is −0.001 on average.
+- **Water check passed:** Δ_ENS = 0.5 Δ_B + 0.5 Δ_E from the exact step 7.2 refits, and the share of negative Δ is 0 % everywhere.
+- **Candidate rule (P7-D23):** all three conditions hold, so **the candidate for step 7.5 is ENS.**
+- **Caveat:** the members were chosen on the same folds that are reported here (as D-41), so these numbers are slightly optimistic.
+
+### Commands
+```
+python -m src.evaluation.phase7_ensemble74
+```
+
+### Step 7.5 and purged CV: plan and time estimate (not started)
+The estimates come from the recorded Kaggle task times of seeds 42–46 (sum of task times ÷ 4 workers). Kaggle sessions do not run on the laptop.
+
+| run | tasks | CPU-h | wall on Kaggle |
+|---|---|---|---|
+| 7.5: A, seeds 47–51 | 125 | 3.4 | ≈ 0.9 h |
+| 7.5: B, seeds 47–51 | 125 | 8.3 | ≈ 2.1 h |
+| 7.5: E, seeds 47–51 (2 sessions, sectors 1–3 / 4–5) | 125 | 21.2 | ≈ 2.7 h each |
+| purged CV: A-pg, B-pg, E-pg, seeds 42–46 | 375 | ≈ 33 (training sets slightly smaller) | ≈ 3 h in 4 parallel sessions |
+
+- **7.5:** about 3 h with 3–4 parallel sessions.
+- **Code that runs 7.5:** the training code needs no change. Seeds 47–51 are passed through the notebook's `SEEDS` parameter (code `8e2fbce`).
+- **Code for 7.5 tables:** a new analysis script for seeds 47–51 (ENS formed as in 7.4; win / tie / loss vs the paper; head-to-head ENS − A, k/5; water check of the seed-47 refits of B and E) will be committed before results.
+- **Code for the purge:** `strict_purge` and a task option go in `src/models/phase7.py` (a Phase 7 file), with tests. A new code zip goes into a new private dataset, committed before the run.
+
+### Git size report (item 8; report only, nothing changed)
+- **Phase 7 files in `HEAD`:** 1467 files, 122.9 MiB in total.
+  - `data/interim/phase7/L0/tasks.jsonl`: 82.9 MiB
+  - `reports/tables/phase7_*`: 20.0 MiB
+  - `data/interim/phase7/L0/pred/*.npz` (1375 files): 18.4 MiB
+  - figures: 0.9 MiB
+  - the rest: under 0.5 MiB
+- **Files over 50 MB in `HEAD`: one, `data/interim/phase7/L0/tasks.jsonl` (82.9 MiB ≈ 86.9 MB).**
+  - GitHub warns above 50 MB and refuses files above 100 MB.
+  - Step 7.5 (375 tasks) and the purge (375 tasks) add roughly 25 MB each at the current ~62 KB per record. The file would then pass 100 MB, and a push would be refused.
+  - Each committed version of the file is also kept in history. The local pack is 128.3 MiB.
+  - Listed under the push items below.
+- `git fsck` is clean. `git count-objects` warns about 5 orphaned `.idx` files in `.git/objects/pack` (leftovers of an automatic repack); they are harmless and were left as they are.
+
+### Deviations, new assumptions, things that look suspicious
+- The ENS water check reuses the step 7.2 member refits instead of refitting again. This is exact because the ensemble is linear; it is recorded in P7-D23 before the result.
+- The purge pre-registration leaves the inner tuning folds unpurged, and purges only the target-window overlap (not the lag features); see plan §11. The alternative would be to purge the inner folds as well.
+
+### Open questions for the reviewer
+- Approve step 7.5 on Kaggle (A, B, E on seeds 47–51; ≈ 3 h), then the purged CV (A-pg, B-pg, E-pg; ≈ 3 h)?
+- Before any push, `tasks.jsonl` needs a decision. Possible options: keep it local only, store it compressed (`.jsonl.gz`), split it per step, or use Git LFS (a new tool, so it needs your approval).
+
+### Next
+Stop here. Step 7.5 only after approval. Nothing has been pushed to GitHub.
+
+---
+
 ## Items to fix only when the member approves a push ("push approved")
 - `README.md` (changed by `b27bad8`, already on the `smart` remote) says `data/interim/` is "not in git", but the Phase 7 records under `data/interim/phase7/` are force-added. Fix the sentence then; not now (P7-D21, add-only rule).
 - Fig. 5, Sector 4 (P7-D22): `configs/audit.yaml` (`paper_fig5_class_pct`, S4) and `reports/tables/00_class_distribution_vs_paper.csv` (row "4, paper Fig. 5") swap Excess and Saturation. Correct values: Excess 5.0 %, Saturation 4.9 %. The comparison document `01_Original_Paper_vs_Our_Best_Findings` (Table 9) is correct and needs no change. These are pre-Phase 7 files, so they are left as they are until you approve the fix.
+- `data/interim/phase7/L0/tasks.jsonl` is 82.9 MiB (over GitHub's 50 MB warning) and will pass the 100 MB hard limit after step 7.5 and the purge. Decide how to store it before any push (item 8, 2026-12-13); nothing changed now.

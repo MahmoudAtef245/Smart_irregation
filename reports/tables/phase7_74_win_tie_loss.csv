@@ -1,0 +1,4 @@
+config,wins (2 d.p.),ties (2 d.p.),losses (2 d.p.),"better, unrounded",cells
+B,13,3,4,14,20
+E,13,3,4,15,20
+ENS,14,3,3,15,20

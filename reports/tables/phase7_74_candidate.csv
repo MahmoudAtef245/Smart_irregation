@@ -1,0 +1,4 @@
+condition,ENS,E,holds
+(1) lower mean sector MAE than E,1.3595597302580253,1.4077171517222866,True
+(2) no more Table 3 losses at 2 d.p. than E,3,4,True
+(3) passes the water check,pass,pass,True
