@@ -18,6 +18,13 @@ phase7:
     minutes: [10, 30, 60, 120, 180]
     flow_rate: 1.1                  # L/min, the published volumes (A-26)
     identity_tol: 1.0e-6
+  record_files:                     # P7-D25: one record file per step (relative to out_dir); main frozen at frozen_main
+    main: L0/tasks.jsonl
+    s75: s75/L0/tasks.jsonl
+    purge: purge/L0/tasks.jsonl
+  frozen_main: 32e0c9d
+  max_file_mb: 95                   # P7-D25: no committed file above this size
+  purge_rows: 143                   # P7-D26 / plan §11-12: rows purged before and after every test block
   dataset_manifest: reports/tables/phase4_dataset_manifest.csv
   cache_manifest: reports/tables/phase7_cache_manifest.csv
   ref_cache_dir: phase7_ref_caches   # P7-D16: the Phase 4 F1 caches shipped in the code zip; used when present
@@ -41,6 +48,9 @@ phase7:
     B-f1sel: {kind: f1sel, base: B,    step: "7.3c"}
     D-f1sel: {kind: f1sel, base: D-rt, step: "7.3c"}
     E-f1sel: {kind: f1sel, base: E,    step: "7.3c"}
+    A-pg:    {kind: tune, algo: xgb_mono, target: level, fs: F0, weighted: false, purge: strict, step: "7.5p"}
+    B-pg:    {kind: tune, algo: xgb_mono, target: level, fs: F1, weighted: false, purge: strict, step: "7.5p"}
+    E-pg:    {kind: tune, algo: et_mono,  target: level, fs: F1, weighted: false, purge: strict, step: "7.5p"}
   # Chunks = what one notebook session runs. Step 7.2+ chunks are listed in reports/PHASE7_README.md and
   # added here at the start of step 7.2 (from the gate timings). Missing keys fall back to the phase7 defaults.
   chunks:
@@ -49,3 +59,4 @@ phase7:
     smoke:    {configs: [A, B, C, D, E, F, D-rt, B-w, D-w, E-w], sectors: [3], seeds: [42], folds: [0], trials: 3}
     smoke_f1sel: {configs: [B-f1sel, D-f1sel, E-f1sel], sectors: [3], seeds: [42], folds: [0]}
     timing:   {configs: [D, E, D-w, B], sectors: [4], seeds: [42], folds: [0], trials: 3}   # timing only
+    smoke_pg: {configs: [A-pg, E-pg], sectors: [1], seeds: [42], folds: [0], trials: 2}       # purge smoke test

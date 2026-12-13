@@ -166,6 +166,10 @@ def tune7(cfg: dict, spec: dict, data: dict, tr: np.ndarray, s: int, seed: int, 
     without recording (tested). Returns (best parameters, trial records, longest trial in s).
     """
     folds = phase4.inner_folds(cfg, data, tr, seed, False)
+    if spec.get("purge") == "strict":                   # P7-D26: inner training folds purged too
+        folds = [(strict_purge(itr, iva, len(data["y"]), cfg["phase7"]["purge_rows"]), iva) for itr, iva in folds]
+        if any(len(itr) == 0 for itr, _ in folds):
+            raise ValueError("strict purge left an empty inner training fold")
     th = cfg["thresholds"][s]
     algo = spec["algo"]
 
@@ -203,6 +207,22 @@ def tune7(cfg: dict, spec: dict, data: dict, tr: np.ndarray, s: int, seed: int, 
              **({"user_attrs": dict(t.user_attrs)} if record else {})} for t in study.trials]
     longest = max((r["duration_s"] for r in recs if r["duration_s"] is not None), default=0.0)
     return dict(study.best_params), recs, float(longest)
+
+
+def strict_purge(tr: np.ndarray, te: np.ndarray, n: int, h: int) -> np.ndarray:
+    """Plan §11-12 (P7-D26): drop from ``tr`` the ``h`` rows before and the ``h`` rows after every block of
+    consecutive row positions in ``te`` (positions = rows of the sector's file in file order; the target of row i is
+    the mean of rows i ... i + h). Clipped to [0, n). Returns the kept training positions in their original order."""
+    tr, te = np.asarray(tr, dtype=int), np.sort(np.asarray(te, dtype=int))
+    if len(te) == 0:
+        return tr
+    brk = np.where(np.diff(te) != 1)[0]
+    starts, ends = np.r_[te[0], te[brk + 1]], np.r_[te[brk], te[-1]]
+    bad = np.zeros(n, dtype=bool)
+    for a, b in zip(starts, ends):
+        bad[max(0, a - h):a] = True
+        bad[b + 1:min(n, b + h + 1)] = True
+    return tr[~bad[tr]]
 
 
 def select_f1_aware(trials: list[dict], tol: float) -> dict:
@@ -442,6 +462,12 @@ def run_task7(cfg: dict, cid: str, s: int, seed: int, fold: int, trials: int, ch
     tr, te = phase4.outer_folds(cfg, data, seed, False)[fold]
     t0 = time.time()
     extra: dict[str, Any] = {}
+    if spec.get("purge") == "strict":                   # P7-D26: outer training rows purged around the test blocks
+        n_before = len(tr)
+        tr = strict_purge(tr, te, len(data["y"]), cfg["phase7"]["purge_rows"])
+        if len(tr) == 0:
+            raise ValueError(f"{cid} s{s} seed {seed} fold {fold}: strict purge left no training rows")
+        extra = {"train_rows_unpurged": int(n_before), "purge_rows": int(cfg["phase7"]["purge_rows"])}
     if spec["kind"] == "f1sel":
         if not base_trials:
             raise ValueError(f"{cid}: the base record {spec['base']} for s{s} seed {seed} fold {fold} is missing")
@@ -449,7 +475,7 @@ def run_task7(cfg: dict, cid: str, s: int, seed: int, fold: int, trials: int, ch
         done = [x for x in base_trials if x.get("state") == "COMPLETE" and x.get("value") is not None]
         mae_choice = min(done, key=lambda x: (x["value"], x["number"]))       # what Optuna's best_trial picks
         params, trec, longest, n_tr, designed = dict(pick["params"]), [], 0.0, 0, 0
-        extra = {"f1sel_trial": pick["number"], "f1sel_inner_mae": pick["value"],
+        extra |= {"f1sel_trial": pick["number"], "f1sel_inner_mae": pick["value"],
                  "f1sel_inner_f1": pick["user_attrs"]["inner_f1"], "mae_choice_trial": mae_choice["number"],
                  "mae_choice_inner_mae": mae_choice["value"],
                  "mae_choice_inner_f1": mae_choice.get("user_attrs", {}).get("inner_f1"),
@@ -699,6 +725,10 @@ def main(argv: list[str] | None = None) -> None:
         if len(a.records) != 1:
             raise SystemExit("water: give --records with exactly one folder holding L0/tasks.jsonl")
         rd = Path(a.records[0])
+        if a.seeds:                                     # P7-D27: water check of the step 7.5 records (one seed)
+            if len(a.seeds) != 1:
+                raise SystemExit("water: give at most one --seeds value")
+            cfg["phase7"]["water"]["seed"] = int(a.seeds[0])
         w = resolve_workers(cfg, a.workers)
         out.mkdir(parents=True, exist_ok=True)
         (out / "env_water.json").write_text(json.dumps(env | {"workers": w}, indent=1), encoding="utf-8")

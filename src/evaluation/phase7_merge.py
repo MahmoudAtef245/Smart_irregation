@@ -3,6 +3,12 @@
     python -m src.evaluation.phase7_merge --config configs/phase7.yaml --zip phase7_gate_S3.zip [more.zip ...]
            [--expect gate_S3 gate_S2] [--gate]
 
+From step 7.5 on (P7-D25) every merge names its record file: ``--store s75`` or ``--store purge``
+(``phase7.record_files``). The main file (steps 7.1-7.3, frozen at ``phase7.frozen_main``) is never written again
+(also refused without ``--store``, the old default),
+and a key that exists in any other record file is refused. ``--expect-seeds 47 48 49 50 51`` sets the seeds of
+``full:`` expectations (default: seeds 42-46).
+
 Steps (nothing is trained):
 1. Read ``L0/tasks.jsonl`` from every zip (or folder) and the already merged ``data/interim/phase7/L0/tasks.jsonl``.
 2. Validate: every line is a complete record; no key twice (identical repeats are reported and refused unless
@@ -58,7 +64,8 @@ def _same_result(a: dict, b: dict) -> bool:
     return a["params"] == b["params"] and a["te"] == b["te"] and a["p"] == b["p"]
 
 
-def validate(cfg: dict, recs: list[dict], expect: list[str], allow_identical_repeats: bool) -> list[str]:
+def validate(cfg: dict, recs: list[dict], expect: list[str], allow_identical_repeats: bool,
+             expect_seeds: list[int] | None = None) -> list[str]:
     """Problems found (an empty list = valid). Duplicates are checked by the caller before de-duplication."""
     errs: list[str] = []
     # one environment across tasks: Python and every package version identical; commits may differ only if
@@ -82,7 +89,8 @@ def validate(cfg: dict, recs: list[dict], expect: list[str], allow_identical_rep
     keys = {r["key"] for r in recs}
     for ch in expect:
         if ch.startswith("full:"):                 # full:A,B -> every sector, seed 42-46, fold of A and B
-            exp = tasks_from(cfg, {"configs": ch[5:].split(",")}, ch)
+            spec = {"configs": ch[5:].split(",")} | ({"seeds": expect_seeds} if expect_seeds else {})
+            exp = tasks_from(cfg, spec, ch)
         else:
             exp = chunk_tasks(cfg, ch)
         miss = [task_key(t["cid"], t["s"], t["seed"], t["fold"]) for t in exp]
@@ -109,9 +117,35 @@ def validate(cfg: dict, recs: list[dict], expect: list[str], allow_identical_rep
     return errs
 
 
-def merge(cfg: dict, sources: list[Path], expect: list[str], allow_identical_repeats: bool = False) -> list[dict]:
+FROZEN_MAIN = PROJECT_ROOT / "data" / "interim" / "phase7" / "L0" / "tasks.jsonl"     # P7-D25
+
+
+def store_dir(cfg: dict, store: str) -> Path:
+    """Folder of one step's record file (P7-D25); the frozen main file is refused."""
+    files = cfg["phase7"]["record_files"]
+    if store == "main":
+        raise SystemExit(f"the main record file is frozen at {cfg['phase7']['frozen_main']} (P7-D25); use another --store")
+    if store not in files:
+        raise SystemExit(f"unknown --store {store}; known: {sorted(files)}")
+    return (PROJECT_ROOT / cfg["phase7"]["out_dir"] / files[store]).parent
+
+
+def keys_elsewhere(cfg: dict, target: Path) -> set[str]:
+    """Task keys of every other record file (P7-D25: keys are unique across all record files)."""
+    out: set[str] = set()
+    for f in cfg["phase7"].get("record_files", {}).values():
+        p = PROJECT_ROOT / cfg["phase7"]["out_dir"] / f
+        if p.exists() and p.resolve() != target.resolve():
+            out |= {r["key"] for r in read_records(p)[0]}
+    return out
+
+
+def merge(cfg: dict, sources: list[Path], expect: list[str], allow_identical_repeats: bool = False,
+          store: str | None = None, expect_seeds: list[int] | None = None) -> list[dict]:
     level = cfg["phase7"]["level"]
-    d = PROJECT_ROOT / cfg["phase7"]["out_dir"] / level
+    d = store_dir(cfg, store) if store else PROJECT_ROOT / cfg["phase7"]["out_dir"] / level
+    if (d / "tasks.jsonl").resolve() == FROZEN_MAIN.resolve():
+        raise SystemExit(f"{FROZEN_MAIN} is frozen at {cfg['phase7'].get('frozen_main')} (P7-D25); give --store s75 or purge")
     old, bad_old = read_records(d / "tasks.jsonl")
     if bad_old:
         raise SystemExit(f"{d / 'tasks.jsonl'}: {bad_old} unreadable lines")
@@ -132,7 +166,10 @@ def merge(cfg: dict, sources: list[Path], expect: list[str], allow_identical_rep
         if not (same and allow_identical_repeats):
             errs.append(f"duplicate task {k} in {[x[0] for x in v]} ({'identical' if same else 'DIFFERENT'} results)")
     recs = [v[0][1] for v in by_key.values()]
-    errs += validate(cfg, recs, expect, allow_identical_repeats)
+    clash = sorted({r["key"] for r in recs} & keys_elsewhere(cfg, d / "tasks.jsonl"))
+    if clash:
+        errs.append(f"{len(clash)} keys already exist in another record file, e.g. {clash[:3]}")
+    errs += validate(cfg, recs, expect, allow_identical_repeats, expect_seeds)
     if errs:
         raise SystemExit("MERGE REFUSED:\n  " + "\n  ".join(errs))
     d.mkdir(parents=True, exist_ok=True)
@@ -193,10 +230,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--expect", nargs="*", default=[], help="chunks that must be complete after the merge: chunk names of configs/phase7.yaml, "
                          "or full:A,B for every sector, seed and fold of A and B")
     ap.add_argument("--allow-identical-repeats", action="store_true")
+    ap.add_argument("--store", default=None, help="record file to write (phase7.record_files, not main; P7-D25)")
+    ap.add_argument("--expect-seeds", nargs="*", type=int, default=None, help="seeds of full: expectations")
     ap.add_argument("--gate", action="store_true", help="compare with the Phase 4 L0 records")
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
-    recs = merge(cfg, [Path(x) for x in a.zip], a.expect, a.allow_identical_repeats)
+    recs = merge(cfg, [Path(x) for x in a.zip], a.expect, a.allow_identical_repeats, a.store, a.expect_seeds)
     if a.gate:
         gate(cfg, recs)
 

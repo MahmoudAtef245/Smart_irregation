@@ -608,3 +608,19 @@ test block of consecutive rows a … b:
 
 **Run order.** 7.4 (no training) → checkpoint → 7.5 on Kaggle → purged CV on Kaggle. Code for 7.5 and the purge is
 committed before its runs.
+
+## 12. Amendment to §11 (2026-12-13, before any purged run; P7-D26)
+
+1. **Inner folds purged too** (member's decision). In tuning, each inner training fold is purged against its inner
+   validation fold with the same rule (143 rows before and after every block of consecutive rows). Item 4 of §11 is
+   replaced.
+2. **Runs:** A-pg, B-pg, E-pg (so ENS-pg = 0.5 B-pg + 0.5 E-pg can be built), seeds 42–46, sectors 1, 2, 4, 5.
+3. **Sector 3 is not estimable.** Fold-structure check (no model run): S3 has 1118 rows and 7–9 test blocks per
+   outer fold; after the outer purge 0 training rows remain in 3 of 5 folds and at most 97 rows in the others, in
+   every seed 42–46; the inner purge leaves 0. The other sectors keep 63–83 % of the outer training rows and
+   32–48 % after the inner purge (min 1821 rows). S3 is reported with these counts as "not estimable under the purge".
+4. **Reading:** "the candidate still beats A under purge" if its mean MAE over sectors 1, 2, 4, 5 is lower than
+   A's and it is better on the mean in more than 8 of their 16 Table 3 cells. L0 numbers beside it use the same
+   four sectors.
+5. **Also reported** (member's decision): E vs A head-to-head under purge, and how much every metric changes from
+   L0 to purged per configuration and sector (seed-paired, k/5). Never mixed into the paper comparison.
