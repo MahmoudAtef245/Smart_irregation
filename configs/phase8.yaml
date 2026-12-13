@@ -1,0 +1,26 @@
+# Phase 8: simple baselines (reports/PHASE8_PLAN.md, P8-D01 ... P8-D16).
+# Inherits the Phase 7 protocol (published files, published target, 3-day StratifiedGroupKFold, inner 3-fold CV,
+# seeds, folds, purge_rows) through configs/phase7.yaml -> configs/phase4.yaml.
+base_config: configs/phase7.yaml
+
+phase8:
+  out_dir: data/interim/phase8
+  record_files:                       # P8-D10: one record file per run type (relative to out_dir)
+    persist: persist/L0/tasks.jsonl
+    ridge: ridge/L0/tasks.jsonl
+    ridge_pg: ridge_pg/L0/tasks.jsonl
+  max_file_mb: 95
+  persist_seeds: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51]   # P8-D08
+  ridge_seeds: [42, 43, 44, 45, 46]
+  pg_sectors: [1, 2, 4, 5]            # P7-D26: sector 3 is not estimable under the purge
+  alpha_log10: {start: -3.0, stop: 3.0, step: 0.5}           # P8-D06: 13 values, 1e-3 ... 1e3
+  categorical: [quarter, day_period]  # P8-D13: one-hot, fitted on the training rows only
+  reference_config: A                 # P8-D02: the Phase 7 records whose test rows every baseline must match
+  beats_min_pairs: 20                 # step 8.1 rule: better in at least 20 of 25 seed-fold pairs
+  configs:                            # run -> record file
+    Persist-Last:  {kind: persist, source: soil_moisture, run: persist}
+    Persist-24h:   {kind: persist, source: sm_mean_24h, fallback: soil_moisture, run: persist}
+    Ridge-Base:    {kind: ridge, fs: F0, purge: none, run: ridge}
+    Ridge-Eng:     {kind: ridge, fs: F1, purge: none, run: ridge}
+    Ridge-Base-pg: {kind: ridge, fs: F0, purge: strict, run: ridge_pg}
+    Ridge-Eng-pg:  {kind: ridge, fs: F1, purge: strict, run: ridge_pg}
