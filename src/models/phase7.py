@@ -636,7 +636,8 @@ def status(cfg: dict, tasks: list[dict], chunk: str, out: Path) -> pd.DataFrame:
 
 # ============================================================================================ code zip
 ZIP_EXCLUDE = ["data/interim", "data/processed", "models", "reports/figures", "reports/paper/figures",
-               "reports/supervisor/figures", "notebooks/*.ipynb_checkpoints"]
+               "reports/supervisor/figures", "notebooks/*.ipynb_checkpoints",
+               "*.gz"]          # P7-D28: Kaggle decompresses .gz files inside an uploaded zip; no run needs them
 FILES_LIST = "PHASE7_FILES.sha256"
 
 
