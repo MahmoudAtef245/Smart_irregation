@@ -27,7 +27,7 @@ Graduation project, AquaGuard Egypt (Smart Irrigation). Rules and plan: [CLAUDE.
 | `reports/` | Reports, `results.csv`, `test_log.csv`, `tables/`, `figures/`, `paper/`, `supervisor/`, `academic_docs/` |
 | `notebooks/` | Exploration only; no reported number comes from a notebook |
 
-Not in git: the paper PDF, the original dataset (folder and zip), `data/interim/`, `data/external/` and `.venv/`.
+Not in git: the paper PDF, the original dataset (folder and zip), `data/external/`, `.venv/` and most of `data/interim/`, which `.gitignore` excludes except for the run records committed on purpose (`data/interim/phase4/`, `data/interim/phase7/` and `data/interim/phase8/`: task records, prediction files and logs).
 
 ## Setup (Windows, Python 3.11)
 
