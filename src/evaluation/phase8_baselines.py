@@ -104,11 +104,13 @@ def skill_table(sm: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def beats_table(f: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Pre-registered rule: lower mean MAE AND lower fold MAE in >= beats_min_pairs of the seed-fold pairs."""
+def beats_table(f: pd.DataFrame, cfg: dict,
+                plan: dict[str, tuple[list[str], list[str]]] | None = None) -> pd.DataFrame:
+    """Pre-registered rule: lower mean MAE AND lower fold MAE in >= beats_min_pairs of the seed-fold pairs.
+    ``plan``: protocol -> (models, baselines); default = the step 8.1 plan (step 8.1b passes its own)."""
     need = cfg["phase8"]["beats_min_pairs"]
-    plan = {UNPURGED: (MODELS_UN, PERSIST + RIDGE), PURGED: (MODELS_PG, PERSIST + RIDGE),
-            CONFIRM: (MODELS_CONF, PERSIST)}
+    plan = plan or {UNPURGED: (MODELS_UN, PERSIST + RIDGE), PURGED: (MODELS_PG, PERSIST + RIDGE),
+                    CONFIRM: (MODELS_CONF, PERSIST)}
     rows = []
     for proto, (models, bases) in plan.items():
         g = f[f["protocol"] == proto]

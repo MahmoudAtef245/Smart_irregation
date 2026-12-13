@@ -22,6 +22,7 @@ phase7:
     main: L0/tasks.jsonl
     s75: s75/L0/tasks.jsonl
     purge: purge/L0/tasks.jsonl
+    res: ../phase8/res/L0/tasks.jsonl   # Phase 8 step 8.1b (P8-D19): data/interim/phase8/res
   frozen_main: 32e0c9d
   max_file_mb: 95                   # P7-D25: no committed file above this size
   purge_rows: 143                   # P7-D26 / plan §11-12: rows purged before and after every test block
@@ -51,6 +52,12 @@ phase7:
     A-pg:    {kind: tune, algo: xgb_mono, target: level, fs: F0, weighted: false, purge: strict, step: "7.5p"}
     B-pg:    {kind: tune, algo: xgb_mono, target: level, fs: F1, weighted: false, purge: strict, step: "7.5p"}
     E-pg:    {kind: tune, algo: et_mono,  target: level, fs: F1, weighted: false, purge: strict, step: "7.5p"}
+    # Phase 8 step 8.1b (P8-D19), EXPLORATORY: E on the residual y - o(t), o(t) = sm_mean_24h (soil_moisture if missing)
+    E-res:    {kind: tune, algo: et_mono, target: res24, fs: F1, weighted: false, step: "8.1b"}
+    E-res-pg: {kind: tune, algo: et_mono, target: res24, fs: F1, weighted: false, purge: strict, step: "8.1b"}
+    # Phase 8 step 8.1b arm RL (P8-D23), EXPLORATORY: E on y - soil_moisture(t) (the existing Phase 4 delta target)
+    E-RL:     {kind: tune, algo: et_mono, target: delta, fs: F1, weighted: false, step: "8.1b"}
+    E-RL-pg:  {kind: tune, algo: et_mono, target: delta, fs: F1, weighted: false, purge: strict, step: "8.1b"}
   # Chunks = what one notebook session runs. Step 7.2+ chunks are listed in reports/PHASE7_README.md and
   # added here at the start of step 7.2 (from the gate timings). Missing keys fall back to the phase7 defaults.
   chunks:
@@ -60,3 +67,5 @@ phase7:
     smoke_f1sel: {configs: [B-f1sel, D-f1sel, E-f1sel], sectors: [3], seeds: [42], folds: [0]}
     timing:   {configs: [D, E, D-w, B], sectors: [4], seeds: [42], folds: [0], trials: 3}   # timing only
     smoke_pg: {configs: [A-pg, E-pg], sectors: [1], seeds: [42], folds: [0], trials: 2}       # purge smoke test
+    res_all:  {configs: [E-res, E-RL]}                              # Phase 8 step 8.1b: merge expectation
+    res_pg_all: {configs: [E-res-pg, E-RL-pg], sectors: [1, 2, 4, 5]}   # Phase 8 step 8.1b: merge expectation

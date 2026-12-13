@@ -50,6 +50,13 @@ Everything else in this plan is approved as written: the fold check, the Persist
 
 Run order: amendment a (laptop) first, then 8.1b (Kaggle). Stop when both are finished. Step 8.2 only after approval.
 
+**Addition by the member (2026-12-13), recorded before any step 8.1b run and before any 8.1b result was seen:**
+
+| ID | Decision |
+|---|---|
+| P8-D22 | **Framing: a self-contained study.** The paper material is a self-contained study of our own models. It makes **no comparison with any other study's results** (this extends the P8 §3 exclusions: no published values, no win/tie/loss counts, no "better than the paper" statements anywhere in the paper material). |
+| P8-D23 | **Step 8.1b gets a second exploratory arm.** <br>• **Arm R24** = `E-res` / `E-res-pg` of P8-D19 (residual over the 24-h mean). <br>• **Arm RL** = configurations `E-RL` / `E-RL-pg`: target y − `soil_moisture(t)`, prediction = `soil_moisture(t)` + model output. **Existing code reused:** this is the Phase 4 Δ target (`target: delta` in `zoo.Candidate`: fit on y − soil_moisture, predict soil_moisture + output), which `phase7.MonoETCandidate` already inherits; no new model code. <br>• Everything else as for R24: F1 features; monotone constraint +1 on `water_vol_to_24h`; ET search space, 30 Optuna trials; strict purge outer and inner, sectors 1, 2, 4, 5, seeds 42–46; then unpurged, all five sectors, seeds 42–46. Records in the same `res` record file. A unit test checks that RL's final prediction stays monotone in water. <br>• Both arms run from the same commit. If Kaggle time is short, the purged runs of both arms go first. <br>• **Water check** for both arms (seed-42 refits of the unpurged runs, step 7.2 method). <br>• **Report** both arms side by side against Persist-24h, Persist-Last and ET-Eng-M (E; E-pg under the purge), with the step 8.1 "beats" rule (both directions against E) and the water check. Both arms are labelled exploratory. **Neither arm replaces ET-Eng-M as the main model** unless the member decides so after seeing the results. |
+
 ## 2. Step 8.1: baselines (laptop, < 10 min estimated)
 
 ### Runs

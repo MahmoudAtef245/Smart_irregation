@@ -123,6 +123,9 @@ def make_model(cfg: dict, spec: dict, params: dict, feats: list[str], seed: int,
     """The model of one configuration. Unweighted zoo algorithms are built by ``phase4.make_candidate`` itself
     (the exact Phase 4 object); weighted ones and monotone ET by the wrappers above."""
     algo = spec["algo"]
+    if algo == "et_mono" and spec["target"] == "res24":          # Phase 8 step 8.1b (P8-D19), exploratory
+        from src.models.phase8_residual import ResMonoETCandidate
+        return ResMonoETCandidate(algo, spec["target"], dict(params), feats, seed=seed, adamo_params=cfg["adamo_xgb"])
     if algo == "et_mono":
         return MonoETCandidate(algo, spec["target"], dict(params), feats, seed=seed, adamo_params=cfg["adamo_xgb"])
     if spec.get("weighted"):
