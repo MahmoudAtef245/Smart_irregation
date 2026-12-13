@@ -42,6 +42,24 @@ python -m src.evaluation.phase7_merge --store res --zip data/external/phase8_kag
 python -m src.evaluation.phase8_81b
 ```
 
+## Step 8.1c: confirmation of arm R24 on seeds 47–51 under the purge (P8-D24) and the irrigation-response check (P8-D25)
+- Kaggle sessions, **unchanged code** (the code dataset of commit `b47d790`), runner parameter cell only, `SEEDS = [47, 48, 49, 50, 51]`:
+  `CONFIGS = ['E-res-pg']` and `CONFIGS = ['E-pg']`, each with `SECTORS = [1, 2]` and `SECTORS = [4, 5]` (4 sessions, 200 tasks).
+- Merge into the record file `res` (no `--expect`: no chunk exists for these tasks; the analysis checks completeness):
+```
+python -m src.evaluation.phase7_merge --store res --zip data/external/phase8_kaggle/conf-*/phase7_conf_*.zip
+```
+- Water check (b), laptop (seed-47 purged refits of E-res-pg and E-pg), then the tables and the rule outcome:
+```
+python -m src.evaluation.phase8_confirm --stage water
+python -m src.evaluation.phase8_confirm --stage tables
+```
+- Observed irrigation response (plausibility check; uses the confirmation water deltas if present, so run it after
+  the water check):
+```
+python -m src.evaluation.phase8_irrigation
+```
+
 ## Checks at the end of every step
 ```
 python -m src.evaluation.phase7_records_check --since 434c5e3 2a248fd 32e0c9d --all-files --sizes
