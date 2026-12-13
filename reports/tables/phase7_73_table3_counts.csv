@@ -1,0 +1,15 @@
+count,D-rt,D-w,E-w,D-f1sel,E-f1sel
+beats the published value: Accuracy,4,5,4,4,4
+beats the published value: F1_macro,1,1,1,1,1
+beats the published value: MAE,5,5,4,5,5
+beats the published value: R2,4,4,4,4,4
+beats the published value: sector 1,3,3,3,3,3
+beats the published value: sector 2,1,2,1,1,1
+beats the published value: sector 3,4,4,3,4,4
+beats the published value: sector 4,3,3,3,3,3
+beats the published value: sector 5,3,3,3,3,3
+better than the reproduction in all seeds (Table 3 metrics),18,19,19,17,19
+cells not better but equal at 2 d.p.,0,1,2,0,2
+cells where the mean beats the published value,14,15,13,14,14
+cells with the published value inside the seed range,1,2,3,1,2
+… of which equal at 2 d.p.,1,2,1,1,1

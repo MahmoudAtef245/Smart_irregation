@@ -294,6 +294,70 @@ Stop here. Step 7.3 only after approval. Nothing has been pushed to GitHub.
 
 ---
 
+## Step 7.3: F1 audit, class weights, F1-aware choice — CHECKPOINT 7.3 (2026-12-13)
+
+### What was done
+- 3a audit and the reviewer requests after 7.2, no training (`phase7_3a*.csv`, `phase7_3a.md`, `phase7_review72.md`; P7-D20 to P7-D22).
+- 6 private Kaggle sessions (code `8e2fbce`, dataset `code-data`): D-w, E-w, D-rt, 375 tasks, all COMPLETE (about 2.6–2.75 h each).
+- 1 private session `farmguard-phase7-s73-f1sel` (0.20 h): E-f1sel and D-f1sel, 250 tasks, reading base trials from the private
+  dataset `farmguard-phase7-f1sel73-records` (the 125 E and 125 D-rt records).
+- Water check `farmguard-phase7-s73-water` (code `32f1d9f`, 0.07 h): 100/100 refits exact; **passed**.
+- Merged: 1375 records. Record-level check `phase7_records_check --since 434c5e3 2a248fd`: every gate and 7.2 record present and unchanged, 0 duplicate keys.
+- D-rt = step 7.2 D in 125/125 tasks (max |Δp| = 0), the P7-D19 criterion.
+- Analysis: `phase7_analysis73 --stage 3bc` (code fixed before results). Write-up: `PHASE7_RESULTS.md`, step 7.3.
+- On branch `phase7-followup`; nothing pushed.
+
+### Output zips (`data/external/phase7_kaggle/s73/`, gitignored; SHA-256)
+| zip | SHA-256 |
+|---|---|
+| phase7_s73_Dw1_20261212_223518.zip | 124277cb688eefa26feab236c75d80b0155806ddd99e97b06db03f96d906f121 |
+| phase7_s73_Dw2_20261212_221535.zip | b1ada72d4acf8e0d96dc2e008d6dc6f2c125fa62666b0bd68ada5c7e6dda4969 |
+| phase7_s73_Ew1_20261212_223049.zip | b62ff61bcc8d3bc8da11778ec6cd37d2f979a27405a0041a499030c6dbc8bf11 |
+| phase7_s73_Ew2_20261212_222351.zip | 2300146e7a8c444c45cfe598567519e07c25b802b16f68d965632ae7a3c76a4d |
+| phase7_s73_Drt1_20261212_223217.zip | d3e746bb34ce6866e803310c1f0548836f4627f8c55ccd11958caf4f83127fe2 |
+| phase7_s73_Drt2_20261213_005301.zip | b676f77a68f527f6dac2ec3f2c6f9d2a1f598b5a0c0bcdaed0f9b3b4ed878d79 |
+| phase7_s73_f1sel_20261213_011446.zip | 5b82dd5cd61c46fafbad7e191c3a727728ec52c99598f093ffd851b8e9cd9f78 |
+| phase7_s73_water_20261213_012444.zip | a9511fc8127c6daff58a856378095bc8330ab93493788b8288d0f69b595455f4 |
+
+Records bundles uploaded as private Kaggle datasets: `f1sel73_records.zip` 5e531e0bc163363277d4d6bc73775987bc68754679f5745a6df73979902963ad,
+`water73_records.zip` 5d9a5e81781cb9549f7f33c0d4d74b06e2e055cc7e948267de259b36fd9eccc1.
+
+### Commands to reproduce the tables from the merged records
+```
+python -m src.evaluation.phase7_merge --zip data/external/phase7_kaggle/s73/phase7_s73_{Dw1,Dw2,Ew1,Ew2,Drt1,Drt2}_*.zip --expect full:D-w,E-w,D-rt
+python -m src.evaluation.phase7_merge --zip data/external/phase7_kaggle/s73/phase7_s73_f1sel_*.zip --expect full:D-w,E-w,D-rt,D-f1sel,E-f1sel
+python -m src.evaluation.phase7_records_check --since 434c5e3 2a248fd
+python -m src.evaluation.phase7_analysis73 --stage 3a
+python -m src.evaluation.phase7_analysis73 --stage 3bc
+python -m src.evaluation.phase7_review72
+```
+The `phase7_73_water_*` tables are the Kaggle water session's `phase7_water_*` files, renamed so the step 7.2 tables are not overwritten.
+
+### Key tables
+Win / tie / loss against Table 3 at 2 d.p. (20 cells; unrounded "better" in brackets; `phase7_73_win_tie_loss.csv`, `phase7_ablation_win_tie_loss.csv`). A = the paper's architecture tuned with our search space, not the authors' unpublished hyperparameters:
+A 4/3/13 (6) · D = D-rt 13/1/6 (14) · **E 13/3/4 (15)** · D-w 13/3/4 (15) · E-w 12/3/5 (13) · D-f1sel 13/1/6 (14) · E-f1sel 13/3/4 (14).
+F1-macro beats the paper only in sector 3, in every configuration.
+
+Seed-paired changes, mean over sectors (`phase7_73_changes.csv`; MAE in % VWC, positive = worse):
+D-w − D ΔF1 +0.003, ΔMAE +0.117 · E-w − E ΔF1 −0.005, ΔMAE +0.155 · D-f1sel − D-rt ΔF1 −0.001, ΔMAE +0.003 · E-f1sel − E ΔF1 −0.001, ΔMAE +0.025.
+
+S2 Stress F1 (`phase7_73_weights_per_class.csv`): D 0.741 → D-w 0.828; E 0.818 → E-w 0.810. S3 Stress and S4 Saturation: 0 in all.
+F1-aware choice equals the MAE choice in 4–8 of 25 tasks per sector (`phase7_73_f1sel_choice.csv`).
+
+### Deviations, new assumptions, things that look suspicious
+- The first merge of the f1sel zip stopped at the final rename (`WinError 5`, a Windows file lock); the record file was untouched (still 1125 records). The temporary file was removed and the same command re-run.
+- The `phase7_73_` water tables are renamed copies of the session output (a fixed-name output of the 32f1d9f code); no content changed.
+- Nothing looks too good: the variants change little, and the largest effect (weights in S3) is a loss.
+
+### Open questions for the reviewer
+- Step 7.4 (ensemble) and 7.5 (confirmation on seeds 47–51): approve, change or stop? The pre-registered plan carries E forward; 3b/3c give no variant that beats it on cells.
+- D-w gains in S2 F1 but loses in S3 MAE and fails the water check. Report only, or consider a monotone variant with sector-specific weights (new, exploratory, would need its own pre-registration)?
+
+### Next
+Stop here. Step 7.4 only after approval. Nothing has been pushed to GitHub.
+
+---
+
 ## Items to fix only when the member approves a push ("push approved")
 - `README.md` (changed by `b27bad8`, already on the `smart` remote) says `data/interim/` is "not in git", but the Phase 7 records under `data/interim/phase7/` are force-added. Fix the sentence then; not now (P7-D21, add-only rule).
 - Fig. 5, Sector 4 (P7-D22): `configs/audit.yaml` (`paper_fig5_class_pct`, S4) and `reports/tables/00_class_distribution_vs_paper.csv` (row "4, paper Fig. 5") swap Excess and Saturation. Correct values: Excess 5.0 %, Saturation 4.9 %. The comparison document `01_Original_Paper_vs_Our_Best_Findings` (Table 9) is correct and needs no change. These are pre-Phase 7 files, so they are left as they are until you approve the fix.

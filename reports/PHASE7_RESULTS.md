@@ -92,3 +92,83 @@ spread, the table above the sign).
 - F1-macro is still below the published value in 4 of 5 sectors for every configuration.
 - This is an ablation on seeds 42–46 only; any choice among A–F is confirmed on seeds 47–51 only in step 7.5,
   with approval. Nothing here is a new final model.
+
+## Step 7.3: F1-macro audit (3a), class weights (3b), F1-aware trial choice (3c) (2026-12-13)
+
+### What ran
+- **3a** (no training): the F1-macro definition audit on the step 7.2 records of A–E. Code fixed before results (`64910b8`, P7-D20).
+  Tables: `phase7_3a.md`, `phase7_3a_definitions.csv`, `phase7_3a_per_class.csv`, `phase7_3a_confusion.csv`, `phase7_3a_class_counts.csv`, `phase7_3a_rare_class_training.csv`. The reviewer requests after step 7.2 are in `phase7_review72.md`.
+- **3b and the D-rt re-tune**: 6 private Kaggle sessions (code `8e2fbce`, dataset `code-data`), 375 tasks: D-w, E-w and D-rt × 5 sectors × seeds 42–46 × 5 folds, 30 trials each. All sessions ended COMPLETE.
+- **3c**: 1 private Kaggle session (`farmguard-phase7-s73-f1sel`, 0.20 h), 250 tasks: E-f1sel and D-f1sel, with no tuning. Each task re-chooses a trial from the recorded trials of its base (E from step 7.2; D-rt from this step) with the pre-registered rule (inner MAE ≤ 1.05 × best, then highest inner F1), and refits it on the outer training fold.
+- Merged: 1375 records. The record-level append-only check confirms that the 15 gate records and the 750 step 7.2 records are present and unchanged, with no duplicate keys.
+- Analysis code fixed before results (`64910b8`, `8df369e`): `python -m src.evaluation.phase7_analysis73 --stage 3bc`.
+- B-w and B-f1sel were not run (P7-D19: E is the best monotone configuration, so 3b and 3c use D and E).
+
+### D-rt equals step 7.2 D (the criterion of P7-D19)
+`phase7_73_drt_check.csv`, `phase7_73_drt_vs_d_metrics.csv`:
+- D-rt is identical to step 7.2 D in all 125 tasks (max |Δ prediction| = 0), and therefore in every sector and metric (all differences 0).
+- The 3c change for D, D-f1sel − D-rt, therefore compares two trial-choice rules over the same trials.
+- Against the Phase 4 laptop records (reported only, P7-D17), D-rt is identical in 68 of 125 tasks (max |Δp| = 4.62 % VWC), the same as step 7.2 D.
+
+### Table 3 cells at the paper's precision
+`phase7_73_win_tie_loss.csv`. Out of 20 cells, a cell is a win, tie or loss at 2 d.p. The last column counts cells where the unrounded mean is better. A = the paper's architecture tuned with our search space, not the authors' unpublished hyperparameters.
+
+| config | wins | ties | losses | better, unrounded |
+|---|---|---|---|---|
+| A (step 7.2) | 4 | 3 | 13 | 6 |
+| D (step 7.2) = D-rt | 13 | 1 | 6 | 14 |
+| E (step 7.2) | 13 | 3 | 4 | 15 |
+| D-w | 13 | 3 | 4 | 15 |
+| E-w | 12 | 3 | 5 | 13 |
+| D-f1sel | 13 | 1 | 6 | 14 |
+| E-f1sel | 13 | 3 | 4 | 14 |
+
+F1-macro beats the published value in sector 3 only, for every configuration (`phase7_73_table3_counts.csv`). Neither change turns another F1 cell.
+
+### 3b: class weights
+Seed-paired differences: `phase7_73_changes.csv`. MAE in % VWC; negative MAE = the weighted model is better.
+
+| change | ΔF1 (mean over sectors) | ΔMAE (mean over sectors) | largest effects |
+|---|---|---|---|
+| D-w − D | +0.003 | +0.117 | S2 F1 +0.032 (4/5 seeds better); S3 MAE +0.588 (0/5 better) |
+| E-w − E | −0.005 | +0.155 | S3 MAE +0.665 (0/5 better); F1 lower in every sector |
+
+Per-class F1 (`phase7_73_weights_per_class.csv`), with S2 Stress highlighted:
+- **ET (D → D-w):** S2 Stress F1 rises from 0.741 to 0.828 (+0.087). This is the class where weights could plausibly help.
+- **Monotone ET (E → E-w):** S2 Stress F1 is 0.818 → 0.810 (−0.008).
+- **S3 Stress and S4 Saturation stay at 0 in all four.** These classes have no training rows (step 7.3a rare-class check), so no weight can reach them.
+
+Reading:
+- Weights buy F1 for unconstrained ET in sector 2 but cost MAE in sector 3. In S3 they make E-w lose the MAE cell (3.756 vs 3.69 published).
+- For the monotone model, weights do not help on either metric.
+- The S2 F1 cell stays below the published 0.97 (D-w 0.925).
+
+### 3c: F1-aware trial choice
+- The F1-aware rule picks the same trial as the MAE rule in 4–8 of 25 tasks per sector (`phase7_73_f1sel_choice.csv`).
+- Where it differs, the outer-fold effect is negligible:
+  - D-f1sel − D-rt: ΔF1 −0.001, ΔMAE +0.003;
+  - E-f1sel − E: ΔF1 −0.001, ΔMAE +0.025.
+- No sector shows a consistent F1 gain; the best is 3/5 seeds.
+
+### Water response (`phase7_73_water_identity.csv`, `phase7_73_water_boxstats.csv`, `phase7_73_water_deltas.csv.gz`)
+Seed 42 refits on Kaggle (code `32f1d9f`, private session `farmguard-phase7-s73-water`, 0.07 h; records dataset
+`farmguard-phase7-water73-records` = the 100 seed-42 records of D-w, E-w, D-f1sel, E-f1sel): 100 refits, each
+reproduced its recorded test predictions exactly (max |Δ| = 0). Same water amounts as step 7.2 (10–180 min × 1.1 L/min).
+The step 7.2 water tables (`phase7_water_*`) are unchanged; these tables carry the `phase7_73_` prefix.
+
+| config | monotone | share of test rows whose prediction falls when water is added (min–max over sector × amount) |
+|---|---|---|
+| E-w, E-f1sel | yes | 0.0 % – 0.0 % |
+| D-w | no | 14.2 % – 53.8 % |
+| D-f1sel | no | 13.5 % – 51.5 % |
+
+As in step 7.2, only the monotone variants are usable for irrigation decisions; weights and the F1-aware choice
+do not change that.
+
+### Summary
+- Neither class weights nor the F1-aware trial choice closes the F1-macro gap. F1 still beats the published value only in sector 3, in every configuration.
+- The 3a audit locates the gap:
+  - **Sectors 3 and 4:** whole classes (S3 Stress, S4 Saturation) have no training rows in the folds that test them, so no model predicts them.
+  - **Sector 2:** the gap is mostly the Stress class (F1 0.74–0.83). That is the one place where weights help unconstrained ET (+0.087), at a cost in sector 3 MAE.
+- E (monotone ET, F1 features) remains the configuration with the most cells beaten (15 unrounded; 13 wins, 3 ties, 4 losses), and D-w ties it on the unrounded count. Its weighted and F1-aware variants do not improve on it.
+- These are seeds 42–46 only; nothing here is a new final model. Confirmation on seeds 47–51 happens only in step 7.5, with approval.

@@ -88,3 +88,12 @@ python -m src.evaluation.phase7_analysis --stage ablation
 python -m src.viz.phase7_figures
 ```
 The water check runs on Kaggle with the notebook parameter `STAGE = "water"` (see `PHASE7_REVIEW_PACKET.md`, step 7.2).
+
+## Step 7.3 tables (after merging the Kaggle zips)
+```
+python -m src.evaluation.phase7_records_check --since 434c5e3 2a248fd
+python -m src.evaluation.phase7_analysis73 --stage 3a
+python -m src.evaluation.phase7_analysis73 --stage 3bc
+python -m src.evaluation.phase7_review72
+```
+3c (E-f1sel, D-f1sel) runs on Kaggle with `RECORD_DIRS` pointing to a records dataset that holds the base records (E, D-rt) as `L0/tasks.jsonl`; the water check as in step 7.2 with `CONFIGS = ['D-w', 'E-w', 'D-f1sel', 'E-f1sel']`. Full commands: `PHASE7_REVIEW_PACKET.md`, step 7.3.
