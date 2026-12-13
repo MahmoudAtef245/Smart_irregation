@@ -54,6 +54,13 @@ python -m src.evaluation.phase7_merge --store res --zip data/external/phase8_kag
 python -m src.evaluation.phase8_confirm --stage water
 python -m src.evaluation.phase8_confirm --stage tables
 ```
+- If a laptop refit does not reproduce its record (P8-D24; it happened for 4 of 20 E-pg refits), repeat the water check
+  on Kaggle: the code zip of the commit holding `phase8_confirm.py`, a private records dataset with the merged
+  `L0/tasks.jsonl` and a marker file `CONF81C_RECORDS`, and `notebooks/phase7_runner.ipynb` with its run cell (5)
+  replaced by: `prepare`; copy the records to `data/interim/phase8/res/L0/`; create the empty folder
+  `data/interim/phase7` (the record paths go through `phase7/..`); link the dataset folder into the code folder;
+  `python -m src.evaluation.phase8_confirm --stage water`; copy `reports/tables/phase8_conf_water_*` to the output.
+  The laptop tables are kept as `phase8_conf_water_laptop_*`.
 - Observed irrigation response (plausibility check; uses the confirmation water deltas if present, so run it after
   the water check):
 ```

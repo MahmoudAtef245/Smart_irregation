@@ -1,0 +1,3 @@
+config,refits,refits expected,refits reproducing,max |refit − record|,cells,max share negative (%),passes
+E-res-pg,20,20,20,0.0,20,0.0,True
+E-pg,20,20,20,0.0,20,0.0,True

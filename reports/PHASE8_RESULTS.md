@@ -245,3 +245,111 @@ The arms lose much less accuracy under the purge than E. Reading (an interpretat
 4. **No model beats Persist-24h in S1 or S4 under the purge.** E-res comes close in S1 (19/25 pairs) and in S4 is 0.02 % VWC behind.
 5. **Both arms pass the water check** (no negative responses), but their dose response differs from E's: smaller for short irrigations, and in sector 1 much larger for long ones.
 6. **These are exploratory results.** The arms were defined after the step 8.1 results were seen. Neither replaces E unless the member decides so (P8-D19, P8-D23).
+
+---
+
+## Step 8.1c: confirmation of arm R24 on fresh seeds, and the observed irrigation response (2026-12-14)
+
+**Pre-registered** before any run in `PHASE8_PLAN.md` §1c (commit `e44e7bf`):
+- P8-D24: the confirmation runs and the main-model rule;
+- P8-D25: the irrigation-response check;
+- P8-D26: the qualifiers.
+
+The analysis code (`src/evaluation/phase8_confirm.py`, `src/evaluation/phase8_irrigation.py`, with tests) was committed in `2ba02f4`, before any seeds 47–51 purged record, confirmation water check or observed response was read.
+
+### What ran
+| run | where | what | records / refits |
+|---|---|---|---|
+| conf_R1, conf_R2 | Kaggle, code `b47d790` (unchanged) | E-res-pg (arm R24), sectors 1, 2 / 4, 5, seeds 47–51, purge outer and inner | 50 + 50 |
+| conf_E1, conf_E2 | Kaggle, code `b47d790` (unchanged) | E-pg (ET-Eng-M), same | 50 + 50 |
+| water check (b) | laptop, then Kaggle (code `84947fb`) | seed-47 refits of E-res-pg and E-pg, strict purge on the outer training rows, +10 … +180 min of water | 20 + 20 |
+| irrigation check | laptop | events and observed change (P8-D25); no training | 610 events |
+
+- **Records:** the 200 tasks are merged into the `res` record file (650 records), committed in `84947fb`.
+  - Every task had exactly the Phase 7 test rows.
+  - Every task is from commit `b47d790`.
+  - There are exactly 25 records per model × sector.
+- **Kaggle wall time:** 0.81, 0.84, 0.98 and 0.49 h.
+- **Persist-24h:** taken from its existing seeds 47–51 records (no run).
+
+**Water check: laptop result not usable for E-pg, so it was repeated on Kaggle as P8-D24 requires.**
+- On the laptop, all 20 E-res-pg refits reproduced their records exactly, but only 16 of 20 E-pg refits did (max difference 0.14; `phase8_conf_water_laptop_identity.csv`).
+- The laptop refits are deterministic (same result twice). An older Phase 7 E-pg record (seed 42, S1 fold 2) shows the same kind of laptop-vs-Kaggle difference. This is a platform effect on a few ET-Eng-M folds, not a code difference.
+- Following P8-D24, the check was repeated on Kaggle with the committed `phase8_confirm` code (commit `84947fb`). The kernel is the runner notebook with its run cell replaced by `python -m src.evaluation.phase8_confirm --stage water`; every other cell is unchanged (code-file check, pinned packages, dataset check).
+- The first Kaggle attempt stopped before any refit: the record path goes through `data/interim/phase7/..`, which Linux resolves only if that folder exists. The second attempt creates the empty folder in the kernel cell. No repository code was changed.
+- **On Kaggle all 40 refits reproduce their records exactly** (max difference 0). The Kaggle tables are the reported ones (`phase8_conf_water_*.csv`); the laptop tables are kept as `phase8_conf_water_laptop_*`.
+
+### The rule (P8-D24; `phase8_81c_rule.csv`)
+**Purged, seeds 47–51, mean MAE** (per sector: mean over seeds of the fold mean):
+
+| sector | E-res (R24) | E (ET-Eng-M) | Persist-24h |
+|---|---|---|---|
+| 1 | **1.327** | 1.923 | 1.378 |
+| 2 | 1.086 | **0.827** | 1.049 |
+| 4 | 1.814 | 1.931 | **1.791** |
+| 5 | **1.945** | 2.234 | 2.193 |
+| **mean of 1, 2, 4, 5** | **1.543** | 1.729 | 1.603 |
+
+- **(a)** 1.543 < 1.729 (E) and 1.543 < 1.603 (Persist-24h): **met**.
+- **(b)** Water check on Kaggle (`phase8_81c_water_verdict.csv`): 20/20 E-res-pg refits reproduce their records (max difference 0), and the share of negative responses is 0 % in all 20 sector × amount cells: **passed**. E-pg also passes (20/20, 0 %; reported, not part of the rule).
+- **Outcome: R24 (E-res) becomes the main model of the paper material.** ET-Eng-M moves to the comparison models.
+
+**Consistent with seeds 42–46:** the four-sector means were 1.532 (E-res), 1.698 (E) and 1.603 (Persist-24h). On both seed sets E-res is lowest, Persist-24h second, E third.
+
+### "Beats" on purged seeds 47–51 (reported; not used by the rule; `phase8_81c_beats.csv`)
+| model | vs Persist-24h | vs the other model |
+|---|---|---|
+| E-res | **S5** (23/25); not S1 (lower mean, 19/25), S2 (17/25), S4 (11/25) | beats E in **S1** (20/25) |
+| E | **S2** (23/25) | beats E-res in **S2** (22/25) |
+
+- No model beats Persist-24h in S1 or S4 on either seed set.
+- E-res's S1 result repeats exactly: lower mean MAE than Persist-24h, but better in only 19 of 25 pairs, on both seed sets.
+- On seeds 42–46, E-res also beat Persist-24h in S2; on seeds 47–51 it does not (1.086 vs 1.049).
+
+### Other metrics, purged seeds 47–51 (`phase8_81c_metrics.csv`)
+- **F1-macro** (S1 / S2 / S4 / S5): E-res 0.932 / 0.813 / 0.541 / 0.936; E 0.919 / 0.842 / 0.607 / 0.884; Persist-24h 0.896 / 0.845 / 0.596 / 0.943. E-res has the lowest F1-macro of the three in S4, as on seeds 42–46.
+- **Stability across seeds:** the SD of the seed MAE in S1 is 0.072 for E-res and 0.471 for E. E's S1 mean rises from 1.689 (seeds 42–46) to 1.923; E-res's stays at 1.334 → 1.327.
+
+### Water response under the purge (seed 47, Kaggle; `phase8_conf_water_boxstats.csv`)
+Median predicted rise at +180 min (% VWC), S1 / S2 / S4 / S5: E-res-pg 0.494 / 0.089 / 0.035 / 0.133; E-pg 0.147 / 0.168 / 0.307 / 0.292. These are far smaller than the unpurged seed-42 refits of step 8.1b (for example E-res S1 7.25, E S1 3.43).
+
+### Observed irrigation response: plausibility check (P8-D25; `phase8_irrigation*.csv`, `phase8_irrigation.md`)
+**A plausibility check, not a validation of a causal effect.** The observed change mixes the event with other irrigation in the same 24-h window, weather and the daily cycle.
+
+- **Events:** 610 (77 / 162 / 58 / 213 / 94 used in sectors 1–5; 6 dropped for a missing mean).
+- **Event size:** the litres in the 24 h from the event start (the model's water input). Most events are not isolated: only 0–5 per sector have no other irrigation within 24 h before and after.
+- **Reference drift** (rows without planned water): −0.12 / −0.08 / — / −0.61 / −0.96 % VWC.
+- **Sector 3 has no usable reference** (20 such rows, fewer than 30), so its raw medians are used and marked. They swing from +22.6 to −20.0 % VWC between bins and are not informative.
+
+**Observed effect** (median change of the bin's events minus the reference; compared bins with at least 5 events), % VWC:
+
+| sector | ≈ +10 min (0–22 L) | ≈ +30 min (22–49.5 L) | ≈ +60 min (49.5–99 L) | ≈ +120 min (99–165 L) | ≈ +180 min (165–231 L) |
+|---|---|---|---|---|---|
+| 1 | too few | 0.38 | −3.00 | −2.33 | 1.47 |
+| 2 | too few | −1.12 | 1.27 | 0.58 | 0.46 |
+| 4 | 0.79 | 0.85 | 0.98 | −0.05 | −1.97 |
+| 5 | 1.24 | 1.33 | 1.89 | 0.29 | too few |
+
+The observed effects do not rise with the volume in any sector, and 5–6 of the compared cells per model are not positive. This is what to expect when irrigation is scheduled in response to the soil's state. The data therefore bound the predicted response only loosely.
+
+**Flags: predicted median > 2 × observed effect** (all test rows):
+
+| model | cells compared | > 2 × observed | observed effect not positive |
+|---|---|---|---|
+| E (seed 42, unpurged) | 20 | 4: S1 +30 (3.4×), S1 +180 (2.3×), S2 +180 (2.3×), S5 +120 (4.3×) | 6 |
+| E-res (seed 42, unpurged) | 20 | **1: S1 +180 (7.25 vs 1.47, 4.9×)** | 6 |
+| E-RL (seed 42, unpurged) | 20 | 3: S1 +30 (3.4×), S1 +180 (3.3×), S5 +120 (2.6×) | 6 |
+| E-res-pg (seed 47, purged) | 17 | 0 | 5 |
+| E-pg (seed 47, purged) | 17 | 0 | 5 |
+
+- **As suspected, R24's sector-1 response at +180 min is flagged** (4.9 × the observed effect). It is not alone: E and RL are flagged in the same cell.
+- **Observation (not a pre-registered flag):** the purged models (seed 47) predict much smaller rises than the observed effects. For example, in S5 at +60 min E-res-pg predicts 0.12 and E-pg 0.29, against an observed 1.89; in S4 both predict about 0 against 0.8–1.0.
+  - So the unpurged models over-predict in a few cells, and the purged models under-predict in most cells with a positive observed effect.
+  - Read with the caveat above, this suggests that the water response learned under the purge is weak. The step 8.1b dose-response numbers (unpurged) should not be reported without this check.
+
+### Reading
+1. **The pre-registered rule names R24 (E-res) the main model.** It has the lowest four-sector mean MAE under the purge on both seed sets (1.532 and 1.543) and passes the water check.
+2. **The margin over Persist-24h is small** (1.543 vs 1.603 on the mean). Under the "beats" rule R24 wins only S5 on the fresh seeds (S2 and S5 on seeds 42–46). In S1 and S4 nothing beats Persist-24h.
+3. **R24 is more stable than ET-Eng-M across seeds** (S1 SD 0.07 vs 0.47).
+4. **Under the grouped CV the order reverses:** ET-Eng-M beats R24 in every sector (step 8.1b). The paper material must state both, with the purged results primary (P8-D17).
+5. **The water response of every model is only loosely supported by the observed data.** The purged models respond weakly. The qualifier of message 5 (P8-D26: observational, not causal) applies, and the dose-response should be presented as a plausibility check only.

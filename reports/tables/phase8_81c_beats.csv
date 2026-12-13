@@ -1,0 +1,17 @@
+protocol,sector,model,baseline,MAE model,MAE baseline,pairs better,pairs,lower mean MAE,better in >= 20,beats
+"purged, seeds 47–51",1,E-res,Persist-24h,1.3265966178596849,1.3784072359413169,19,25,True,False,False
+"purged, seeds 47–51",1,E-res,E,1.3265966178596849,1.922834937431388,20,25,True,True,True
+"purged, seeds 47–51",2,E-res,Persist-24h,1.0860853120012206,1.0493902029049325,17,25,False,False,False
+"purged, seeds 47–51",2,E-res,E,1.0860853120012206,0.8266477983451201,3,25,False,False,False
+"purged, seeds 47–51",4,E-res,Persist-24h,1.8138158538896423,1.7905919812192597,11,25,False,False,False
+"purged, seeds 47–51",4,E-res,E,1.8138158538896423,1.9307796548920924,13,25,True,False,False
+"purged, seeds 47–51",5,E-res,Persist-24h,1.9446723474571148,2.193388131593792,23,25,True,True,True
+"purged, seeds 47–51",5,E-res,E,1.9446723474571148,2.2341975377510446,16,25,True,False,False
+"purged, seeds 47–51",1,E,Persist-24h,1.922834937431388,1.3784072359413169,10,25,False,False,False
+"purged, seeds 47–51",1,E,E-res,1.922834937431388,1.3265966178596849,5,25,False,False,False
+"purged, seeds 47–51",2,E,Persist-24h,0.8266477983451201,1.0493902029049325,23,25,True,True,True
+"purged, seeds 47–51",2,E,E-res,0.8266477983451201,1.0860853120012206,22,25,True,True,True
+"purged, seeds 47–51",4,E,Persist-24h,1.9307796548920924,1.7905919812192597,12,25,False,False,False
+"purged, seeds 47–51",4,E,E-res,1.9307796548920924,1.8138158538896423,12,25,False,False,False
+"purged, seeds 47–51",5,E,Persist-24h,2.2341975377510446,2.193388131593792,13,25,False,False,False
+"purged, seeds 47–51",5,E,E-res,2.2341975377510446,1.9446723474571148,9,25,False,False,False

@@ -197,3 +197,74 @@ Stop here. Step 8.2 (paper material) only after approval. Nothing has been pushe
 
 ### Next
 Stop here. Step 8.2 (paper material) only after approval. Nothing has been pushed.
+
+---
+
+## Step 8.1c: confirmation of R24, irrigation-response check — CHECKPOINT 8.1c (2026-12-14)
+
+### Answer to point 4: `configs/phase7.yaml` since the Phase 7 closing commit (`d260b32`)
+`git diff d260b32 HEAD -- configs/phase7.yaml` adds 9 lines and removes none. **Every existing entry is unchanged.** The additions:
+- **4 configuration entries:** the two arms, each in an unpurged and a purged version: `E-res`, `E-res-pg` (arm R24) and `E-RL`, `E-RL-pg` (arm RL), with two comment lines;
+- **1 record-file entry:** `res: ../phase8/res/L0/tasks.jsonl`;
+- **2 merge-expectation chunks:** `res_all`, `res_pg_all`.
+
+Step 8.1c added nothing to it. The only other change to a Phase 7 code file since `d260b32` is 3 added lines in `src/models/phase7.py`: the dispatch of `target: res24` to `ResMonoETCandidate`.
+
+### What was done
+- **Pre-registered before any run** (`e44e7bf`):
+  - P8-D24: confirmation runs and main-model rule;
+  - P8-D25: event definition, bins, reference and flag rule of the irrigation check;
+  - P8-D26: the four qualifiers, plus the message-1 addition, worded as an indication.
+- **Analysis code and 13 tests** committed before any result: `2ba02f4`.
+- **Kaggle:** 4 private sessions from the unchanged code dataset `farmguard-phase7-code-b47d790` (commit `b47d790`), runner parameter cell only: E-res-pg and E-pg, sectors 1, 2, 4, 5, seeds 47–51, purge outer and inner; 200 tasks. Merged into `res` (650 records), committed in `84947fb`.
+- **Water check (b):**
+  - Laptop: E-res-pg 20/20 reproduce, E-pg only 16/20 (platform effect).
+  - As P8-D24 requires, it was repeated on Kaggle with the committed check code (`84947fb`, code dataset `farmguard-phase7-code-84947fb`, records dataset `farmguard-phase8-conf-records`): **40/40 reproduce exactly, no negative response.**
+- **Irrigation check:** 610 events on the laptop; no training.
+- **Pushed before this step** (member's approval, 2026-12-14): `phase7-followup` and `main` at `8f8ff9c` (README sentence, `reports/ERRATA.md`).
+
+### Outcome of the rule (P8-D24)
+| purged, seeds 47–51 | E-res (R24) | E (ET-Eng-M) | Persist-24h |
+|---|---|---|---|
+| mean MAE, sectors 1, 2, 4, 5 | **1.543** | 1.729 | 1.603 |
+
+(a) met; (b) passed on Kaggle. **R24 (E-res) becomes the main model of the paper material**; ET-Eng-M becomes a comparison model, and RL stays exploratory.
+
+Caveats for the paper:
+- R24 beats Persist-24h by the "beats" rule only in S5 on these seeds (S2 and S5 on seeds 42–46).
+- Under the grouped CV, ET-Eng-M beats R24 in every sector.
+- R24's F1-macro in S4 is the lowest of the three.
+
+### Irrigation-response check (P8-D25)
+- The observed effects are noisy and do not rise with volume. Sector 3 has no usable reference.
+- **Predicted > 2 × observed:**
+  - **R24 S1 +180 min** (7.25 vs 1.47, 4.9×; unpurged seed-42 refit);
+  - ET-Eng-M in 4 cells and RL in 3 (S1 and S5);
+  - the purged refits in no cell.
+- **Not pre-registered, reported as an observation:** the purged models predict much smaller rises than the observed effects in most cells. Example: S5 +60 min, observed 1.89, E-res-pg 0.12, E-pg 0.29.
+
+### Checks
+- **Fold check:** all 200 new tasks have exactly the Phase 7 test rows.
+- **Completeness:** 25 records per model × sector, all from `b47d790`.
+- **Hashes:** every Kaggle output zip matches the SHA-256 in its log.
+- **Record files:** `phase7_records_check`: append-only; main file identical to its blob at 32e0c9d; all record files 0 duplicate keys; sizes OK.
+- **Git diff:**
+  - `8935afb..` shows M only for `.gitignore` and `README.md` (the approved README edit);
+  - `b27bad8..` shows M only for Phase 7 files and `README.md`.
+- **Tests:** `pytest tests`, 103 passed (90 + 13 new).
+- **Before the push:** a secret scan of every new blob and a size check (no blob over 100 MB).
+
+### Deviations, new assumptions, things that look suspicious
+- **The Kaggle water-check kernel is not "parameter cell only".** It is built from `notebooks/phase7_runner.ipynb` with the run cell replaced by the `phase8_confirm` call (generator kept in the session scratchpad; commands in `PHASE8_README.md`). Every check cell (code files, packages, dataset) is unchanged.
+- **First Kaggle attempt stopped before any refit** (path through a missing `data/interim/phase7` folder on Linux); the fix was made in the kernel cell only.
+- **The records commit `84947fb` came after the laptop rule computation:** a clean tree was needed to build the code zip. The rule outcome did not change with the Kaggle water tables.
+- **E-pg laptop refits:** 4 of 20 differ from the Kaggle records (up to 0.14 % VWC). Under P8-D24 the laptop result is not usable; the Kaggle result is used.
+- **The step 8.1b dose-response numbers (unpurged)** are much larger than the purged ones. Which to show in the paper is open (question 2).
+
+### Open questions for the member
+1. **Main model wording:** the rule makes R24 the main model with a small margin over Persist-24h (1.543 vs 1.603) and only one "beats" sector on the fresh seeds. Should step 8.2 present R24 as the main model with ET-Eng-M and Persist-24h as the comparisons, stating these caveats?
+2. **Water response in the paper:** show the purged (seed-47) response, the unpurged (seed-42) one, or both? The purged one is weak against the observed effects; the unpurged one is flagged in S1.
+3. **RL:** keep it in the exploratory section only (as decided), or drop it from the paper material?
+
+### Next
+Stop here. Step 8.2 (paper material) only after approval. This checkpoint is pushed after its checks pass (standing rule): `phase7-followup`, then `main` fast-forwarded.

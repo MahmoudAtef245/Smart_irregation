@@ -1,0 +1,6 @@
+sector,MAE E-res,MAE E,MAE Persist-24h,(a) E-res mean < E mean,(a) E-res mean < Persist-24h mean,(a),(b) water check passed,outcome,"mean MAE E-res (sectors 1, 2, 4, 5)","mean MAE E (sectors 1, 2, 4, 5)","mean MAE Persist-24h (sectors 1, 2, 4, 5)"
+1,1.326596617859685,1.9228349374313876,1.3784072359413169,True,True,True,True,R24 (E-res) becomes the main model of the paper material,1.5427925328019159,1.7286149821049115,1.6029443879148255
+2,1.0860853120012206,0.8266477983451201,1.0493902029049327,True,True,True,True,R24 (E-res) becomes the main model of the paper material,1.5427925328019159,1.7286149821049115,1.6029443879148255
+4,1.8138158538896423,1.9307796548920924,1.7905919812192597,True,True,True,True,R24 (E-res) becomes the main model of the paper material,1.5427925328019159,1.7286149821049115,1.6029443879148255
+5,1.944672347457115,2.234197537751045,2.193388131593792,True,True,True,True,R24 (E-res) becomes the main model of the paper material,1.5427925328019159,1.7286149821049115,1.6029443879148255
+"mean of 1, 2, 4, 5",1.5427925328019159,1.7286149821049115,1.6029443879148255,True,True,True,True,R24 (E-res) becomes the main model of the paper material,1.5427925328019159,1.7286149821049115,1.6029443879148255
