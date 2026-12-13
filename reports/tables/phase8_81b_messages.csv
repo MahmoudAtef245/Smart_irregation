@@ -1,0 +1,53 @@
+message,quantity,value,source
+1,"A: MAE rise under the purge, mean of sectors 1, 2, 4, 5 (%)",68.47234269825788,phase8_81b_fold_metrics.csv
+1,"A: MAE rise under the purge, per-sector range (%)",40.8 to 130.5,phase8_81b_fold_metrics.csv
+1,"B: MAE rise under the purge, mean of sectors 1, 2, 4, 5 (%)",103.36197163791603,phase8_81b_fold_metrics.csv
+1,"B: MAE rise under the purge, per-sector range (%)",76.6 to 211.1,phase8_81b_fold_metrics.csv
+1,"E: MAE rise under the purge, mean of sectors 1, 2, 4, 5 (%)",72.10745022299282,phase8_81b_fold_metrics.csv
+1,"E: MAE rise under the purge, per-sector range (%)",47.9 to 124.9,phase8_81b_fold_metrics.csv
+1,"ENS: MAE rise under the purge, mean of sectors 1, 2, 4, 5 (%)",86.80140920181086,phase8_81b_fold_metrics.csv
+1,"ENS: MAE rise under the purge, per-sector range (%)",62.3 to 180.4,phase8_81b_fold_metrics.csv
+1,"E-res: MAE rise under the purge, mean of sectors 1, 2, 4, 5 (%)",22.045048862534355,phase8_81b_fold_metrics.csv
+1,"E-res: MAE rise under the purge, per-sector range (%)",14.9 to 35.3,phase8_81b_fold_metrics.csv
+1,"E-RL: MAE rise under the purge, mean of sectors 1, 2, 4, 5 (%)",30.292120673338864,phase8_81b_fold_metrics.csv
+1,"E-RL: MAE rise under the purge, per-sector range (%)",22.3 to 42.8,phase8_81b_fold_metrics.csv
+1,"purged runs: share of the outer training rows kept after the purge (%), mean [min, max] over tasks","72.9 [62.5, 82.5]",Phase 7 purge records
+2,"purged, seeds 42–46: E vs A (total), MAE reduction, mean of sectors 1, 2, 4, 5 (%)",27.819327252655548,phase8_81b_fold_metrics.csv
+2,"purged, seeds 42–46: E vs A (total), MAE reduction, per-sector range (%)",23.2 to 35.6,phase8_81b_fold_metrics.csv
+2,"purged, seeds 42–46: B vs A (feature effect, XGB-M), MAE reduction, mean of sectors 1, 2, 4, 5 (%)",12.10654820703876,phase8_81b_fold_metrics.csv
+2,"purged, seeds 42–46: B vs A (feature effect, XGB-M), MAE reduction, per-sector range (%)",6.0 to 15.7,phase8_81b_fold_metrics.csv
+2,"purged, seeds 42–46: E vs B (algorithm effect on F1, both monotone), MAE reduction, mean of sectors 1, 2, 4, 5 (%)",17.877075851599578,phase8_81b_fold_metrics.csv
+2,"purged, seeds 42–46: E vs B (algorithm effect on F1, both monotone), MAE reduction, per-sector range (%)",8.9 to 31.5,phase8_81b_fold_metrics.csv
+2,"unpurged, seeds 42–46: E vs A (total), MAE reduction, mean of sectors 1, 2, 4, 5 (%)",29.34386617473208,phase8_81b_fold_metrics.csv
+2,"unpurged, seeds 42–46: E vs A (total), MAE reduction, per-sector range (%)",25.4 to 33.9,phase8_81b_fold_metrics.csv
+2,"unpurged, seeds 42–46: B vs A (feature effect, XGB-M), MAE reduction, mean of sectors 1, 2, 4, 5 (%)",27.185915773075862,phase8_81b_fold_metrics.csv
+2,"unpurged, seeds 42–46: B vs A (feature effect, XGB-M), MAE reduction, per-sector range (%)",20.4 to 31.6,phase8_81b_fold_metrics.csv
+2,"unpurged, seeds 42–46: E vs B (algorithm effect on F1, both monotone), MAE reduction, mean of sectors 1, 2, 4, 5 (%)",2.963644224283568,phase8_81b_fold_metrics.csv
+2,"unpurged, seeds 42–46: E vs B (algorithm effect on F1, both monotone), MAE reduction, per-sector range (%)",-3.9 to 6.6,phase8_81b_fold_metrics.csv
+3,purged S1: models whose mean MAE is NOT below Persist-24h,"A, B, E, ENS, E-RL",phase8_81b_beats.csv
+3,purged S1: models that beat Persist-24h (rule),none,phase8_81b_beats.csv
+3,purged S2: models whose mean MAE is NOT below Persist-24h,A,phase8_81b_beats.csv
+3,purged S2: models that beat Persist-24h (rule),"E, ENS, E-res",phase8_81b_beats.csv
+3,purged S4: models whose mean MAE is NOT below Persist-24h,"A, B, E, ENS, E-res, E-RL",phase8_81b_beats.csv
+3,purged S4: models that beat Persist-24h (rule),none,phase8_81b_beats.csv
+3,purged S5: models whose mean MAE is NOT below Persist-24h,"A, B, E",phase8_81b_beats.csv
+3,purged S5: models that beat Persist-24h (rule),"E-res, E-RL",phase8_81b_beats.csv
+4,"unpurged: constraint effect, ET (E − D), MAE difference, mean over sectors [per-sector range]","+0.0581 [-0.0542, +0.3276]",phase7_ablation_decomposition.csv
+4,"unpurged: constraint effect, ET (E − D), F1_macro difference, mean over sectors [per-sector range]","+0.0043 [-0.0148, +0.0285]",phase7_ablation_decomposition.csv
+4,"unpurged: constraint effect, XGB (B − F), MAE difference, mean over sectors [per-sector range]","+0.0003 [-0.0263, +0.0282]",phase7_ablation_decomposition.csv
+4,"unpurged: constraint effect, XGB (B − F), F1_macro difference, mean over sectors [per-sector range]","+0.0046 [-0.0014, +0.0206]",phase7_ablation_decomposition.csv
+4,"A: largest share of rows with a NEGATIVE predicted response to added water (%), step 7.2",0.0,phase7_water_boxstats.csv
+4,"B: largest share of rows with a NEGATIVE predicted response to added water (%), step 7.2",0.0,phase7_water_boxstats.csv
+4,"C: largest share of rows with a NEGATIVE predicted response to added water (%), step 7.2",49.8211091234347,phase7_water_boxstats.csv
+4,"D: largest share of rows with a NEGATIVE predicted response to added water (%), step 7.2",53.81035026822342,phase7_water_boxstats.csv
+4,"E: largest share of rows with a NEGATIVE predicted response to added water (%), step 7.2",0.0,phase7_water_boxstats.csv
+4,"F: largest share of rows with a NEGATIVE predicted response to added water (%), step 7.2",52.01167560744714,phase7_water_boxstats.csv
+4,"purged runs of unconstrained models (D, F)",none: the constraint cost under the purge is not measured,PHASE7_PLAN §11-12
+5,"E (step 7.2): median predicted rise for +10 min of water, mean over sectors (% VWC)",0.18595399354185888,phase7_water_boxstats.csv
+5,"E (step 7.2): median predicted rise for +30 min of water, mean over sectors (% VWC)",0.5799113845928183,phase7_water_boxstats.csv
+5,"E (step 7.2): median predicted rise for +60 min of water, mean over sectors (% VWC)",0.9334214698374304,phase7_water_boxstats.csv
+5,"E (step 7.2): median predicted rise for +120 min of water, mean over sectors (% VWC)",1.2100295580174187,phase7_water_boxstats.csv
+5,"E (step 7.2): median predicted rise for +180 min of water, mean over sectors (% VWC)",1.427032379010734,phase7_water_boxstats.csv
+5,Persist-24h response to planned water,none by construction (no water input),P8-D03
+6,E S3 Stress: F1 of the class; test rows in the affected folds; training rows of the class there,F1 0.000; test rows 40 over 5 seed-folds; training rows 0,phase7_3a_*.csv
+6,E S4 Saturation: F1 of the class; test rows in the affected folds; training rows of the class there,F1 0.000; test rows 65 over 5 seed-folds; training rows 0,phase7_3a_*.csv

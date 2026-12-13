@@ -1,0 +1,89 @@
+comparison,protocol,model,baseline,sectors,beaten,not_beaten
+E vs arm,"purged, seeds 42–46",E,E-RL,4,1,"1, 4, 5"
+E vs arm,"purged, seeds 42–46",E,E-res,4,1,"1, 4, 5"
+E vs arm,"unpurged, seeds 42–46",E,E-RL,5,5,—
+E vs arm,"unpurged, seeds 42–46",E,E-res,5,5,—
+Persist-24h vs model,"purged, seeds 42–46",Persist-24h,A,4,3,2
+Persist-24h vs model,"purged, seeds 42–46",Persist-24h,B,4,3,2
+Persist-24h vs model,"purged, seeds 42–46",Persist-24h,E,4,0,"1, 2, 4, 5"
+Persist-24h vs model,"purged, seeds 42–46",Persist-24h,E-RL,4,0,"1, 2, 4, 5"
+Persist-24h vs model,"purged, seeds 42–46",Persist-24h,E-res,4,0,"1, 2, 4, 5"
+Persist-24h vs model,"purged, seeds 42–46",Persist-24h,ENS,4,1,"2, 4, 5"
+Persist-24h vs model,"unpurged, seeds 42–46",Persist-24h,E-RL,5,0,"1, 2, 3, 4, 5"
+Persist-24h vs model,"unpurged, seeds 42–46",Persist-24h,E-res,5,0,"1, 2, 3, 4, 5"
+arm vs E,"purged, seeds 42–46",E-RL,E,4,1,"1, 2, 4"
+arm vs E,"purged, seeds 42–46",E-res,E,4,1,"2, 4, 5"
+arm vs E,"unpurged, seeds 42–46",E-RL,E,5,0,"1, 2, 3, 4, 5"
+arm vs E,"unpurged, seeds 42–46",E-res,E,5,0,"1, 2, 3, 4, 5"
+arm vs arm,"purged, seeds 42–46",E-RL,E-res,4,0,"1, 2, 4, 5"
+arm vs arm,"purged, seeds 42–46",E-res,E-RL,4,1,"2, 4, 5"
+arm vs arm,"unpurged, seeds 42–46",E-RL,E-res,5,1,"1, 2, 4, 5"
+arm vs arm,"unpurged, seeds 42–46",E-res,E-RL,5,0,"1, 2, 3, 4, 5"
+model vs baseline,"confirmation, seeds 47–51",A,Persist-24h,5,4,4
+model vs baseline,"confirmation, seeds 47–51",A,Persist-Last,5,5,—
+model vs baseline,"confirmation, seeds 47–51",B,Persist-24h,5,5,—
+model vs baseline,"confirmation, seeds 47–51",B,Persist-Last,5,5,—
+model vs baseline,"confirmation, seeds 47–51",E,Persist-24h,5,5,—
+model vs baseline,"confirmation, seeds 47–51",E,Persist-Last,5,5,—
+model vs baseline,"confirmation, seeds 47–51",ENS,Persist-24h,5,5,—
+model vs baseline,"confirmation, seeds 47–51",ENS,Persist-Last,5,5,—
+model vs baseline,"purged, seeds 42–46",A,Persist-24h,4,0,"1, 2, 4, 5"
+model vs baseline,"purged, seeds 42–46",A,Persist-Last,4,4,—
+model vs baseline,"purged, seeds 42–46",A,Ridge-Base,4,4,—
+model vs baseline,"purged, seeds 42–46",A,Ridge-Eng,4,1,"1, 4, 5"
+model vs baseline,"purged, seeds 42–46",B,Persist-24h,4,0,"1, 2, 4, 5"
+model vs baseline,"purged, seeds 42–46",B,Persist-Last,4,4,—
+model vs baseline,"purged, seeds 42–46",B,Ridge-Base,4,4,—
+model vs baseline,"purged, seeds 42–46",B,Ridge-Eng,4,1,"1, 4, 5"
+model vs baseline,"purged, seeds 42–46",E,Persist-24h,4,1,"1, 4, 5"
+model vs baseline,"purged, seeds 42–46",E,Persist-Last,4,4,—
+model vs baseline,"purged, seeds 42–46",E,Ridge-Base,4,4,—
+model vs baseline,"purged, seeds 42–46",E,Ridge-Eng,4,3,4
+model vs baseline,"purged, seeds 42–46",E-RL,Persist-24h,4,1,"1, 2, 4"
+model vs baseline,"purged, seeds 42–46",E-RL,Persist-Last,4,4,—
+model vs baseline,"purged, seeds 42–46",E-RL,Ridge-Base,4,4,—
+model vs baseline,"purged, seeds 42–46",E-RL,Ridge-Eng,4,4,—
+model vs baseline,"purged, seeds 42–46",E-res,Persist-24h,4,2,"1, 4"
+model vs baseline,"purged, seeds 42–46",E-res,Persist-Last,4,4,—
+model vs baseline,"purged, seeds 42–46",E-res,Ridge-Base,4,4,—
+model vs baseline,"purged, seeds 42–46",E-res,Ridge-Eng,4,4,—
+model vs baseline,"purged, seeds 42–46",ENS,Persist-24h,4,1,"1, 4, 5"
+model vs baseline,"purged, seeds 42–46",ENS,Persist-Last,4,4,—
+model vs baseline,"purged, seeds 42–46",ENS,Ridge-Base,4,4,—
+model vs baseline,"purged, seeds 42–46",ENS,Ridge-Eng,4,2,"1, 4"
+model vs baseline,"unpurged, seeds 42–46",A,Persist-24h,5,4,4
+model vs baseline,"unpurged, seeds 42–46",A,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",A,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",A,Ridge-Eng,5,3,"3, 4"
+model vs baseline,"unpurged, seeds 42–46",B,Persist-24h,5,5,—
+model vs baseline,"unpurged, seeds 42–46",B,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",B,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",B,Ridge-Eng,5,5,—
+model vs baseline,"unpurged, seeds 42–46",C,Persist-24h,5,4,5
+model vs baseline,"unpurged, seeds 42–46",C,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",C,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",C,Ridge-Eng,5,4,3
+model vs baseline,"unpurged, seeds 42–46",D,Persist-24h,5,5,—
+model vs baseline,"unpurged, seeds 42–46",D,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",D,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",D,Ridge-Eng,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E,Persist-24h,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E,Ridge-Eng,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E-RL,Persist-24h,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E-RL,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E-RL,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E-RL,Ridge-Eng,5,4,3
+model vs baseline,"unpurged, seeds 42–46",E-res,Persist-24h,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E-res,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E-res,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",E-res,Ridge-Eng,5,4,3
+model vs baseline,"unpurged, seeds 42–46",ENS,Persist-24h,5,5,—
+model vs baseline,"unpurged, seeds 42–46",ENS,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",ENS,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",ENS,Ridge-Eng,5,5,—
+model vs baseline,"unpurged, seeds 42–46",F,Persist-24h,5,5,—
+model vs baseline,"unpurged, seeds 42–46",F,Persist-Last,5,5,—
+model vs baseline,"unpurged, seeds 42–46",F,Ridge-Base,5,5,—
+model vs baseline,"unpurged, seeds 42–46",F,Ridge-Eng,5,5,—

@@ -101,3 +101,99 @@
 
 ### Next
 Stop here. Step 8.2 (paper material) only after approval. Nothing has been pushed.
+
+---
+
+## Amendment a and step 8.1b — CHECKPOINT 8.1b (2026-12-13)
+
+### What was done
+- **Before any run**, the Checkpoint 8.1 decisions and the member's addition were recorded in `PHASE8_PLAN.md`: P8-D17 … P8-D21 (`e9cbeb1`), P8-D22 and P8-D23 (`b47d790`).
+- **Amendment a (laptop):** Ridge-Base and Ridge-Eng re-run with alpha 10⁻³ … 10⁵ (17 values), unpurged (250 tasks) and purged (200 tasks). The extended grid is now the reported Ridge baseline.
+- **Step 8.1b (Kaggle, EXPLORATORY):** monotone Extra Trees on F1 with two offsets, same features, constraint, search space, 30 trials and purge as E:
+  - **arm R24 (E-res):** prediction = `sm_mean_24h` + model output (new class `ResMonoETCandidate`, falls back to `soil_moisture` like Persist-24h);
+  - **arm RL (E-RL):** prediction = `soil_moisture(t)` + model output. **This reuses the existing Phase 4 Δ target** (`target: delta`), which `MonoETCandidate` already inherits; only configurations were added.
+  - Purged on sectors 1, 2, 4, 5 and unpurged on all five; seeds 42–46; 450 tasks in six private sessions from commit `b47d790` (the purged sessions of both arms ran first).
+  - Water check on Kaggle: seed-42 refits of both unpurged arms.
+- **Tables:** `reports/tables/phase8_81b*`, readable version `phase8_81b.md`. Write-up: `PHASE8_RESULTS.md`, section "Amendment a … and step 8.1b".
+
+### Commits
+| commit | content |
+|---|---|
+| `e9cbeb1` | plan amendments P8-D17 … P8-D21 (before any run) |
+| `5132f0b` | extended-grid code, configs, tests (before the run) |
+| `b47d790` | both arms (code, configs, unit tests incl. monotone in water), 8.1b analysis code and tests, P8-D22/P8-D23; before any 8.1b or extended-grid result was read |
+| this checkpoint | ridge_ext, ridge_ext_pg and res records, water-check tables, 8.1b tables, write-up |
+
+### Kaggle
+- **Code dataset:** `farmguard-phase7-code-b47d790` (private), zip `data/external/phase7_kaggle/farmguard_phase7_code_b47d790414.zip`, SHA-256 `db97c89d2fecaa88cd83e09f4bc68e72847ecbbf6253ec0cd572fe8c69bebad2`.
+- **Sessions (all private, CPU):**
+
+| session | configurations | sectors | records | wall time | output zip SHA-256 (first 12) |
+|---|---|---|---|---|---|
+| farmguard-phase8-res-pg1 | E-res-pg, E-RL-pg | 1, 2 | 100 | 2.09 h | `676b4bad9c04` |
+| farmguard-phase8-res-pg2 | E-res-pg, E-RL-pg | 4, 5 | 100 | 2.29 h | `aae4f670cf08` |
+| farmguard-phase8-res-r1 | E-res | 1, 2, 3 | 75 | 2.48 h | `622da35ce0fd` |
+| farmguard-phase8-res-r2 | E-res | 4, 5 | 50 | 2.86 h | `2a705be30ebc` |
+| farmguard-phase8-res-l1 | E-RL | 1, 2, 3 | 75 | 2.87 h | `1240ca33df6f` |
+| farmguard-phase8-res-l2 | E-RL | 4, 5 | 50 | 2.91 h | `73ee0d928266` |
+| farmguard-phase8-res-water | water check, seed 42 | 1–5 | — | 0.06 h | `595bd855dcb8` |
+
+  Every downloaded zip matches the SHA-256 printed in its session log. The water session read the merged records from the private dataset `farmguard-phase8-res-records`.
+
+### Key results (purged = primary; details and SD in `PHASE8_RESULTS.md`)
+**Ridge, extended vs 13-value grid:** identical mean MAE in 15 of 18 cells; three cells changed by +0.004 … +0.13 (1–2 tasks each moved to a larger alpha); no task improved. The new upper edge 10⁵ was chosen in 2 tasks (unpurged Ridge-Base, S3).
+
+**Purged mean MAE, sectors 1, 2, 4, 5:**
+
+| model | S1 | S2 | S4 | S5 | mean of 4 |
+|---|---|---|---|---|---|
+| E | 1.689 | 0.791 | 1.936 | 2.377 | 1.698 |
+| E-res (R24) | 1.334 | 1.003 | 1.811 | 1.980 | 1.532 |
+| E-RL (RL) | 1.547 | 1.046 | 1.836 | 1.949 | 1.594 |
+| Persist-24h | 1.379 | 1.053 | 1.791 | 2.192 | 1.603 |
+
+**Beats (purged):**
+- vs Persist-24h: E-res 2/4 (S2, S5); E-RL 1/4 (S5); E 1/4 (S2); ENS 1/4 (S2).
+- Arm vs E: E-res beats E in S1, E-RL in S5; E beats both arms in S2.
+- Both arms beat Persist-Last and Ridge-Eng in 4/4.
+
+**Unpurged:** E beats both arms in all 5 sectors; both arms beat both persistence baselines and Ridge-Base in 5/5.
+
+**MAE rise under the purge:** E-res +22.0 %, E-RL +30.3 %, E +72.1 %, ENS +86.8 %.
+
+**Water check:** refits identical to the records (50/50); no negative response for either arm. At +180 min, E-res's median rise in S1 is 7.25 % VWC (E 3.43).
+
+**Six key messages (P8-D17), checked against the tables (`phase8_81b_messages.csv`):**
+1. Purge inflation 68–103 %: **supported** (A +68.5, E +72.1, ENS +86.8, B +103.4 %). Caveat: the purge also keeps only 72.9 % of the training rows [62.5, 82.5], so part of the rise is less data. The arms' rise is much smaller (+22, +30 %).
+2. ET-Eng-M about 28 % lower MAE than XGB-Base-M under the purge: **supported** (27.8 %, 23.2–35.6 % per sector). Feature effect alone (XGB-Eng-M vs XGB-Base-M): 12.1 % (6.0–15.7 %).
+3. Persist-24h matches or beats the tree models in S1, S4, S5 under the purge: **supported for the step 8.1 models**, with the nuance that ENS has a lower mean in S5 (15/25 pairs). **The exploratory arms change this for S5** (both beat Persist-24h there) and E-res has a lower mean in S1 (19/25 pairs).
+4. The monotone constraint costs almost no accuracy and removes wrong water responses: **supported under the grouped CV only** (unconstrained models were not run with the purge).
+5. The models respond to planned irrigation: **supported**; must be stated as learned from observational data, not validated as causal.
+6. Rare classes explain the F1-macro behaviour: **supported for S3 (Stress) and S4 (Saturation)**: F1 0 with no training rows of the class.
+
+### Checks
+- **Fold check:** every task of ridge_ext, ridge_ext_pg and res had exactly the Phase 7 test rows.
+- **Phase 8 record files:** ridge_ext 250, ridge_ext_pg 200, res 450 records (as planned), 0 duplicate keys; 11.8, 11.5 and 29.9 MiB; commits `5132f0b`, `5132f0b`, `b47d790`.
+- **Phase 7 record check** (`phase7_records_check --since 434c5e3 2a248fd 32e0c9d --all-files --sizes`): append-only; main file identical to its blob at 32e0c9d; 2500 records over all record files (including res), 0 duplicate keys.
+- **File sizes:** none over 95 MB; the largest is still the frozen Phase 7 main file (86.9 MB).
+- **Git diff:** `8935afb..` shows M only for `.gitignore` and `README.md`; `b27bad8..` shows M only for Phase 7 files (`configs/phase7.yaml`, `src/models/phase7.py`, `notebooks/phase7_runner.ipynb`, `src/evaluation/phase7_merge.py`, the Phase 7 reports and the Phase 7 main record file, all created in Phase 7).
+- **Tests:** `pytest tests`, 90 passed.
+
+### Deviations, new assumptions, things that look suspicious
+- **E-res's large response in sector 1** (+180 min: 7.25 % VWC median, about twice E's). It is monotone and reproduced exactly, but it has not been compared with the measured event response; worth a look before any use for irrigation decisions.
+- **The arms are post hoc.** They were proposed after the step 8.1 results were seen; their better purged numbers are exploratory and were not confirmed on seeds 47–51 (not planned).
+- **The extended Ridge grid is slightly worse in three cells** (inner-CV choice of a larger alpha). As pre-registered (P8-D18), it is still the reported baseline.
+- **The water download included a copy of the code dataset** (the session's working folder); I deleted that copy from `data/external/phase8_kaggle/res-water/`. It is gitignored and was never committed.
+- **Nothing in earlier results was changed or re-run.**
+
+### Open questions for the member
+1. **Main model under the purged framing:** keep E (ET-Eng-M) as the main model with the arms as an exploratory section, or promote one arm? Neither arm dominates E under both protocols (E wins every sector under the grouped CV; the arms win S1/S5 on the mean under the purge).
+2. **Confirmation:** should an arm get the seeds 47–51 confirmation before any paper claim (about 3 h of wall time per arm in two parallel Kaggle sessions, unpurged)?
+3. **Sector 1 water response of E-res:** compare with the measured event response before reporting the dose response?
+
+### Items to fix before any push (carried over)
+- `configs/audit.yaml` and `reports/tables/00_class_distribution_vs_paper.csv`: Fig. 5 sector 4 Excess/Saturation swapped (correct: Excess 5.0 %, Saturation 4.9 %).
+- The comparison document's §11 citation (P8-D15).
+
+### Next
+Stop here. Step 8.2 (paper material) only after approval. Nothing has been pushed.

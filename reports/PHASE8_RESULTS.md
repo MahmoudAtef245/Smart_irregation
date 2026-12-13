@@ -125,3 +125,123 @@ The rule: lower mean MAE **and** lower fold MAE in at least 20 of the 25 seed–
 - The honest claim is narrower than "the models beat simple baselines".
 - Under the stricter evaluation, a training-free 24-h moving average matches or beats every trained model in 3 of 4 estimable sectors.
 - The models' clear advantage holds against last-value persistence and linear models, and against the 24-h mean only under the standard grouped CV.
+
+---
+
+## Amendment a (extended Ridge grid) and step 8.1b (two exploratory arms), 2026-12-13
+
+**Framing (P8-D17, P8-D22).** The purged CV is the primary protocol; grouped-CV ("unpurged") numbers are shown next to it as standard but optimistic. Sector 3 appears under the grouped CV only (not estimable under the purge). This is a self-contained study of our own models; nothing here is compared with another study's results.
+
+**Sources.** `reports/tables/phase8_81b*.csv` and `phase8_81b.md`, built by `python -m src.evaluation.phase8_81b` from the record files `data/interim/phase8/{ridge_ext,ridge_ext_pg,res}/L0/tasks.jsonl`, the step 8.1 records and the Phase 7 records. Water check: `reports/tables/phase8_res_water_{identity,boxstats}.csv` (copied unchanged from the Kaggle output).
+
+**Names.** "Ridge-Base" / "Ridge-Eng" now mean the extended grid (P8-D18); the step 8.1 runs are "13-value grid". **E-res = arm R24** (residual over the 24-h mean, P8-D19); **E-RL = arm RL** (Δ over the last value, P8-D23). Both arms are **EXPLORATORY**: proposed after the step 8.1 results were seen. Neither replaces E (ET-Eng-M).
+
+### What ran
+| run | where | configurations | sectors | seeds | records | commit in records |
+|---|---|---|---|---|---|---|
+| ridge_ext | laptop | Ridge-Base, Ridge-Eng, alpha 10⁻³ … 10⁵ (17 values) | 1–5 | 42–46 | 250 | `5132f0b` |
+| ridge_ext_pg | laptop | same, purged outer and inner | 1, 2, 4, 5 | 42–46 | 200 | `5132f0b` |
+| res | Kaggle, 6 sessions | E-res-pg, E-RL-pg (purged); E-res, E-RL (unpurged) | 1, 2, 4, 5 / 1–5 | 42–46 | 200 + 250 | `b47d790` |
+| res_water | Kaggle | water check, E-res and E-RL, seed 42 (unpurged refits) | 1–5 | 42 | — | `b47d790` |
+
+- **Code** was committed before every run: `5132f0b` (extended grid), `b47d790` (both arms, analysis code and tests; before any 8.1b or extended-grid result was read).
+- **Arm RL reuses existing code:** the Phase 4 Δ target (`target: delta`), already inherited by `MonoETCandidate`. Only two configurations were added.
+- **Fold check:** every task had exactly the Phase 7 test rows; no task stopped.
+- **Kaggle wall time:** purged sessions 2.09 and 2.29 h; unpurged 2.48–2.91 h; water check 0.06 h.
+
+### Amendment a: Ridge, 13-value vs extended grid (`phase8_81b_ridge_grids.csv`)
+- **The extended grid changes almost nothing.** In 15 of 18 protocol × baseline × sector cells the mean MAE is identical, because the inner CV chose the same alpha in every task.
+- **Differences:** unpurged Ridge-Base S3 9.301 → 9.428 (2 of 25 tasks moved, both to 10⁵); purged Ridge-Eng S1 2.714 → 2.728 and S4 2.071 → 2.075 (1 of 25 tasks each). No task got a lower MAE with the extended grid.
+- **Edges:** the new upper edge 10⁵ was chosen in 2 tasks (unpurged Ridge-Base, S3). The lower edge 10⁻³ is unchanged (it is the same in both grids).
+- **The 13-value grid's upper-edge choices (10³) were not a binding limit for Ridge's accuracy**: given a wider range, the inner CV almost always picked the same value. The extended grid is the reported baseline (P8-D18), although in S3 it is slightly worse.
+
+### Step 8.1b: mean MAE (`phase8_81b_metrics.csv`; mean over seeds; SD in `phase8_81b.md`)
+**Purged (primary), seeds 42–46**
+
+| model | S1 | S2 | S4 | S5 | mean of 4 |
+|---|---|---|---|---|---|
+| E (ET-Eng-M) | 1.689 | **0.791** | 1.936 | 2.377 | 1.698 |
+| ENS | 2.013 | 0.810 | 1.988 | 2.026 | 1.709 |
+| **E-res (R24)** | **1.334** | 1.003 | 1.811 | 1.980 | **1.532** |
+| **E-RL (RL)** | 1.547 | 1.046 | 1.836 | **1.949** | 1.594 |
+| Persist-24h | 1.379 | 1.053 | **1.791** | 2.192 | 1.603 |
+| Persist-Last | 3.307 | 1.953 | 3.198 | 4.074 | 3.133 |
+| Ridge-Eng | 2.728 | 1.359 | 2.075 | 2.980 | 2.286 |
+
+**Unpurged (grouped CV, standard but optimistic), seeds 42–46**
+
+| model | S1 | S2 | S3 | S4 | S5 |
+|---|---|---|---|---|---|
+| E | 0.751 | 0.503 | **3.091** | 1.309 | 1.384 |
+| ENS | **0.718** | **0.492** | 3.138 | **1.225** | **1.225** |
+| E-res | 0.986 | 0.786 | 6.710 | 1.575 | 1.674 |
+| E-RL | 1.083 | 0.761 | 5.107 | 1.501 | 1.549 |
+| Persist-24h | 1.379 | 1.053 | 12.46 | 1.791 | 2.192 |
+| Persist-Last | 3.307 | 1.953 | 13.25 | 3.198 | 4.074 |
+| Ridge-Eng | 1.924 | 0.965 | 5.754 | 1.999 | 2.477 |
+
+"Mean of 4" is the unweighted mean of the four sector MAEs (computed from `phase8_81b_fold_metrics.csv`).
+
+### "Beats" (lower mean MAE AND better in ≥ 20 of 25 seed–fold pairs; `phase8_81b_beats.csv`)
+**Purged, sectors 1, 2, 4, 5**
+
+| model | vs Persist-Last | vs Persist-24h | vs Ridge-Eng | vs E | E beats it |
+|---|---|---|---|---|---|
+| E-res | 4/4 | **2/4** (S2 20/25, S5 22/25) | 4/4 | 1/4 (S1, 20/25) | 1/4 (S2, 24/25) |
+| E-RL | 4/4 | **1/4** (S5 21/25) | 4/4 | 1/4 (S5, 20/25) | 1/4 (S2, 25/25) |
+| E | 4/4 | 1/4 (S2) | 3/4 | — | — |
+| ENS | 4/4 | 1/4 (S2) | 2/4 | — | — |
+
+- **Near misses:** E-res vs Persist-24h in S1: lower mean MAE (1.334 vs 1.379) but better in only 19/25 pairs. In S4 no model beats Persist-24h; E-res is the closest (1.811 vs 1.791, 11/25).
+- **Arm vs arm:** purged, E-res beats E-RL in S1 (21/25) and E-RL beats E-res nowhere. Unpurged, E-RL beats E-res in S3 only (24/25); E-res beats E-RL nowhere.
+- **Persist-24h beats neither arm in any sector** (purged or unpurged).
+
+**Unpurged, all 5 sectors:** both arms beat Persist-Last, Persist-24h and Ridge-Base in 5/5 sectors and Ridge-Eng in 4/5 (not S3). **E beats both arms in 5/5 sectors; neither arm beats E anywhere.**
+
+### MAE rise under the purge (`phase8_81b_messages.csv`, message 1)
+| model | mean of S1, S2, S4, S5 | per-sector range |
+|---|---|---|
+| E | +72.1 % | +47.9 … +124.9 % |
+| ENS | +86.8 % | +62.3 … +180.4 % |
+| E-res | **+22.0 %** | +14.9 … +35.3 % |
+| E-RL | **+30.3 %** | +22.3 … +42.8 % |
+
+The arms lose much less accuracy under the purge than E. Reading (an interpretation, not a test): a model that only predicts the departure from a past reading relies less on training rows next to the test block, so it gains less from them in the grouped CV and loses less when they are removed. The purge also keeps only 72.9 % of the outer training rows on average [62.5, 82.5], so part of every rise is less training data.
+
+### Skill against Persist-Last (`phase8_81b_skill.csv`)
+| model | purged (S1, S2, S4, S5) | unpurged (S1–S5) |
+|---|---|---|
+| E | 0.39–0.60 | 0.59–0.77 |
+| E-res | 0.43–0.60 | 0.49–0.70 |
+| E-RL | 0.43–0.53 | 0.53–0.67 |
+| Persist-24h | 0.44–0.58 | 0.06–0.58 |
+
+### F1-macro (classes of the paper's Fig. 5; `phase8_81b_metrics.csv`)
+- **Purged:** E-res 0.932 / 0.819 / 0.528 / 0.945 (S1 / S2 / S4 / S5); E-RL 0.930 / 0.807 / 0.632 / 0.918; E 0.956 / 0.846 / 0.610 / 0.878; Persist-24h 0.894 / 0.845 / 0.596 / 0.943.
+- **Unpurged:** both arms have lower F1-macro than E in every sector (largest gaps: E-res S4 0.594 vs 0.824; E-res S3 0.532 vs 0.710).
+- The arms' MAE gains under the purge do not always carry over to the class labels: in S4, E-res has the lowest purged F1-macro of the tree models (0.528; Ridge-Base 0.436 is lower).
+
+### Water check (step 7.2 method; seed-42 unpurged refits; `phase8_81b_water.csv`)
+- **Every refit reproduced its record exactly** (50/50 tasks; max |refit − record| = 0).
+- **Neither arm ever predicts lower moisture when water is added** (share of negative responses 0 % in all 25 sector × amount cells of each arm). Zero responses: mean 9.5 % (E-res), 11.1 % (E-RL), 9.3 % (E).
+- **Median predicted rise, mean over the five sectors (% VWC):**
+
+| added water | E | E-res | E-RL |
+|---|---|---|---|
+| +10 min | 0.186 | 0.090 | 0.099 |
+| +30 min | 0.580 | 0.178 | 0.388 |
+| +60 min | 0.933 | 0.340 | 0.659 |
+| +120 min | 1.210 | 0.973 | 1.059 |
+| +180 min | 1.427 | 2.035 | 1.549 |
+
+- **Per sector at +180 min** (median, % VWC): E-res 7.25 / 0.56 / 1.58 / 0.19 / 0.60 (S1–S5); E-RL 4.87 / 0.56 / 1.21 / 0.34 / 0.76; E 3.43 / 1.05 / 1.13 / 0.30 / 1.22. **E-res's +180-min mean is driven by sector 1** (7.25 % VWC, about twice E's). On the five-sector mean, both arms respond less than E to +10, +30 and +60 min.
+- The purged arms (E-res-pg, E-RL-pg) were not refitted; their monotonicity is covered by the unit test (`tests/test_phase8_residual.py`), as pre-registered (P8-D19).
+- As for E: this response is learned from observational data and is not validated as causal.
+
+### Reading
+1. **Under the primary (purged) protocol, the arms improve on E in 3 of 4 sectors on the mean** (S1, S4, S5), and E-res has the lowest four-sector mean MAE of all models (1.532, vs 1.603 for Persist-24h and 1.698 for E). **Under the pre-registered "beats" rule the picture is weaker:** against Persist-24h, E-res wins 2 sectors (S2, S5), E-RL 1 (S5), E 1 (S2) and ENS 1 (S2). Against E, E-res wins S1 and E-RL wins S5, while E beats both arms in S2.
+2. **Under the grouped CV, E beats both arms in every sector**, by a wide margin in S3.
+3. **The choice between the arms and E therefore depends on the protocol.** Neither arm dominates E under both. The arms are much less sensitive to the purge (+22 % and +30 % vs +72 %).
+4. **No model beats Persist-24h in S1 or S4 under the purge.** E-res comes close in S1 (19/25 pairs) and in S4 is 0.02 % VWC behind.
+5. **Both arms pass the water check** (no negative responses), but their dose response differs from E's: smaller for short irrigations, and in sector 1 much larger for long ones.
+6. **These are exploratory results.** The arms were defined after the step 8.1 results were seen. Neither replaces E unless the member decides so (P8-D19, P8-D23).
