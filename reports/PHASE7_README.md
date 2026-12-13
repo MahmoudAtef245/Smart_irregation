@@ -102,3 +102,14 @@ python -m src.evaluation.phase7_review72
 ```
 python -m src.evaluation.phase7_ensemble74
 ```
+
+## Step 7.5 and purged CV (each step in its own record file, P7-D25)
+```
+python -m src.evaluation.phase7_merge --zip data/external/phase7_kaggle/s75/s75-*/phase7_s75_*.zip --store s75 --expect full:A,B,E --expect-seeds 47 48 49 50 51
+python -m src.evaluation.phase7_merge --zip data/external/phase7_kaggle/purge/pg-*/phase7_pg_*.zip --store purge
+python -m src.evaluation.phase7_records_check --since 434c5e3 2a248fd 32e0c9d --all-files --sizes
+python -m src.evaluation.phase7_confirm75 --stage s75
+python -m src.evaluation.phase7_confirm75 --stage purge
+```
+The 7.5 water check runs on Kaggle with `STAGE = "water"`, `CONFIGS = ['B', 'E']`, `SEEDS = [47]` and `RECORD_DIRS` = a records dataset holding the seed-47 B and E records as `L0/tasks.jsonl`. Its `phase7_water_*` files are copied to `reports/tables/phase7_75_water_{identity,boxstats}.csv` and `phase7_75_water_deltas.csv.gz` before `--stage s75`.
+The purge merge has no `--expect` because `full:` covers all five sectors and S3 is not run (P7-D26); the 300 tasks (3 configurations × sectors 1, 2, 4, 5 × seeds 42–46 × 5 folds) were checked one by one.

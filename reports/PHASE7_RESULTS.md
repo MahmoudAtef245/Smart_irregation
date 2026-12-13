@@ -224,3 +224,104 @@ ENS lowers MAE in 4 of 5 sectors; sector 3 is the exception. Its effect on F1 is
 **The candidate for step 7.5 is ENS.** Per P7-D24, B and E (the members) and A run on seeds 47–51.
 
 **Caveat:** the members were chosen on the same folds that are reported here (as D-41), so these ENS numbers are slightly optimistic. Seeds 47–51 test that.
+
+## Step 7.5: confirmation on fresh seeds 47–51 (2026-12-13)
+
+### What ran
+- **Kaggle:** 3 private sessions (code `8e2fbce`, unchanged since step 7.2): A + B, E sectors 1–3, E sectors 4–5; seeds 47–51, the same outer-fold code (5 folds, 3-day groups), 30 trials. All COMPLETE. 375 records, merged into their own record file `data/interim/phase7/s75/L0/tasks.jsonl` (P7-D25); every expected task present.
+- **ENS = 0.5 B + 0.5 E**, fixed weights, built from the recorded predictions as in step 7.4. R is not run on these seeds (P7-D24).
+- **Water check (P7-D27):** private session `farmguard-phase7-s75-water` (code `fb4ebef`) refitted B and E on seed 47: 50/50 refits reproduce their records exactly (max |Δ| = 0).
+- **Command:** `python -m src.evaluation.phase7_confirm75 --stage s75` (code and tests committed before any result, `a0b0b5e`). Tables: `phase7_75*.csv`, `phase7_75.md`.
+- Seeds 47–51 were never used for any choice.
+
+### Table 3 cells at the paper's precision (`phase7_75_win_tie_loss.csv`; 20 cells; unrounded "better" count beside)
+| config | seeds 42–46: W / T / L (better) | seeds 47–51: W / T / L (better) |
+|---|---|---|
+| A | 4 / 3 / 13 (6) | 4 / 2 / 14 (4) |
+| B | 13 / 3 / 4 (14) | 14 / 2 / 4 (14) |
+| E | 13 / 3 / 4 (15) | 13 / 3 / 4 (14) |
+| **ENS** | **14 / 3 / 3 (15)** | **14 / 2 / 4 (15)** |
+
+A = the paper's architecture tuned with our search space, not the authors' unpublished hyperparameters.
+
+### Do the cell outcomes hold? (`phase7_75_seed_sets.csv`)
+| config | same outcome under both seed sets | cells that change |
+|---|---|---|
+| A | 19/20 | S4 R² tie → loss |
+| B | 17/20 | S1 F1 tie → loss; S2 Accuracy tie → win; S3 F1 loss → tie |
+| E | 18/20 | S4 R² win → tie; S5 R² tie → win |
+| ENS | 19/20 | S5 F1 tie → loss (0.976 → 0.975; paper 0.98) |
+
+Every changed cell is a borderline one: a tie at 2 d.p. becomes a win or loss, or the reverse. No cell moves from a win to a loss.
+
+### Mean sector MAE (% VWC; mean over the 5 sectors of the per-sector seed means)
+| config | seeds 42–46 | seeds 47–51 |
+|---|---|---|
+| A | 2.1538 | 2.1180 |
+| B | 1.5259 | 1.5177 |
+| E | 1.4077 | 1.3829 |
+| ENS | 1.3596 | 1.3596 |
+
+The two ENS values agree only to four decimals (1.35956 vs 1.35962). The per-sector values differ: S1 0.718 → 0.754, S5 1.225 → 1.175. ENS is again lower than E in 4 of 5 sectors; sector 3 is again worse (3.099 vs 2.981).
+
+### Head-to-head against A (`phase7_75_vs_A.csv`)
+- On the mean, ENS and E are better than A in **20 of 20** cells, on both seed sets.
+- On seeds 47–51, per cell, ENS is better in 20–25 of the 25 seed–fold pairs, and E in 19–25.
+- The smallest margins are F1 and Accuracy in sectors 1 and 2: ENS − A ΔF1 = +0.021 (S1) and +0.066 (S2).
+- The largest margin is MAE in sector 3: ENS − A = −1.81 % VWC, E − A = −1.93, better in 25/25 pairs.
+
+### Water check (seed 47; `phase7_75_water_identity.csv`, `phase7_75_water_boxstats.csv`, `phase7_75_water_ens_e.csv`)
+- Refits are exact (50/50). Δ_ENS = 0.5 Δ_B + 0.5 Δ_E row by row.
+- The share of negative Δ is 0 % in all 25 sector × water-amount cells, for E and for ENS. **Passed.**
+- Median rise, mean over sectors, for 10 / 30 / 60 / 120 / 180 min:
+  - E: 0.14 / 0.45 / 0.89 / 1.22 / 1.65 % VWC;
+  - ENS: 0.20 / 0.46 / 0.75 / 0.96 / 1.33 % VWC.
+
+### Summary
+- The fresh seeds confirm the step 7.2–7.4 picture:
+  - ENS wins 14 Table 3 cells at 2 d.p. on both seed sets. E wins 13.
+  - Both beat A in every cell on the mean.
+  - The water check passes.
+- On seeds 47–51 the candidate rule of P7-D23 would make the same choice: ENS has lower mean MAE than E (1.3596 vs 1.3829), no more losses (4 vs 4), and passes the water check.
+- F1-macro still beats the paper only in sector 3.
+- This is a confirmation of the reported comparison, not a new final model.
+
+## Purged CV: A, B, E and ENS with a 143-row purge (2026-12-13; robustness only, never compared with the paper)
+
+### What ran
+- **Pre-registration:** `PHASE7_PLAN.md` §11 and the amendment in §12 (P7-D26), committed before the run (`a0b0b5e`). For every maximal run [a, b] of consecutive test positions, training positions a−143 … a−1 and b+1 … b+143 are dropped. The purge applies to the outer folds and also inside the inner tuning folds.
+- **Kaggle:** 3 private sessions, A-pg + B-pg, E-pg (2 sessions), seeds 42–46, sectors 1, 2, 4, 5, all COMPLETE.
+  - Code `fb4ebef`: P7-D28; the first attempt, on `a0b0b5e`, stopped at the file check before any task.
+  - 300 records in `data/interim/phase7/purge/L0/tasks.jsonl`: no task missing, none extra, none duplicated.
+- **Sector 3 is not estimable** (P7-D26): the purge leaves 0 training rows in 3 of 5 folds.
+- **Command:** `python -m src.evaluation.phase7_confirm75 --stage purge`. Tables: `phase7_purge*.csv`, `phase7_purge.md`. The unpurged columns are the step 7.2/7.4 records of the same four sectors and seeds.
+
+### Training rows kept (`phase7_purge_rows.csv`, outer folds)
+S1 65–76 % · S2 70–83 % · S4 70–78 % · S5 63–80 % · S3 0–11 % (not run).
+
+### Pre-registered reading (`phase7_purge_reading.csv`; sectors 1, 2, 4, 5; x beats A if the mean MAE is lower AND x is better in more than 8 of 16 cells)
+| comparison | mean MAE x | mean MAE A | cells x better | x beats A |
+|---|---|---|---|---|
+| ENS − A, purged | 1.709 | 2.353 | 16/16 | yes |
+| E − A, purged | 1.698 | 2.353 | 15/16 | yes |
+| ENS − A, unpurged | 0.915 | 1.397 | 16/16 | yes |
+| E − A, unpurged | 0.987 | 1.397 | 16/16 | yes |
+
+The one purged cell where E is not better than A is S2 F1 (0.846 vs 0.850).
+
+### How much every metric drops with the purge (`phase7_purge_change.csv`; seed-paired, mean over sectors 1, 2, 4, 5)
+| config | MAE unpurged → purged (range of rise over sectors) | F1-macro unpurged → purged | R² unpurged → purged | Accuracy unpurged → purged | RMSE unpurged → purged |
+|---|---|---|---|---|---|
+| A | 1.397 → 2.353 (+41 % … +130 %) | 0.855 → 0.795 | 0.960 → 0.908 | 0.908 → 0.853 | 2.52 → 4.11 |
+| B | 1.017 → 2.068 (+77 % … +211 %) | 0.917 → 0.817 | 0.979 → 0.915 | 0.949 → 0.884 | 1.88 → 3.73 |
+| E | 0.987 → 1.698 (+48 % … +125 %) | 0.919 → 0.823 | 0.975 → 0.944 | 0.952 → 0.894 | 1.91 → 3.26 |
+| ENS | 0.915 → 1.709 (+62 % … +180 %) | 0.922 → 0.822 | 0.980 → 0.940 | 0.953 → 0.891 | 1.75 → 3.24 |
+
+- Every metric gets worse in every sector. It gets worse in 5/5 seeds in all cells except three, which are 4/5: A S2 F1, A S2 Accuracy, B S2 F1.
+- The largest F1 drops are in sector 4: B −0.24, ENS −0.24, E −0.21, A −0.08. The largest MAE rises are in sector 1.
+
+### Reading
+- The ranking against A survives the purge: E and ENS still beat A under the pre-registered reading. The MAE gap to A is 0.64–0.66 % VWC purged, against 0.41–0.48 unpurged.
+- All unpurged numbers, including the paper comparison, are optimistic about how the models do on rows far from their training data. The relative rise of mean MAE is smallest for A, which has no lag features (+68 %), then E (+72 %), ENS (+87 %) and B (+103 %).
+- Under the purge, ENS's advantage over E vanishes: mean MAE 1.709 vs 1.698. ENS is better only in S5; E is better in S1, S2 and S4. This does not change the candidate, because the purged numbers are outside the decision rule (P7-D24), but it is reported.
+- These numbers stay out of the Table 3 comparison.

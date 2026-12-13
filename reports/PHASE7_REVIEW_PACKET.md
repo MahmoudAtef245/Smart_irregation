@@ -424,7 +424,96 @@ Stop here. Step 7.5 only after approval. Nothing has been pushed to GitHub.
 
 ---
 
+## Step 7.5 and purged CV — CHECKPOINT 7.5 (2026-12-13)
+
+### What was done
+- **Before any run (commit `a0b0b5e`):**
+  - P7-D25: storage. Each step has its own record file; the 82.9 MiB main file is frozen and unchanged; no Git LFS; nothing over 95 MB is committed.
+  - P7-D26 and `PHASE7_PLAN.md` §12: the purge applies inside the inner folds too; S3 is not estimable; the reading rule.
+  - P7-D27: 7.5 execution and the seed-47 water check.
+  - Code with tests: `strict_purge`, the `--store` merge, `phase7_store`, `records_check --all-files --sizes`, `phase7_confirm75`.
+- **7.5:** 3 private Kaggle sessions (code `8e2fbce`, unchanged): A, B, E on seeds 47–51, 375 tasks, all COMPLETE, in about 2.7 h. Merged with `--store s75`.
+- **Purged CV:**
+  - The first two sessions (code `a0b0b5e`) stopped after about 2 minutes, at the notebook's file check, before any task ran. Kaggle had decompressed the two `.csv.gz` tables inside the code zip.
+  - Fix: P7-D28, commit `fb4ebef`. The zip now leaves out `*.gz`; no other change.
+  - Re-run: 3 sessions (A-pg + B-pg, E-pg × 2), sectors 1, 2, 4, 5, seeds 42–46, 300 tasks, all COMPLETE. Merged with `--store purge`; the 300 expected tasks were checked one by one (0 missing, 0 extra, 0 duplicate).
+- **Water check:** `farmguard-phase7-s75-water` (code `fb4ebef`) refitted B and E on seed 47 from a private records dataset (the 50 seed-47 B and E records). 50/50 refits are exact; **passed**.
+- **Analyses:** `phase7_confirm75 --stage s75` and `--stage purge`. Write-up: `PHASE7_RESULTS.md`, step 7.5 and purged CV.
+- On branch `phase7-followup`; nothing pushed.
+
+### Output zips (`data/external/phase7_kaggle/s75/`, `.../purge/`, gitignored; SHA-256, each equal to the one printed in its Kaggle log)
+| zip | code | SHA-256 |
+|---|---|---|
+| phase7_s75_AB_20261213_044958.zip | 8e2fbce | a4a60a791cd287d87258a239075af9520a3adec2d0ebed27cee68ca502a0006b |
+| phase7_s75_E1_20261213_045408.zip | 8e2fbce | 266d02ee362d014219fa9bed6fa18ee4b0470fa40710df0fdc0a49b6b548b0f3 |
+| phase7_s75_E2_20261213_044943.zip | 8e2fbce | ac472532804796eb899890042a6b5d6fc6d9746e772f4c03d1a52eb75c317464 |
+| phase7_s75_water_20261213_050357.zip | fb4ebef | c9220f6de586e2040c3febc7117f81c8c00e9d98d09887695f9860ccffd3bf6d |
+| phase7_pg_AB_20261213_033312.zip | fb4ebef | 83ccadc1915e9ed4b84f365864de2b6b5f54d82e31c43c06a140654b1265b8ce |
+| phase7_pg_E1_20261213_025305.zip | fb4ebef | 97022ef4a345d89993080d83ad8a81a57a252c295c613470498451b137787b5a |
+| phase7_pg_E2_20261213_034824.zip | fb4ebef | 9edc180041b06b4b2bea9f7295bcff72e226c4b95c20ee90883d9327b462bef6 |
+
+- Code zip `farmguard_phase7_code_fb4ebeffb6.zip`: b66c8c0e516013ba3371abed6ea96464f04c9d5535bb0afa822ec006cd0f28a4, private dataset `farmguard-phase7-code-fb4ebef`.
+- Records bundle `water75_records.zip`: f4569f0c8632f0bc0d0e30682ab58fc3432c286f35597520f7919843a47fdbc4, private dataset `farmguard-phase7-water75-records`.
+
+### Commands
+See `PHASE7_README.md`, "Step 7.5 and purged CV".
+
+### Key results
+**Step 7.5, win / tie / loss against Table 3 at 2 d.p.** (unrounded "better" in brackets; A = the paper's architecture tuned with our search space, not the authors' unpublished hyperparameters):
+
+| config | seeds 42–46 | seeds 47–51 |
+|---|---|---|
+| A | 4/3/13 (6) | 4/2/14 (4) |
+| B | 13/3/4 (14) | 14/2/4 (14) |
+| E | 13/3/4 (15) | 13/3/4 (14) |
+| **ENS** | **14/3/3 (15)** | **14/2/4 (15)** |
+
+- **Cell outcomes the same on both seed sets:** ENS 19/20, E 18/20, B 17/20, A 19/20. Every change is a borderline cell (tie ↔ win or tie ↔ loss). ENS's one change is S5 F1, tie → loss (0.976 → 0.975; paper 0.98).
+- **Mean sector MAE on seeds 47–51:** ENS 1.3596, E 1.3829, B 1.5177, A 2.1180. ENS is lower than E in 4 of 5 sectors; S3 is again the exception.
+- **Head-to-head against A:** ENS and E are better than A in 20/20 cells on the mean on both seed sets. Per cell on seeds 47–51, ENS is better in 20–25 and E in 19–25 of the 25 seed–fold pairs.
+- **Water check (seed 47):** refits exact; 0 % negative Δ for E and ENS in every cell; **passed**.
+- On seeds 47–51 the P7-D23 rule would again choose ENS over E. No new final model is declared.
+
+**Purged CV** (sectors 1, 2, 4, 5; robustness only, never compared with the paper):
+
+| comparison | mean MAE x | mean MAE A | cells x better | x beats A (pre-registered) |
+|---|---|---|---|---|
+| ENS − A, purged | 1.709 | 2.353 | 16/16 | yes |
+| E − A, purged | 1.698 | 2.353 | 15/16 | yes |
+| ENS − A, unpurged | 0.915 | 1.397 | 16/16 | yes |
+| E − A, unpurged | 0.987 | 1.397 | 16/16 | yes |
+
+- **What the purge costs, mean MAE:** A +68 %, E +72 %, ENS +87 %, B +103 %.
+- **What the purge costs, F1-macro:** −0.06 (A) to −0.10 (B, E, ENS); the largest drop is S4, −0.21 to −0.24 for B, E and ENS.
+- Every metric gets worse in every sector, in 5/5 seeds in all but three cells (4/5).
+- Under the purge ENS no longer beats E (1.709 vs 1.698).
+
+### Checks
+- `phase7_records_check --since 434c5e3 2a248fd 32e0c9d --all-files --sizes`: record-level append-only; the main file is identical to its blob at 32e0c9d; main 1375 + s75 375 + purge 300 = 2050 records, 0 duplicate keys; all files ≤ 95 MB. The largest is still the frozen main file, 86.9 MB; the new record files are 24.1 and 22.3 MiB.
+- **Git diff check:**
+  - `8935afb..HEAD`: M only for `.gitignore` and `README.md` (both from `b27bad8`).
+  - `b27bad8..HEAD`: M only for Phase 7 files.
+- **Tests:** `pytest tests`: 69 passed (the existing tests unchanged).
+- **File sizes before the commit:** 5624 files checked (HEAD tree + 696 staged), none over 95 MB.
+
+### Deviations, new assumptions, things that look suspicious
+- P7-D28: the code zip leaves out `*.gz`, after the first purge sessions stopped at the file check. No task ran on the failed attempt. The 7.5 sessions were not affected.
+- The purge merge has no `--expect` (`full:` would demand S3); the 300 tasks were checked against the expected list instead.
+- The `phase7_75_water_*` tables are renamed copies of the water session's `phase7_water_*` files; no content changed.
+- ENS's mean sector MAE is 1.3596 on both seed sets. This was checked: 1.35956 vs 1.35962, and the per-sector values differ (S1 0.718 vs 0.754, S5 1.225 vs 1.175). It is a coincidence at four decimals.
+- Nothing looks too good. The fresh seeds give the same picture, slightly noisier, and the purge lowers every metric, as expected.
+
+### Open questions for the reviewer
+- ENS loses its edge over E under the purge (and in S3 on both seed sets). Is the 4-sector, unpurged advantage enough for you to keep ENS as the Phase 7 candidate in the write-up, or should E and ENS be presented side by side?
+- Phase 7 has now run every pre-registered step. Close Phase 7 with a summary section (no new runs), or is there a further step you want?
+
+### Next
+Stop here. Nothing has been pushed to GitHub.
+
+---
+
 ## Items to fix only when the member approves a push ("push approved")
 - `README.md` (changed by `b27bad8`, already on the `smart` remote) says `data/interim/` is "not in git", but the Phase 7 records under `data/interim/phase7/` are force-added. Fix the sentence then; not now (P7-D21, add-only rule).
 - Fig. 5, Sector 4 (P7-D22): `configs/audit.yaml` (`paper_fig5_class_pct`, S4) and `reports/tables/00_class_distribution_vs_paper.csv` (row "4, paper Fig. 5") swap Excess and Saturation. Correct values: Excess 5.0 %, Saturation 4.9 %. The comparison document `01_Original_Paper_vs_Our_Best_Findings` (Table 9) is correct and needs no change. These are pre-Phase 7 files, so they are left as they are until you approve the fix.
 - `data/interim/phase7/L0/tasks.jsonl` is 82.9 MiB (over GitHub's 50 MB warning) and will pass the 100 MB hard limit after step 7.5 and the purge. Decide how to store it before any push (item 8, 2026-12-13); nothing changed now.
+  - Decided 2026-12-13 (P7-D25): the file stays frozen as it is (86.9 MB, under the 100 MB limit, over the 50 MB warning). Steps 7.5 and the purge are in their own record files (24.1 and 22.3 MiB). Every commit is checked for files over 95 MB.

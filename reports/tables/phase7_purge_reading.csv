@@ -1,0 +1,5 @@
+x,y,sectors,mean MAE x,mean MAE y,cells x better,x beats y (pre-registered reading),protocol
+ENS-pg,A-pg,"1,2,4,5",1.7092767495120138,2.3530085794791806,16/16,True,purged
+ENS,A,"1,2,4,5",0.9150234769724874,1.3966735084188464,16/16,True,L0
+E-pg,A-pg,"1,2,4,5",1.6984174224708057,2.3530085794791806,15/16,True,purged
+E,A,"1,2,4,5",0.9868355032104847,1.3966735084188464,16/16,True,L0
