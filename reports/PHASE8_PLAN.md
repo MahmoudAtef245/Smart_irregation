@@ -1,0 +1,177 @@
+# Phase 8 plan: simple baselines, then paper-ready material
+
+**Status:** pre-registered at step 8.0 (2026-12-13), before anything in Phase 8 is computed. Branch `phase7-followup`; nothing is pushed.
+
+**Rules carried over from Phase 7:**
+- Add-only for every file that existed before Phase 7 (start commit `8935afb`) and for the two files changed by `b27bad8`.
+- Reuse existing code by importing it.
+- New records go in their own record files. No file over 95 MB in any commit.
+- At the end of every step: record check, git diff check, file-size check and the full test suite. Then stop and wait for approval.
+
+**Naming:** every new file and folder carries `phase8`. Where the member named a location that already exists, the new files go there with a `phase8` prefix (P8-D01).
+
+## 1. Decisions fixed now (P8-D…)
+
+| ID | Decision | Alternative not taken |
+|---|---|---|
+| P8-D01 | **Locations.** `reports/paper/` and `reports/paper/figures/` already exist from P-09 (18 tracked files, e.g. `fig4_dataset_soil_moisture.pdf`, `METHODS_AND_RESULTS.md`). They stay untouched. Phase 8 paper files go into the same folders with a `phase8_` prefix: `reports/paper/phase8_*.csv/.md`, `reports/paper/figures/phase8_*.pdf/.png`, `reports/paper/PHASE8_PAPER_NUMBERS.md`, `reports/paper/figures/phase8_captions.md`. The prefix is not a figure number; the rest of each file name is descriptive. | A new folder `reports/paper/phase8/` (also allowed; the prefix keeps the member's named folders) |
+| P8-D02 | **Same outer test folds.** Every baseline uses `phase4.outer_folds(cfg, data, seed, purge=False)` with `configs/phase7.yaml`: 5 folds, 3-day groups, stratified on the target classes, the seed as `random_state`. The folds do not depend on the feature set. For every (sector, seed, fold) the baseline's test rows must equal the `te` of the matching Phase 7 record, or the run stops. | — |
+| P8-D03 | **Persist-Last:** ŷ(t) = `soil_moisture` of row t in the published file. It is never missing in the five files; if it were, the run stops (no imputation). | — |
+| P8-D04 | **Persist-24h:** ŷ(t) = the existing feature `sm_mean_24h` (`src/features/engineered.py`, the Phase 4 F1 cache). It is the mean of the soil-moisture readings in the 144 ten-minute slots of the regular time grid ending at t, row t included, with at least 3 readings (`min_readings_24h`). Note: the member's wording "previous 144 rows" is read as this existing feature, which includes row t. Where `sm_mean_24h` is missing (for example 39 of 9531 rows in sector 1), the prediction falls back to `soil_moisture(t)`. The number of fallback rows is reported per sector. | Exclude those rows (would change the test set); recompute a window ending at t − 1 (not the existing feature) |
+| P8-D05 | **Ridge-Base (F0) and Ridge-Eng (F1 = F0 + engineered; `configs/features.yaml`).** A new wrapper, a scikit-learn `Pipeline`: `SimpleImputer(strategy="median")` → `StandardScaler()` → `Ridge(alpha, fit_intercept=True)`. Fitted on the training rows only, and on the inner training rows inside tuning. Inputs are the raw columns (`Xraw`, no forward fill). `quarter` and `day_period` stay integer codes, as for every other model, so they are standardised like any input. A column that is entirely missing in a training fold is dropped by the imputer (scikit-learn default); this is reported if it happens. | One-hot encoding of `quarter` and `day_period` (open question 1) |
+| P8-D06 | **Ridge tuning.** Exhaustive grid alpha ∈ {10^−3, 10^−2.5, …, 10^3} (13 values). Inner CV = `phase4.inner_folds` (grouped, stratified, 3 folds, the outer seed). The objective is the mean inner MAE, as for every model. Ties go to the larger alpha. The inner MAE of every alpha is stored in the record. | Optuna with 30 trials (unnecessary for one parameter) |
+| P8-D07 | **Purged Ridge (Ridge-Base-pg, Ridge-Eng-pg).** Same purge as PHASE7_PLAN §11–12: `phase7.strict_purge` with 143 rows on the outer training rows and inside every inner training fold. Sectors 1, 2, 4, 5 only; sector 3 is not estimable (P7-D26). | — |
+| P8-D08 | **Where the baselines are evaluated.** <br>• Persist-Last and Persist-24h: seeds 42–46 and 47–51, all five sectors. They have no training step, so the purge does not change them. Their seeds 42–46 numbers are also the persistence numbers of the purged comparison (sectors 1, 2, 4, 5). <br>• Ridge-Base and Ridge-Eng: seeds 42–46, unpurged (all five sectors) and purged (sectors 1, 2, 4, 5). | — |
+| P8-D09 | **Platform.** The baselines run on the laptop. They have no XGBoost and no randomness beyond the folds. Phase 7 models come from Kaggle records; comparisons use recorded predictions, so the platform only matters through those records (P7-D17 concerns XGBoost refits only). | Kaggle (not needed: estimated < 10 min in total) |
+| P8-D10 | **Record files.** One file per run type, in the Phase 7 record format (key, sector, seed, fold, `te`, `p`, every metric, parameters, inner scores, environment, commit): `data/interim/phase8/persist/L0/tasks.jsonl` (500 records), `data/interim/phase8/ridge/L0/tasks.jsonl` (250), `data/interim/phase8/ridge_pg/L0/tasks.jsonl` (200). Each is expected well under 50 MB. They are force-added like the Phase 7 records, and the file-size check runs before every commit. | One file for all (larger, mixes protocols) |
+| P8-D11 | **Metrics.** The record metric code `regression_and_class_metrics` (MAE, RMSE, R², F1-macro, accuracy, maximum absolute error, bias) per outer fold. Then the mean over folds per seed, then the mean ± SD over seeds per sector. This is the primary aggregation of Phase 7 (fold mean); the F1-macro definition does not change. | — |
+| P8-D12 | **ENS everywhere** = 0.5 B + 0.5 E (fixed weights), recomputed from the member records with the record metric code (`phase7_confirm75.fold_rows`). ENS-pg = 0.5 B-pg + 0.5 E-pg. | — |
+
+## 2. Step 8.1: baselines (laptop, < 10 min estimated)
+
+### Runs
+| run | configurations | sectors | seeds | protocol | records |
+|---|---|---|---|---|---|
+| persist | Persist-Last, Persist-24h | 1–5 | 42–46 and 47–51 | no training (identical under purge) | 2 × 5 × 10 × 5 = 500 |
+| ridge | Ridge-Base, Ridge-Eng | 1–5 | 42–46 | unpurged | 2 × 5 × 5 × 5 = 250 |
+| ridge_pg | Ridge-Base-pg, Ridge-Eng-pg | 1, 2, 4, 5 | 42–46 | purged, outer and inner (§11–12) | 2 × 4 × 5 × 5 = 200 |
+
+The code and tests are committed before any run. Tests:
+- the baseline test folds equal the Phase 7 record `te`;
+- persistence uses row t only;
+- the imputer and scaler are fitted on the training rows only (a test-row change must not change the fit);
+- the purge is applied to the outer and the inner folds;
+- the alpha grid and the tie rule.
+
+### Decision rule (pre-registered)
+- **"Beats":** a model beats a baseline in a sector if both hold:
+  1. its mean MAE, the mean over seeds of the fold-mean MAE, is lower than the baseline's; and
+  2. its fold MAE is lower in **at least 20 of the 25 seed–fold pairs** (same seed and fold = the same test rows; a tie counts as not lower).
+- **Unpurged** (seeds 42–46, sectors 1–5): A, B, C, D, E, F and ENS against each of Persist-Last, Persist-24h, Ridge-Base, Ridge-Eng.
+- **Purged** (seeds 42–46, sectors 1, 2, 4, 5): A-pg, B-pg, E-pg and ENS-pg against Persist-Last and Persist-24h (unchanged numbers) and against Ridge-Base-pg and Ridge-Eng-pg.
+- **Secondary, labelled "confirmation"** (seeds 47–51, sectors 1–5): A, B, E and ENS against Persist-Last and Persist-24h. This is reported and does not change any result above.
+- **No exclusion:** every sector is reported. A sector where E or ENS does not beat a baseline is reported as such.
+
+### Outputs (`reports/tables/phase8_*.csv` + `.md`)
+- `phase8_baselines_metrics`: every metric of every baseline per sector, mean ± SD over seeds, for each seed set and protocol. It also gives the Persist-24h fallback count per sector.
+- `phase8_skill`: MAE skill against Persist-Last, `skill = 1 − MAE_model / MAE_Persist-Last` (sector means over seeds), per sector.
+  - Unpurged: all models and the other baselines.
+  - Purged: A-pg, B-pg, E-pg, ENS-pg, Ridge-*-pg; sectors 1, 2, 4, 5.
+- `phase8_beats`: the pairwise table, model × baseline × sector, with both conditions shown (mean MAE of each; k of 25), unpurged, purged and confirmation.
+- `phase8_ridge_alpha`: the chosen alpha per task (distribution per sector), and any imputer-dropped column.
+- `phase8_persist_check`: Persist-Last on seeds 42–46 against the Track R persistence numbers of Phase 4 (`REPORT.md` §11), as a consistency check only. If they differ, the reason is reported and nothing is changed.
+- `phase8_clocktime_summary.md`: from existing records only, the earlier Track M experiment, with its numbers copied from their source tables (no new run).
+  - It used the true clock-time 24-h target and the chronological option-C split; the winner was not distinguishable from persistence.
+  - **Note:** this experiment is reported in `REPORT.md` **§6** (verdict and results; §7 water response). `REPORT.md` §11 is the Track R Phase 4 study. The member's message cites §11; the summary uses §6 and names its sources, and the limitations entry says so.
+- `reports/PHASE8_RESULTS.md`, `reports/PHASE8_REVIEW_PACKET.md`, `reports/PHASE8_README.md` (commands).
+
+**STOP after 8.1.** Paper material is made only after the member approves 8.1, because the baseline results decide how the results are framed.
+
+## 3. Step 8.2: paper-ready material (only after approval of 8.1)
+
+### Scope
+- The paper is a self-contained study: one public dataset, several algorithms, feature sets, a physical constraint (monotone in water), F1-oriented strategies, an ensemble, simple baselines, and two evaluation protocols (grouped CV and purged grouped CV).
+- **Left out of every paper file:**
+  - the published Table 3 values of Adamo et al. and every win / tie / loss count against them;
+  - every figure from that paper and anything derived from one;
+  - any statement about differences between that paper's data and the published files;
+  - the reproduction configuration R (it exists only for the comparison with the paper).
+- **Kept as citations only:**
+  - the dataset (Mendeley Data, DOI 10.17632/c837v6p8ph, CC BY 4.0) as the data source;
+  - the dataset paper, as the source of the target definition and the class thresholds.
+- **Main model:** ET-Eng-M (E), with ENS next to it in every table (P7-D29, post hoc). Wherever ENS appears, the label says it was the candidate selected by the pre-registered rule.
+
+### Names (used in every table and figure; mapping table in the evidence map)
+| paper name | Phase 7/8 ID | description |
+|---|---|---|
+| XGB-Base-M | A | monotone XGBoost, base inputs (F0) |
+| XGB-Eng-M | B | monotone XGBoost, base + engineered inputs (F1) |
+| ET-Base | C | Extra Trees, F0 |
+| ET-Eng | D (= D-rt, identical in 125/125 tasks) | Extra Trees, F1 |
+| ET-Eng-M | E | monotone Extra Trees, F1 |
+| XGB-Eng | F | XGBoost, F1 |
+| ENS (ET-Eng-M + XGB-Eng-M) | ENS | 0.5 B + 0.5 E |
+| ET-Eng-W | D-w | ET-Eng with class weights |
+| ET-Eng-M-W | E-w | ET-Eng-M with class weights |
+| ET-Eng-F1sel | D-f1sel | ET-Eng, F1-aware trial choice |
+| ET-Eng-M-F1sel | E-f1sel | ET-Eng-M, F1-aware trial choice |
+| Persist-Last, Persist-24h, Ridge-Base, Ridge-Eng | Phase 8 | baselines |
+
+Purged results carry the suffix "(purged)", e.g. "ET-Eng-M (purged)".
+
+### Tables (`reports/paper/phase8_*.csv` + `.md`)
+1. **Dataset:** per sector, rows, period, crop and soil (from the dataset's README and data dictionary, cited), and the class shares of the target (thresholds from the dataset paper).
+2. **Experimental design:** every configuration, with algorithm, features, constraint, weights and selection rule.
+3. **Main results:** per sector and metric (mean ± SD), seeds 42–46, every configuration and baseline.
+4. **Confirmation on seeds 47–51:** XGB-Base-M, XGB-Eng-M, ET-Eng-M, ENS, Persist-Last, Persist-24h.
+5. **Ablation:** the feature effect and the algorithm effect (and the constraint effect) per sector and metric, from the seed-paired differences (`phase7_ablation_decomposition.csv` and its per-sector source).
+6. **Water response:** the share of test rows in which more water lowers the prediction, per configuration, sector and added amount. The source is the existing Kaggle refits (seed 42; seed 47 for the 7.5 set).
+   - Persistence has no water input, so the response is zero by construction; it is marked "no water input", not "pass".
+   - Ridge models: the response is the sign of the fitted coefficient on `water_vol_to_24h`. It is measured by refitting the seed-42 Ridge models on the laptop (deterministic). The refits must reproduce the recorded predictions; then the same water amounts are applied (10–180 min × 1.1 L/min).
+7. **Purged vs unpurged:** every configuration that has both (XGB-Base-M, XGB-Eng-M, ET-Eng-M, ENS, Ridge-Base, Ridge-Eng), sectors 1, 2, 4, 5.
+8. **Per-class F1** for ET-Eng-M and ENS, with the class counts per fold and the rare-class explanation (no training rows of that class in the folds that test it; from `phase7_3a_rare_class_training.csv`, recomputed for ENS from records).
+9. **Baselines:** skill scores and the pairwise "beats" table from 8.1.
+
+### Figures (`reports/paper/figures/phase8_*.pdf` and `.png` at 300 dpi)
+- **Format:**
+  - readable at single-column width (about 89 mm, fonts ≥ 7 pt);
+  - one fixed colour per configuration in every figure, from the Okabe–Ito colour-blind-safe palette (the mapping is in the captions file);
+  - error bars are the SD over seeds;
+  - no figure numbers inside images or in file names.
+- **Captions:** one per figure in `reports/paper/figures/phase8_captions.md`.
+
+1. Soil moisture over time per sector (published files; data overview).
+2. MAE and R² per configuration and sector, with the baselines marked.
+3. Feature effect vs algorithm effect.
+4. Predicted change in soil moisture vs added irrigation, constrained vs unconstrained models (existing seed-42 water deltas).
+5. Predicted vs observed for ET-Eng-M, out of fold: seed 42, where every row is predicted exactly once; one panel per sector.
+6. Global SHAP importance for ET-Eng-M.
+   - Refit the seed-42 outer-fold models on the laptop from the recorded hyperparameters. Extra Trees reproduces across platforms (P7-D17); a refit is accepted only if its test predictions equal the record (max |Δ| ≤ 1e-9).
+   - `shap.TreeExplainer` on up to 500 test rows per fold, sampled with seed 42; mean |SHAP| per feature, averaged over folds, per sector and overall.
+   - The time is estimated first; the member is warned if it exceeds 30 minutes.
+7. Purged vs unpurged MAE per configuration and sector.
+8. Per-class F1 and confusion matrices for ET-Eng-M (pooled over the outer folds of seeds 42–46, row-normalised, with counts).
+
+### Numbers and methods file: `reports/paper/PHASE8_PAPER_NUMBERS.md`
+- **Evidence map:** every number the paper uses, with its source file and row, plus the name-mapping table above.
+- **Methods:**
+  - library versions (`requirements.txt` and the Kaggle environment record);
+  - search spaces (`src/models/zoo.py`);
+  - 30 Optuna TPE trials;
+  - 5 outer folds (3-day groups, stratified) and 3 inner folds;
+  - seeds 42–46 and 47–51;
+  - target `target_mean_24h` (mean of rows t … t+143 of the published file);
+  - the five classes and their thresholds;
+  - F1-macro (classes present in the true or predicted labels; fold mean, then seed mean);
+  - the purge (143 rows each side, outer and inner);
+  - the water-response test.
+- **Limitations:**
+  - cross-validation estimates only (no held-out test set in this protocol);
+  - the purged numbers;
+  - sector 3 not estimable under the purge;
+  - rare classes with no training rows in the folds that test them;
+  - the clock-time target with the chronological split, where the models were not distinguishable from persistence (`REPORT.md` §6);
+  - the irrigation-decision layer is not built;
+  - the F1-macro definition choices (macro over present classes; fold mean vs pooled, P7-D09).
+
+**STOP after 8.2.**
+
+## 4. New files (all add-only; nothing existing is edited except Phase 7/8 files)
+| step | file | content |
+|---|---|---|
+| 8.0 | `reports/PHASE8_PLAN.md` | this plan |
+| 8.0 | `src/evaluation/phase7_close.py`, `reports/tables/phase7_close_e_ens.csv/.md` | Phase 7 closing table (Phase 7 files) |
+| 8.1 | `configs/phase8.yaml` | grids, seeds, record paths, baseline names (no magic numbers in code) |
+| 8.1 | `src/models/phase8_baselines.py` | persistence, the Ridge wrapper, the runner, the record writer |
+| 8.1 | `src/evaluation/phase8_baselines.py` | 8.1 tables (metrics, skill, beats, alpha, persistence check, clock-time summary) |
+| 8.1 | `tests/test_phase8_baselines.py` | the tests listed in §2 |
+| 8.1 | `data/interim/phase8/{persist,ridge,ridge_pg}/L0/tasks.jsonl` (+ `pred/*.npz` if written) | records |
+| 8.1 | `reports/tables/phase8_*.csv/.md` | 8.1 tables |
+| 8.1 | `reports/PHASE8_RESULTS.md`, `reports/PHASE8_REVIEW_PACKET.md`, `reports/PHASE8_README.md`, `reports/PHASE8_DECISIONS.md` (if a new decision is needed) | write-up and commands |
+| 8.2 | `src/evaluation/phase8_paper.py`, `src/viz/phase8_figures.py`, `tests/test_phase8_paper.py` | paper tables and figures |
+| 8.2 | `reports/paper/phase8_*.csv/.md`, `reports/paper/figures/phase8_*.pdf/.png`, `reports/paper/figures/phase8_captions.md`, `reports/paper/PHASE8_PAPER_NUMBERS.md` | paper material |
+
+## 5. Open questions for the member (answers change 8.1 only if given before it runs)
+1. **Ridge categorical inputs:** keep `quarter` and `day_period` as standardised integer codes (P8-D05, as specified), or one-hot encode them (fixed category lists, no leakage)?
+2. **The clock-time summary** cites `REPORT.md` §6, not §11 (see §2). Confirm.
+3. **The file locations** of P8-D01 (`phase8_` prefix inside the existing `reports/paper/` folders). Confirm.

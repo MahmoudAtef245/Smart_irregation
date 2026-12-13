@@ -325,3 +325,68 @@ The one purged cell where E is not better than A is S2 F1 (0.846 vs 0.850).
 - All unpurged numbers, including the paper comparison, are optimistic about how the models do on rows far from their training data. The relative rise of mean MAE is smallest for A, which has no lag features (+68 %), then E (+72 %), ENS (+87 %) and B (+103 %).
 - Under the purge, ENS's advantage over E vanishes: mean MAE 1.709 vs 1.698. ENS is better only in S5; E is better in S1, S2 and S4. This does not change the candidate, because the purged numbers are outside the decision rule (P7-D24), but it is reported.
 - These numbers stay out of the Table 3 comparison.
+
+## Phase 7 closing summary (2026-12-13; no new runs)
+
+### What each step found, in plain language
+- **7.0, plan.** The follow-up was planned and approved before any run (`PHASE7_PLAN.md`; P7-D01 … P7-D09). The aim was to beat more cells of the paper's Table 3 under its own protocol (Track R, grouped 5-fold CV), and to explain where it is not beaten.
+- **7.1, environment and gate.** The heavy runs moved to Kaggle. Extra Trees reproduces the laptop results almost exactly. XGBoost does not reproduce between Windows and Linux. Every Phase 7 comparison therefore stays within Kaggle (P7-D17).
+- **7.2, ablation of six configurations A–F.**
+  - The engineered past-only features (F1) are the largest and most consistent gain.
+  - Extra Trees beats XGBoost on average, mostly in sector 3.
+  - Making the model monotone in the planned water costs almost no accuracy. The unconstrained models predict *drier* soil after more water in 6–54 % of the test rows; the monotone models never do.
+  - E (monotone Extra Trees on F1) beats the most Table 3 cells.
+- **7.3, why F1-macro lags.** Neither class weights nor an F1-aware choice of the tuning trial closes the F1 gap. In sectors 3 and 4, whole classes have no training rows in the folds that test them. The gap is a data problem, not a tuning problem.
+- **7.4, ensemble.** ENS = 0.5 B + 0.5 E had lower mean MAE than E and one fewer Table 3 loss, and it passed the water check. By the pre-registered rule (P7-D23) it became the candidate.
+- **7.5, fresh seeds 47–51.**
+  - The picture holds: ENS 14 wins / 2 ties / 4 losses, E 13 / 3 / 4.
+  - Both are better than A in 20 of 20 cells on the mean. Both pass the water check.
+  - Every cell whose outcome changed was a borderline one.
+- **Purged CV** (143 rows removed on both sides of every test block, outer and inner folds; sectors 1, 2, 4, 5).
+  - Every metric of every model gets worse: mean MAE rises 68 % (A) to 103 % (B), and F1-macro falls by up to 0.24 in sector 4.
+  - E and ENS still beat A.
+  - ENS's advantage over E disappears (1.709 vs 1.698).
+  - Sector 3 cannot be evaluated under the purge.
+  - The unpurged numbers, and with them the Table 3 comparison, are therefore optimistic.
+
+### E and ENS side by side (`phase7_close_e_ens.csv`, `phase7_close_e_ens.md`; `python -m src.evaluation.phase7_close`)
+Mean MAE over sectors (% VWC):
+
+| evaluation | sectors | E | ENS |
+|---|---|---|---|
+| seeds 42–46, unpurged | 1–5 | 1.408 | 1.360 |
+| seeds 47–51, unpurged | 1–5 | 1.383 | 1.360 |
+| seeds 42–46, purged | 1, 2, 4, 5 | **1.698** | 1.709 |
+
+Per sector, MAE (% VWC) and F1-macro, mean over seeds (SD in the table file):
+
+| sector | MAE E / ENS, 42–46 | MAE E / ENS, 47–51 | MAE E / ENS, purged | F1 E / ENS, 42–46 | F1 E / ENS, 47–51 | F1 E / ENS, purged |
+|---|---|---|---|---|---|---|
+| 1 | 0.751 / 0.718 | 0.839 / 0.754 | 1.689 / 2.013 | 0.961 / 0.963 | 0.961 / 0.963 | 0.956 / 0.930 |
+| 2 | 0.503 / 0.492 | 0.521 / 0.520 | 0.791 / 0.810 | 0.922 / 0.925 | 0.916 / 0.928 | 0.846 / 0.864 |
+| 3 | 3.091 / 3.138 | 2.981 / 3.099 | not estimable | 0.710 / 0.695 | 0.726 / 0.709 | not estimable |
+| 4 | 1.309 / 1.225 | 1.321 / 1.251 | 1.936 / 1.988 | 0.824 / 0.824 | 0.821 / 0.823 | 0.610 / 0.588 |
+| 5 | 1.384 / 1.225 | 1.253 / 1.175 | 2.377 / 2.026 | 0.970 / 0.976 | 0.973 / 0.975 | 0.878 / 0.906 |
+
+- **Unpurged:** ENS has the lower MAE in 4 of 5 sectors on both seed sets; sector 3 is the exception.
+- **Purged:** E has the lower MAE in sectors 1, 2 and 4, and ENS in sector 5.
+- F1 differences between the two are small everywhere except under the purge in sectors 1 and 5.
+
+### Recommendation — POST HOC (P7-D29; made after the step 7.5 and purged-CV results)
+- **ENS stays the candidate** selected by the pre-registered rule (P7-D23). That record is unchanged.
+- **Post hoc:**
+  - under the purged CV, ENS loses its edge over E (1.709 vs 1.698);
+  - B, ENS's XGBoost member, degrades the most (+103 % MAE);
+  - E is a single model, monotone on water, and equal or better under the more honest evaluation.
+  - **E is therefore the recommended model for deployment and the main model of the paper material, with ENS reported next to it in every table.**
+- This is not a new final model. The final choice stays with the member and the supervisor.
+
+### Open items before any push (nothing done; needs "push approved")
+- **README inaccuracy:** `README.md` (changed by `b27bad8`) says `data/interim/` is "not in git". The Phase 7 records under `data/interim/phase7/` are force-added.
+- **Fig. 5, sector 4 (P7-D22):** `configs/audit.yaml` and `reports/tables/00_class_distribution_vs_paper.csv` swap Excess and Saturation. These are pre-Phase 7 files, left as they are.
+- **File sizes:**
+  - Phase 7 files in `HEAD`: 2174 files, 180.0 MiB.
+  - One file is over GitHub's 50 MB warning: `data/interim/phase7/L0/tasks.jsonl`, 86.9 MB. It is under the 100 MB limit and frozen (P7-D25).
+  - The step 7.5 and purge record files are 24.1 and 22.3 MiB.
+  - Each version of a file stays in history. The main file was committed in three versions (0.6, 50.1 and 86.9 MB), all under 100 MB; no blob in the history is over 100 MB (`git rev-list --objects --all`).
+- **Dataset licence:** check before any push to a public remote (R-34). The dataset is CC BY 4.0 (Mendeley Data, DOI 10.17632/c837v6p8ph).

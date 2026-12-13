@@ -113,3 +113,8 @@ python -m src.evaluation.phase7_confirm75 --stage purge
 ```
 The 7.5 water check runs on Kaggle with `STAGE = "water"`, `CONFIGS = ['B', 'E']`, `SEEDS = [47]` and `RECORD_DIRS` = a records dataset holding the seed-47 B and E records as `L0/tasks.jsonl`. Its `phase7_water_*` files are copied to `reports/tables/phase7_75_water_{identity,boxstats}.csv` and `phase7_75_water_deltas.csv.gz` before `--stage s75`.
 The purge merge has no `--expect` because `full:` covers all five sectors and S3 is not run (P7-D26); the 300 tasks (3 configurations × sectors 1, 2, 4, 5 × seeds 42–46 × 5 folds) were checked one by one.
+
+## Phase 7 closing table (step 8.0; recorded predictions only)
+```
+python -m src.evaluation.phase7_close
+```

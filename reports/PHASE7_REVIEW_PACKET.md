@@ -512,6 +512,26 @@ Stop here. Nothing has been pushed to GitHub.
 
 ---
 
+## Phase 7 closed — step 8.0 (2026-12-13; no runs)
+
+### What was done
+- **P7-D29 (POST HOC, member's decision after checkpoint 7.5):** E is the recommended model for deployment and the main model of the paper material, with ENS reported next to it in every table. ENS stays the candidate selected by the pre-registered rule P7-D23, and that record is unchanged. The final choice stays with the member and the supervisor.
+- **Closing table**, from recorded predictions only: `src/evaluation/phase7_close.py` → `phase7_close_e_ens.csv` / `.md`. It shows E and ENS side by side on seeds 42–46, seeds 47–51 and the purged CV.
+- **Closing summary** in `PHASE7_RESULTS.md` ("Phase 7 closing summary"): the outcome of every step, the side-by-side table, the post-hoc recommendation, and the open items before any push.
+- **Phase 8 pre-registered** in `reports/PHASE8_PLAN.md` before anything is computed: steps 8.1 and 8.2, every decision rule, and the list of new files.
+
+### E and ENS (mean MAE over sectors, % VWC; `phase7_close_e_ens.csv`)
+| evaluation | sectors | E | ENS |
+|---|---|---|---|
+| seeds 42–46, unpurged | 1–5 | 1.408 | 1.360 |
+| seeds 47–51, unpurged | 1–5 | 1.383 | 1.360 |
+| seeds 42–46, purged | 1, 2, 4, 5 | 1.698 | 1.709 |
+
+### Open items before any push
+See `PHASE7_RESULTS.md`, closing summary, and the list below. Nothing has been pushed.
+
+---
+
 ## Items to fix only when the member approves a push ("push approved")
 - `README.md` (changed by `b27bad8`, already on the `smart` remote) says `data/interim/` is "not in git", but the Phase 7 records under `data/interim/phase7/` are force-added. Fix the sentence then; not now (P7-D21, add-only rule).
 - Fig. 5, Sector 4 (P7-D22): `configs/audit.yaml` (`paper_fig5_class_pct`, S4) and `reports/tables/00_class_distribution_vs_paper.csv` (row "4, paper Fig. 5") swap Excess and Saturation. Correct values: Excess 5.0 %, Saturation 4.9 %. The comparison document `01_Original_Paper_vs_Our_Best_Findings` (Table 9) is correct and needs no change. These are pre-Phase 7 files, so they are left as they are until you approve the fix.
