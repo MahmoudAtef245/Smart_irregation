@@ -24,6 +24,8 @@ def test_alpha_grid_and_tie_rule(cfg):
     assert np.allclose(np.diff(np.log10(g)), 0.5)
     assert pick_alpha({0.1: 1.0, 1.0: 0.5, 10.0: 0.5}) == 10.0       # tie -> the larger alpha
     assert pick_alpha({0.1: 0.4, 1.0: 0.5}) == 0.1
+    ext = alpha_grid(cfg, "ext")                                     # P8-D18
+    assert len(ext) == 17 and ext[-1] == pytest.approx(1e5) and np.allclose(ext[:13], g)
 
 
 def test_task_counts(cfg):
@@ -31,6 +33,7 @@ def test_task_counts(cfg):
     assert len(run_tasks(cfg, "ridge")) == 2 * 5 * 5 * 5
     pg = run_tasks(cfg, "ridge_pg")
     assert len(pg) == 2 * 4 * 5 * 5 and {t["s"] for t in pg} == {1, 2, 4, 5}
+    assert len(run_tasks(cfg, "ridge_ext")) == 250 and len(run_tasks(cfg, "ridge_ext_pg")) == 200
 
 
 def test_persistence_uses_row_t_only():

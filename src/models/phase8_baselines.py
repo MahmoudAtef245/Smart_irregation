@@ -17,6 +17,8 @@ the run.
     python -m src.models.phase8_baselines --run persist
     python -m src.models.phase8_baselines --run ridge
     python -m src.models.phase8_baselines --run ridge_pg
+    python -m src.models.phase8_baselines --run ridge_ext        # P8-D18: extended alpha grid 1e-3 ... 1e5
+    python -m src.models.phase8_baselines --run ridge_ext_pg
 
 Resume: finished keys in the record file are skipped. Nothing in Phase 4 / Phase 7 is written.
 """
@@ -42,9 +44,10 @@ from src.utils import PROJECT_ROOT, load_config, set_seeds
 
 
 # ============================================================================================ models
-def alpha_grid(cfg: dict) -> list[float]:
-    """P8-D06: 10^start ... 10^stop in steps of 10^step (13 values for -3 ... 3 by 0.5)."""
-    g = cfg["phase8"]["alpha_log10"]
+def alpha_grid(cfg: dict, grid: str | None = None) -> list[float]:
+    """P8-D06: 10^start ... 10^stop in steps of 10^step (13 values for -3 ... 3 by 0.5);
+    ``grid="ext"``: the extended grid of P8-D18 (17 values, -3 ... 5)."""
+    g = cfg["phase8"]["alpha_log10_ext" if grid == "ext" else "alpha_log10"]
     n = int(round((g["stop"] - g["start"]) / g["step"])) + 1
     return [float(10.0 ** (g["start"] + i * g["step"])) for i in range(n)]
 
@@ -122,11 +125,12 @@ def ridge_folds(cfg: dict, data: dict, tr: np.ndarray, te: np.ndarray, seed: int
     return tr, inner, n_before
 
 
-def tune_ridge(cfg: dict, data: dict, inner: list[tuple[np.ndarray, np.ndarray]]) -> tuple[float, dict[float, float]]:
+def tune_ridge(cfg: dict, data: dict, inner: list[tuple[np.ndarray, np.ndarray]],
+               grid: str | None = None) -> tuple[float, dict[float, float]]:
     """Mean inner MAE of every alpha; the chosen alpha (P8-D06)."""
     X, y, cat = data["Xraw"], data["y"], cfg["phase8"]["categorical"]
     scores = {}
-    for a in alpha_grid(cfg):
+    for a in alpha_grid(cfg, grid):
         maes = []
         for itr, iva in inner:
             p = RidgeBaseline(data["feats"], cat, a).fit(X.iloc[itr], y[itr]).predict(X.iloc[iva])
@@ -172,10 +176,10 @@ def run_task8(cfg: dict, cid: str, s: int, seed: int, fold: int, env: dict) -> d
     else:
         purge = spec.get("purge") == "strict"
         tr, inner, n_before = ridge_folds(cfg, data, tr, te, seed, purge)
-        alpha, scores = tune_ridge(cfg, data, inner)
+        alpha, scores = tune_ridge(cfg, data, inner, spec.get("grid"))
         m = RidgeBaseline(data["feats"], cfg["phase8"]["categorical"], alpha).fit(data["Xraw"].iloc[tr], data["y"][tr])
         p = m.predict(data["Xraw"].iloc[te])
-        extra = {"fs": fs, "purge": spec.get("purge", "none"), "alpha": alpha,
+        extra = {"fs": fs, "purge": spec.get("purge", "none"), "grid": spec.get("grid", "base"), "alpha": alpha,
                  "inner_mae_by_alpha": {f"{a:.6g}": v for a, v in scores.items()},
                  "dropped_columns": m.dropped, "inner_train_rows": [int(len(i)) for i, _ in inner]}
         if purge:
@@ -240,7 +244,7 @@ def run(cfg: dict, run_name: str) -> Path:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/phase8.yaml")
-    ap.add_argument("--run", required=True, choices=["persist", "ridge", "ridge_pg"])
+    ap.add_argument("--run", required=True, choices=["persist", "ridge", "ridge_pg", "ridge_ext", "ridge_ext_pg"])
     a = ap.parse_args(argv)
     run(load_config(a.config), a.run)
 
