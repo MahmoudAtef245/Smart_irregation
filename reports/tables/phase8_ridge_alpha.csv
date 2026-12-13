@@ -1,0 +1,19 @@
+protocol,config,sector,alpha (value×tasks),dropped columns
+"purged, seeds 42–46",Ridge-Base,1,0.001×1; 1×1; 3.16228×2; 10×5; 31.6228×2; 100×12; 316.228×2,none
+"purged, seeds 42–46",Ridge-Base,2,3.16228×4; 10×3; 31.6228×6; 100×8; 316.228×4,none
+"purged, seeds 42–46",Ridge-Base,4,1×1; 3.16228×1; 10×1; 31.6228×13; 100×9,none
+"purged, seeds 42–46",Ridge-Base,5,0.001×5; 0.1×3; 1×2; 3.16228×6; 10×9,none
+"purged, seeds 42–46",Ridge-Eng,1,0.001×3; 0.316228×1; 10×11; 31.6228×6; 100×2; 316.228×1; 1000×1,none
+"purged, seeds 42–46",Ridge-Eng,2,0.001×4; 0.0316228×3; 0.1×2; 0.316228×2; 3.16228×3; 10×8; 31.6228×2; 316.228×1,none
+"purged, seeds 42–46",Ridge-Eng,4,100×3; 316.228×4; 1000×18,none
+"purged, seeds 42–46",Ridge-Eng,5,1×5; 3.16228×1; 10×3; 31.6228×5; 100×3; 316.228×8,none
+"unpurged, seeds 42–46",Ridge-Base,1,10×5; 31.6228×10; 100×9; 316.228×1,none
+"unpurged, seeds 42–46",Ridge-Base,2,0.001×4; 3.16228×4; 10×4; 31.6228×2; 100×8; 316.228×3,none
+"unpurged, seeds 42–46",Ridge-Base,3,0.001×5; 3.16228×3; 10×5; 31.6228×2; 100×9; 1000×1,none
+"unpurged, seeds 42–46",Ridge-Base,4,10×2; 31.6228×17; 100×6,none
+"unpurged, seeds 42–46",Ridge-Base,5,0.001×10; 3.16228×5; 10×9; 31.6228×1,none
+"unpurged, seeds 42–46",Ridge-Eng,1,10×1; 31.6228×1; 100×2; 316.228×17; 1000×4,none
+"unpurged, seeds 42–46",Ridge-Eng,2,10×12; 31.6228×13,none
+"unpurged, seeds 42–46",Ridge-Eng,3,0.001×3; 0.0316228×2; 0.1×3; 0.316228×2; 1×8; 3.16228×7,none
+"unpurged, seeds 42–46",Ridge-Eng,4,100×5; 316.228×10; 1000×10,none
+"unpurged, seeds 42–46",Ridge-Eng,5,0.001×4; 0.316228×1; 1×2; 3.16228×3; 10×4; 31.6228×3; 100×3; 316.228×5,none
