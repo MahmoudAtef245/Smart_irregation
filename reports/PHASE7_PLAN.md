@@ -569,3 +569,42 @@ If the XGB part of the gate passes, the existing Phase 4 L0 run of **XGB-level-F
 | P7-D12 | the 3c choice is a separate cheap task (`*-f1sel`): it reads the base configuration's recorded trials and refits once per outer fold |
 | P7-D13 | the notebook's parameter cell may define a chunk directly (configurations, sectors, seeds, folds), so later chunks need no new commit. The merge requires identical Python and package versions across all tasks; records from different commits are accepted only if `git diff` shows no change under `src/` between those commits |
 | P7-A01 | feature-cache hashes are taken with CRLF normalised to LF (pandas writes `os.linesep`; Windows vs Linux) |
+
+## 11. Addendum after checkpoint 7.3 (2026-12-13, before any step 7.4, 7.5 or purge run): purged CV, pre-registered
+
+Approved by the member as a separate robustness table (P7-D24). It replaces the optional purge of §4 step 7.5 (which
+purged one side only and also included ET-level-F1).
+
+**Question.** Does the candidate still beat A when the overlap between training and test target windows is removed?
+
+**Why 143 + 143 rows.** The target of row i is the mean of rows i … i+143 of the sector's published file (§3). For a
+test block of consecutive rows a … b:
+- a training row j < a has a window reaching into the block if j + 143 ≥ a, i.e. j ∈ [a − 143, a − 1];
+- a training row j > b has a window overlapping the window of row b if j ≤ b + 143, i.e. j ∈ [b + 1, b + 143].
+
+**Definition (`strict_purge`, new function in `src/models/phase7.py`).**
+1. Outer folds exactly as L0: `phase4.outer_folds(cfg, data, seed, purge=False)`; the test rows are unchanged.
+2. Test blocks = maximal runs of consecutive row positions in the outer test fold (positions = rows of the sector's
+   file in file order, as used by every Phase 4/7 task).
+3. Remove from the outer training rows every position in [a − 143, a − 1] ∪ [b + 1, b + 143] for every block
+   [a, b] (clipped to the sector's rows).
+4. Tuning (30 Optuna trials, TPE, seed = outer seed, mean inner MAE) runs on the purged outer training rows with the
+   L0 inner folds (`phase4.inner_folds(..., purge=False)`); the inner folds are not purged. The refit uses the purged
+   rows. Everything else as in the configuration's L0 task.
+5. Only target-window overlap is purged. The F1 lag features look back in time and are not affected by the purge.
+
+**Runs.** Candidate (E, or B and E if ENS becomes the candidate under P7-D23) and A; seeds 42–46; 5 outer folds;
+5 sectors; Kaggle (P7-D17: compared only with the Kaggle L0 records of the same configurations). Labels `<c>-pg`.
+
+**Report (`phase7_purge_*` tables).**
+- Rows removed per (sector, seed, fold), and the share of the outer training fold.
+- Per configuration, sector and metric: purged vs L0 (seed-paired difference, k/5).
+- Head-to-head under purge: candidate − A per sector and metric (mean of seed-paired differences, k/5 seeds), the
+  number of the 20 Table 3 cells where the candidate's mean is better, and the difference in mean sector MAE; the
+  same numbers under L0 beside them.
+- **Pre-registered reading:** "the candidate still beats A under purge" if, under purge, its mean sector MAE is lower
+  than A's **and** it is better on the mean in more than 10 of the 20 cells. Otherwise the table says it does not.
+- These numbers are never compared with the paper's Table 3 and never mixed into the paper comparison.
+
+**Run order.** 7.4 (no training) → checkpoint → 7.5 on Kaggle → purged CV on Kaggle. Code for 7.5 and the purge is
+committed before its runs.

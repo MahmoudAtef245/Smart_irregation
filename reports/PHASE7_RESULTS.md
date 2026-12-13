@@ -171,4 +171,6 @@ do not change that.
   - **Sectors 3 and 4:** whole classes (S3 Stress, S4 Saturation) have no training rows in the folds that test them, so no model predicts them.
   - **Sector 2:** the gap is mostly the Stress class (F1 0.74–0.83). That is the one place where weights help unconstrained ET (+0.087), at a cost in sector 3 MAE.
 - E (monotone ET, F1 features) remains the configuration with the most cells beaten (15 unrounded; 13 wins, 3 ties, 4 losses), and D-w ties it on the unrounded count. Its weighted and F1-aware variants do not improve on it.
+- **3c:** the F1-aware rule chose a different trial from the MAE rule in most tasks (17–21 of 25 per sector), yet F1 changed by only about 0.001 on average. The F1-macro gap is therefore not a tuning problem.
+- **D-w: report only, no new variant** (member, 2026-12-13, P7-D24). E already reaches S2 Stress F1 0.818 without weights, close to D-w's 0.828; E-w already tested the monotone model with weights; and a variant designed after seeing these results would be post hoc.
 - These are seeds 42–46 only; nothing here is a new final model. Confirmation on seeds 47–51 happens only in step 7.5, with approval.
