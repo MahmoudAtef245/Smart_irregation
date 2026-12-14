@@ -31,3 +31,12 @@ phase8:
     Ridge-Eng-ext:     {kind: ridge, fs: F1, purge: none, grid: ext, run: ridge_ext}
     Ridge-Base-ext-pg: {kind: ridge, fs: F0, purge: strict, grid: ext, run: ridge_ext_pg}
     Ridge-Eng-ext-pg:  {kind: ridge, fs: F1, purge: strict, grid: ext, run: ridge_ext_pg}
+  paper:                              # step 8.2 (P8-D28 ... P8-D30)
+    out_dir: reports/paper/phase8      # P8-D14: tables and PAPER_NUMBERS.md
+    fig_dir: reports/paper/phase8/figures
+    refit_seed: 42                     # P8-D29: seed of the SHAP and Ridge water refits
+    refit_tol: 1.0e-9                  # P8-D29: a refit is used only if max |refit - record| <= this
+    shap_configs: [E-res-pg, E-pg]     # ET-Eng-M-Res24 and ET-Eng-M, purged
+    shap_rows: 500                     # test rows per fold (all rows if fewer)
+    shap_rng_seed: 42                  # numpy.random.default_rng(seed) draws the rows, without replacement
+    ridge_water_configs: [Ridge-Base-ext, Ridge-Eng-ext, Ridge-Base-ext-pg, Ridge-Eng-ext-pg]
