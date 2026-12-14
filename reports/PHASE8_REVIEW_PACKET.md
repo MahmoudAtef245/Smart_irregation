@@ -268,3 +268,70 @@ Caveats for the paper:
 
 ### Next
 Stop here. Step 8.2 (paper material) only after approval. This checkpoint is pushed after its checks pass (standing rule): `phase7-followup`, then `main` fast-forwarded.
+
+## Step 8.2: paper material — CHECKPOINT 8.2 (2026-12-14)
+
+### What was done
+- **Pre-registered before any 8.2 refit, table or figure** (`7bb3aaf`): P8-D27 (water re-check kernel saved,
+  Linux path fix recorded), P8-D28 (framing), P8-D29 (refit rules), P8-D30 (per-class F1 of the main model).
+- **Point 3 of the member's message:** the exact Kaggle kernel of the step 8.1c water re-check is in the repository
+  (`notebooks/phase8_conf_water_kernel.ipynb` + metadata, pulled from Kaggle). The path fix is in P8-D27, and the
+  commands to repeat the run are in `PHASE8_README.md`.
+- **Code** committed before the Kaggle refit (`8865463`): refits, tables, figures, paper settings. After it:
+  `phase8_paper_numbers.py` (evidence map) and 8 tests (`tests/test_phase8_paper.py`).
+- **Point 4, refits:** Ridge water 90/90 and Res24 SHAP 20/20 reproduce exactly on the laptop. ET-Eng-M SHAP
+  reproduces only 18/20 on the laptop, so it was redone on Kaggle: **20/20 reproduce exactly**. The laptop result is
+  not used, and the SHAP caption says so. Kernel saved as `notebooks/phase8_shap_kernel.ipynb` + metadata.
+- **Paper material** (`reports/paper/phase8/`, P8-D14 naming): 12 tables (`.md`), 19 data files (`.csv`), 10 figures (png 300 dpi + pdf),
+  `captions.md`, `PAPER_NUMBERS.md`, `paper_numbers.csv`. No existing file under `reports/paper/` was touched.
+
+### How the member's decisions are applied
+| decision | where |
+|---|---|
+| ET-Eng-M-Res24 main model, ET-Eng-M next to it in every main table | `main_results`, `confirmation_seeds_47_51`, `purged_vs_grouped`, `PAPER_NUMBERS.md` §1–2 |
+| purged first (42–46 + confirmation 47–51), grouped next to it | `main_results.md` column order; `confirmation_seeds_47_51.md` (Res24, ET-Eng-M, Persist-24h) |
+| R24 caveats | `PAPER_NUMBERS.md` §2 (all five, with numbers); the first caveat also in the notes of `main_results` and `confirmation_seeds_47_51` |
+| water response: purged, grouped and observed side by side, purged primary | figure `water_response_purged_grouped_observed`; `water_response_vs_observed.md` |
+| key message 5 verbatim + the observed-change sentence | `PAPER_NUMBERS.md` §3 and §6; water table and figure caption |
+| RL exploratory only, seeds 42–46, not confirmed on fresh seeds | `exploratory_res_last.md`; `PAPER_NUMBERS.md` §4 |
+| R24 main model in predicted vs observed, SHAP, per-class F1 (ET-Eng-M second panel) | figures `predicted_vs_observed_…`, `shap_importance_…`, `per_class_f1_…`, `confusion_matrices_…` |
+| limitations (water finding), future work (controlled irrigation experiments) | `PAPER_NUMBERS.md` §6–7 |
+| no other study's results or figures; no figure numbers; colour-blind-safe; Persist-24h grey dashed | test `test_figures_names_palette_and_captions`; `phase8_paper_numbers` stops if another study is mentioned |
+
+### Key numbers (all from `summary_all.csv`; evidence map in `PAPER_NUMBERS.md` §8)
+| MAE, mean of S1, S2, S4, S5 (% VWC) | ET-Eng-M-Res24 | ET-Eng-M | Persist-24h |
+|---|---|---|---|
+| purged CV, seeds 42–46 | 1.532 | 1.698 | 1.603 |
+| purged CV, seeds 47–51 (confirmation) | 1.543 | 1.729 | 1.603 |
+| grouped CV, seeds 42–46 | 1.255 | 0.987 | 1.603 |
+
+### Checks
+- **Records:** `phase7_records_check`: append-only; main file identical to its blob at 32e0c9d; 2700 records,
+  0 duplicate keys; file sizes OK (largest 86.9 MB < 95 MB).
+- **Git diff:** `8935afb..` shows M only for `.gitignore` and `README.md`; `b27bad8..` shows M only for Phase 7
+  files and `README.md`. Phase 8 files changed in this step: `configs/phase8.yaml`, `PHASE8_PLAN.md`,
+  `PHASE8_README.md`, `PHASE8_RESULTS.md`, this packet, and the step 8.2 code files.
+- **Sizes:** the new files total 3.8 MB; the largest is 0.8 MB (`fold_metrics_all.csv`).
+- **Tests:** `pytest tests`, 111 passed (103 + 8 new).
+- **Kaggle:** code files, pinned packages and dataset verified in the log; output hashes match.
+
+### Deviations, new assumptions, things that look suspicious
+- **ET-Eng-M SHAP on Kaggle, Res24 SHAP on the laptop.** Both are exact reproductions of their records, so the two
+  are comparable; the caption names the platform of each.
+- **After the step 8.2 code commit, small fixes were made to the figure and table code** (layout, caption wording,
+  order of rows in `purged_vs_grouped`). No number changed; they are in the checkpoint commit.
+- **The SHAP values of Res24 explain only its tree part** (the residual over o(t)), so they are about ten times
+  smaller than those of ET-Eng-M and should not be compared in size. The caption and the table note say so.
+- **F1-macro in S4:** Res24 predicts 5 rows (over five seeds) into Danger, which is absent from the S4 target. Such a
+  class enters the macro average with F1 = 0, which lowers the S4 F1-macro (added to caveat 4).
+- Nothing in this step looks too good: no new model was trained, and every number repeats a recorded result.
+
+### Open questions for the member
+1. **SHAP figure:** the two panels have different x scales because Res24 attributes only the residual. Keep it like
+   this, or show Res24 alone in the main text and ET-Eng-M in the supplement?
+2. **Ridge in the water figures:** Ridge appears only in `water_response.md`, not in the figures. Add it to
+   `water_response_constrained_vs_unconstrained` as a non-monotone reference?
+
+### Next
+Stop here. This checkpoint is pushed after its checks pass (standing rule): `phase7-followup`, then `main`
+fast-forwarded.

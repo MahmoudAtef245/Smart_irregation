@@ -1,0 +1,463 @@
+protocol,model,sector,metric,mean,sd,n_seeds
+"purged CV, seeds 42–46",ET-Eng-M,1,Accuracy,0.9567925395683403,0.0020404393224495434,5
+"purged CV, seeds 42–46",ET-Eng-M,1,F1_macro,0.9557799063025932,0.0019681075630435946,5
+"purged CV, seeds 42–46",ET-Eng-M,1,MAE,1.6893230010284745,0.20978940678961291,5
+"purged CV, seeds 42–46",ET-Eng-M,1,R2,0.9294145305387396,0.012088591607495073,5
+"purged CV, seeds 42–46",ET-Eng-M,1,RMSE,3.708919548350172,0.3051685366731039,5
+"purged CV, seeds 42–46",ET-Eng-M,1,bias,-0.22810505721265711,0.22777448686212615,5
+"purged CV, seeds 42–46",ET-Eng-M,1,max_abs_err,20.80703169753709,1.1777405212325192,5
+"purged CV, seeds 42–46",ET-Eng-M,"1,2,4,5",Accuracy,0.8943872685057412,0.0034011180358506335,5
+"purged CV, seeds 42–46",ET-Eng-M,"1,2,4,5",F1_macro,0.8225090285871118,0.007169263541715741,5
+"purged CV, seeds 42–46",ET-Eng-M,"1,2,4,5",MAE,1.6984174224708055,0.07104453864929691,5
+"purged CV, seeds 42–46",ET-Eng-M,"1,2,4,5",R2,0.9435137127001447,0.0031424360820516135,5
+"purged CV, seeds 42–46",ET-Eng-M,"1,2,4,5",RMSE,3.260684319287128,0.09561144620239394,5
+"purged CV, seeds 42–46",ET-Eng-M,"1,2,4,5",bias,0.01784449144778564,0.0882918135721337,5
+"purged CV, seeds 42–46",ET-Eng-M,"1,2,4,5",max_abs_err,21.896394436181733,0.6014288764961991,5
+"purged CV, seeds 42–46",ET-Eng-M,2,Accuracy,0.9257378089288185,0.004532891114403992,5
+"purged CV, seeds 42–46",ET-Eng-M,2,F1_macro,0.8461190048993437,0.02024659241238351,5
+"purged CV, seeds 42–46",ET-Eng-M,2,MAE,0.7907491019115863,0.04700752046148702,5
+"purged CV, seeds 42–46",ET-Eng-M,2,R2,0.9757062511449771,0.0017612348406031372,5
+"purged CV, seeds 42–46",ET-Eng-M,2,RMSE,1.8330544260042623,0.06236388214698193,5
+"purged CV, seeds 42–46",ET-Eng-M,2,bias,0.16897928688355374,0.04130351364734018,5
+"purged CV, seeds 42–46",ET-Eng-M,2,max_abs_err,12.065327916909563,0.7026280833679539,5
+"purged CV, seeds 42–46",ET-Eng-M,4,Accuracy,0.8145272400280026,0.005083315376287777,5
+"purged CV, seeds 42–46",ET-Eng-M,4,F1_macro,0.6102809709544869,0.006881088583679619,5
+"purged CV, seeds 42–46",ET-Eng-M,4,MAE,1.936327444974277,0.028282321944494565,5
+"purged CV, seeds 42–46",ET-Eng-M,4,R2,0.910934889821075,0.0034322552718682653,5
+"purged CV, seeds 42–46",ET-Eng-M,4,RMSE,3.0049498851907153,0.025841898521553063,5
+"purged CV, seeds 42–46",ET-Eng-M,4,bias,-0.023660651917550925,0.031730730716418735,5
+"purged CV, seeds 42–46",ET-Eng-M,4,max_abs_err,17.150474278591844,0.6382438866554321,5
+"purged CV, seeds 42–46",ET-Eng-M,5,Accuracy,0.8804914854978033,0.006293502088348318,5
+"purged CV, seeds 42–46",ET-Eng-M,5,F1_macro,0.8778562321920234,0.008709616144955802,5
+"purged CV, seeds 42–46",ET-Eng-M,5,MAE,2.377270141968885,0.24161541102235343,5
+"purged CV, seeds 42–46",ET-Eng-M,5,R2,0.9579991792957869,0.009203304592124942,5
+"purged CV, seeds 42–46",ET-Eng-M,5,RMSE,4.4958134176033635,0.32525134731990263,5
+"purged CV, seeds 42–46",ET-Eng-M,5,bias,0.1541643880377969,0.2083435881748732,5
+"purged CV, seeds 42–46",ET-Eng-M,5,max_abs_err,37.56274385168844,1.5122200453582808,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,1,Accuracy,0.9411704036850909,0.0006686312326962761,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,1,F1_macro,0.932226434653497,0.0006159620472038611,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,1,MAE,1.333796373048122,0.0428041577396671,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,1,R2,0.9390337921368624,0.0022136102286933325,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,1,RMSE,3.4520132340152103,0.07418601077592125,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,1,bias,0.11469764175604866,0.03500938215003507,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,1,max_abs_err,24.3992852001338,0.19588393798947334,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,"1,2,4,5",Accuracy,0.9170500623060954,0.0009380575318181262,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,"1,2,4,5",F1_macro,0.8060100517967701,0.0022792481699947485,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,"1,2,4,5",MAE,1.5319452914313207,0.038520063419106014,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,"1,2,4,5",R2,0.9333837061678235,0.0036027107776940553,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,"1,2,4,5",RMSE,3.426031213804923,0.06711840727711922,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,"1,2,4,5",bias,0.025747299834962333,0.03657852361702963,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,"1,2,4,5",max_abs_err,30.19262888661055,0.3541218257565799,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,2,Accuracy,0.9199232066051696,0.003912397122583983,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,2,F1_macro,0.8190400166110461,0.009661791817035185,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,2,MAE,1.0031212217196912,0.09325747815856575,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,2,R2,0.9596859023773231,0.007786351250644757,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,2,RMSE,2.4251381546987303,0.17118770217813004,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,2,bias,0.09451867264093361,0.09632419412919484,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,2,max_abs_err,20.867706067477776,0.5404196433060044,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,4,Accuracy,0.865914694251827,0.0028433194122594986,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,4,F1_macro,0.5281144525733283,0.005750529256073718,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,4,MAE,1.8105070963513357,0.020688242631049923,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,4,R2,0.8725485343413876,0.00532204206377169,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,4,RMSE,3.55932291608372,0.023932555124241764,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,4,bias,-0.1316433130120327,0.010969424824884142,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,4,max_abs_err,32.44241139789422,0.7387409653314946,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,5,Accuracy,0.9411919446822943,0.002138259378186644,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,5,F1_macro,0.9446593033492089,0.0021077283104407253,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,5,MAE,1.980356474606134,0.05435307997544791,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,5,R2,0.9622665958157208,0.0022647315801488585,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,5,RMSE,4.267650550422033,0.0577755802713823,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,5,bias,0.025416197954899755,0.07761473022549624,5
+"purged CV, seeds 42–46",ET-Eng-M-Res24,5,max_abs_err,43.061112880936406,0.5877399651797097,5
+"purged CV, seeds 42–46",Persist-24h,1,Accuracy,0.9521297953957026,1.1437864175198508e-05,5
+"purged CV, seeds 42–46",Persist-24h,1,F1_macro,0.8937891236268068,0.0031286536680187513,5
+"purged CV, seeds 42–46",Persist-24h,1,MAE,1.378652464993253,0.0003795359932298703,5
+"purged CV, seeds 42–46",Persist-24h,1,R2,0.939015553032128,0.0004984634816686324,5
+"purged CV, seeds 42–46",Persist-24h,1,RMSE,3.4301269891226425,0.013146106065683593,5
+"purged CV, seeds 42–46",Persist-24h,1,bias,0.20372271098024092,0.0002064798498528187,5
+"purged CV, seeds 42–46",Persist-24h,1,max_abs_err,24.986651099735454,0.2295122003342195,5
+"purged CV, seeds 42–46",Persist-24h,"1,2,4,5",Accuracy,0.9256333779085354,3.562527438044982e-05,5
+"purged CV, seeds 42–46",Persist-24h,"1,2,4,5",F1_macro,0.8193057274567153,0.0007248285492698748,5
+"purged CV, seeds 42–46",Persist-24h,"1,2,4,5",MAE,1.6033166176105478,0.0023811623712313833,5
+"purged CV, seeds 42–46",Persist-24h,"1,2,4,5",R2,0.9318826869898496,0.0013462245896785877,5
+"purged CV, seeds 42–46",Persist-24h,"1,2,4,5",RMSE,3.5130573079341203,0.010362351883554057,5
+"purged CV, seeds 42–46",Persist-24h,"1,2,4,5",bias,0.31625187432011276,0.0019525859583917663,5
+"purged CV, seeds 42–46",Persist-24h,"1,2,4,5",max_abs_err,30.664711655146693,0.06208896120305971,5
+"purged CV, seeds 42–46",Persist-24h,2,Accuracy,0.9370199161523114,1.4666319291988113e-05,5
+"purged CV, seeds 42–46",Persist-24h,2,F1_macro,0.8452825417491091,3.831633772471146e-05,5
+"purged CV, seeds 42–46",Persist-24h,2,MAE,1.052562697207605,0.001960344449190659,5
+"purged CV, seeds 42–46",Persist-24h,2,R2,0.9557214251644626,0.0004237829266042044,5
+"purged CV, seeds 42–46",Persist-24h,2,RMSE,2.6268749471400534,0.0011285820342152608,5
+"purged CV, seeds 42–46",Persist-24h,2,bias,0.1648651841421524,0.002939211355380375,5
+"purged CV, seeds 42–46",Persist-24h,2,max_abs_err,22.056383080767354,0.0,5
+"purged CV, seeds 42–46",Persist-24h,4,Accuracy,0.8742315604546391,0.00013000902543503526,5
+"purged CV, seeds 42–46",Persist-24h,4,F1_macro,0.5954720643282544,0.0005532766759858465,5
+"purged CV, seeds 42–46",Persist-24h,4,MAE,1.7905191842117538,0.010350292666091642,5
+"purged CV, seeds 42–46",Persist-24h,4,R2,0.8709760956815431,0.0048545737277819355,5
+"purged CV, seeds 42–46",Persist-24h,4,RMSE,3.5822415190933254,0.023987252962986972,5
+"purged CV, seeds 42–46",Persist-24h,4,bias,0.29292776521247765,0.00968287368026049,5
+"purged CV, seeds 42–46",Persist-24h,4,max_abs_err,30.4087496234051,0.14161051708157177,5
+"purged CV, seeds 42–46",Persist-24h,5,Accuracy,0.9391522396314883,6.9666868535395e-05,5
+"purged CV, seeds 42–46",Persist-24h,5,F1_macro,0.942679180122691,8.548949439119963e-07,5
+"purged CV, seeds 42–46",Persist-24h,5,MAE,2.191532124029579,0.0030298843898179145,5
+"purged CV, seeds 42–46",Persist-24h,5,R2,0.9618176740812645,0.0010823758106483967,5
+"purged CV, seeds 42–46",Persist-24h,5,RMSE,4.41298577638046,0.03216348181123871,5
+"purged CV, seeds 42–46",Persist-24h,5,bias,0.6034918369455802,0.0021053012052696554,5
+"purged CV, seeds 42–46",Persist-24h,5,max_abs_err,45.207062816678864,0.0,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,1,Accuracy,0.9242248114857968,0.028281410807650734,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,1,F1_macro,0.9193573114814448,0.032032543624135774,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,1,MAE,1.9228349374313876,0.4713908999314384,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,1,R2,0.9030963989128598,0.035187284147759776,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,1,RMSE,4.15182352047367,0.6783486762213244,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,1,bias,-0.4409105539377903,0.47141074897445456,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,1,max_abs_err,21.703503068493262,0.9560365033205503,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",Accuracy,0.8877427332137966,0.006945957065693236,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",F1_macro,0.8131149381186079,0.01173751018274702,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",MAE,1.728614982104911,0.1094354569709668,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",R2,0.929684609722106,0.01682770211280817,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",RMSE,3.3294205680669835,0.13703012814994936,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",bias,-0.05971714520237407,0.11749841366425638,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",max_abs_err,22.192465745966246,0.6305966578856347,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,2,Accuracy,0.926862788212708,0.00560319509062388,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,2,F1_macro,0.8421741583206117,0.02621815474343195,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,2,MAE,0.8266477983451201,0.028540829756996282,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,2,R2,0.9748003459255494,0.0019736539636894083,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,2,RMSE,1.8554350047104227,0.06018691041185267,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,2,bias,0.2160343384535476,0.04396277025078157,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,2,max_abs_err,12.324657819039821,0.9140123377312779,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,4,Accuracy,0.8149997244567329,0.010881662558303258,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,4,F1_macro,0.6071497297331754,0.01864478679432333,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,4,MAE,1.9307796548920924,0.05604873565446969,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,4,R2,0.8771290617372444,0.04755316525586239,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,4,RMSE,2.9894918996478514,0.06452663224761493,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,4,bias,-0.04128932356505953,0.0300944137892962,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,4,max_abs_err,16.66953345973416,0.6288213883406302,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,5,Accuracy,0.8848836086999482,0.005904130149530229,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,5,F1_macro,0.8837785529391997,0.006670255877063279,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,5,MAE,2.234197537751045,0.1830856333323797,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,5,R2,0.9637126323127709,0.005767912922125198,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,5,RMSE,4.32093184743599,0.2028741576644322,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,5,bias,0.027296958239805928,0.19947934499526523,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M,5,max_abs_err,38.07216863659774,1.5140973177040968,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,1,Accuracy,0.9413697052706512,0.00042327501491240977,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,1,F1_macro,0.9323865893185659,0.0005487586576103876,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,1,MAE,1.326596617859685,0.07150708549426829,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,1,R2,0.939418770850223,0.003841097695489032,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,1,RMSE,3.397022573641165,0.11595533492197825,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,1,bias,0.1309361386979176,0.05868580717787401,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,1,max_abs_err,24.873083510003323,1.0558334708301385,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,"1,2,4,5",Accuracy,0.9179560754938784,0.0012434995331057034,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,"1,2,4,5",F1_macro,0.805445748739199,0.006898668377962862,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,"1,2,4,5",MAE,1.5427925328019156,0.021933317188296744,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,"1,2,4,5",R2,0.915897510750141,0.02304729081486631,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,"1,2,4,5",RMSE,3.4414573132870734,0.047981955206121654,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,"1,2,4,5",bias,0.04265602071251272,0.02982338000889029,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,"1,2,4,5",max_abs_err,30.361918939962738,0.3518163233488815,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,2,Accuracy,0.9218349948123967,0.0038872257422755126,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,2,F1_macro,0.8128806539330234,0.013160261956170866,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,2,MAE,1.0860853120012206,0.058576907858527975,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,2,R2,0.9531031600961383,0.005018975044368004,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,2,RMSE,2.59418169306134,0.12080156329580967,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,2,bias,0.1935897944766291,0.14558261433136735,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,2,max_abs_err,21.364557564196254,0.31704762119067953,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,4,Accuracy,0.8670136573046865,0.002680368483334371,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,4,F1_macro,0.5409000963676005,0.01753127964388798,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,4,MAE,1.8138158538896423,0.018982726516735177,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,4,R2,0.8074169343362809,0.09445002830048244,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,4,RMSE,3.534845586567794,0.031074340211622895,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,4,bias,-0.1432681561580757,0.018185749877964764,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,4,max_abs_err,32.260495865428155,0.6747323516503222,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,5,Accuracy,0.9416059445877789,0.001486463698015534,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,5,F1_macro,0.9356156553376065,0.021758269156876123,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,5,MAE,1.944672347457115,0.04539547117725871,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,5,R2,0.9636511777179223,0.001651886022805523,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,5,RMSE,4.239779399877995,0.04509806838266328,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,5,bias,-0.010633694166420111,0.05350702609461174,5
+"purged CV, seeds 47–51 (confirmation)",ET-Eng-M-Res24,5,max_abs_err,42.949538820223225,0.4932825521010578,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,1,Accuracy,0.9521434170058292,9.845576433025674e-06,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,1,F1_macro,0.8962538605596263,0.004215104277686557,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,1,MAE,1.3784072359413169,0.0003104395106930875,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,1,R2,0.938556501521488,0.0005606292000147996,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,1,RMSE,3.419020646006504,0.01956794340101338,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,1,bias,0.20413278711782623,0.0002834659448469843,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,1,max_abs_err,25.767892507185177,1.0587317462254506,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",Accuracy,0.9256441808272904,3.151339200138732e-05,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",F1_macro,0.8200211931923216,0.0011367933440084245,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",MAE,1.6029443879148253,0.0030595700292598465,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",R2,0.9159569077260915,0.022913205663800052,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",RMSE,3.509829681885475,0.013191794606472036,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",bias,0.3157713475410466,0.002924989543939398,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",max_abs_err,30.86002200700912,0.2716542711030171,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,2,Accuracy,0.9370306758129191,1.2002488528861446e-05,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,2,F1_macro,0.8452817170358988,3.907826052526046e-05,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,2,MAE,1.0493902029049327,0.0022808378119319283,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,2,R2,0.9553538540760871,0.0004655645607182786,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,2,RMSE,2.6259243973619433,0.0009920402059688672,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,2,bias,0.16035599348284532,0.0033308514280422077,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,2,max_abs_err,22.056383080767354,0.0,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,4,Accuracy,0.874250390858925,0.00012680999075803917,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,4,F1_macro,0.5958700150510696,0.0004804056159451421,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,4,MAE,1.7905919812192597,0.01232640285150624,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,4,R2,0.8072686057696987,0.09087805616094075,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,4,RMSE,3.580739659427498,0.024976243718774403,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,4,bias,0.29305637293759235,0.00904650394971119,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,4,max_abs_err,30.4087496234051,0.14161051708157177,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,5,Accuracy,0.9391522396314883,6.9666868535395e-05,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,5,F1_macro,0.942679180122691,8.548949439119963e-07,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,5,MAE,2.193388131593792,0.0019034694607254691,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,5,R2,0.9626486695370922,0.0009743324339196588,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,5,RMSE,4.413634024745953,0.025637151492249228,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,5,bias,0.6055402366259224,0.0022368276577797866,5
+"purged CV, seeds 47–51 (confirmation)",Persist-24h,5,max_abs_err,45.207062816678864,0.0,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),1,Accuracy,0.9654483832601499,0.004096342513236658,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),1,F1_macro,0.9631555632381881,0.003905685347112827,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),1,MAE,0.7535526543164545,0.11268068283367721,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),1,R2,0.9862265941646852,0.0032219079180808635,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),1,RMSE,1.585825679298861,0.1873533323480695,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),1,bias,-0.21812423202346004,0.12627415338347456,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),1,max_abs_err,8.90233385119482,0.5273974953516393,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),"1,2,4,5",Accuracy,0.9531411777624171,0.0008749125011206071,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),"1,2,4,5",F1_macro,0.9222776796868327,0.0022196363294726745,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),"1,2,4,5",MAE,0.9248267991081704,0.028268480155789366,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),"1,2,4,5",R2,0.9743210133523839,0.007323671407995389,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),"1,2,4,5",RMSE,1.75922178383966,0.0448308456322356,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),"1,2,4,5",bias,-0.019386646056106384,0.042255530815274424,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),"1,2,4,5",max_abs_err,9.745206155614737,0.32096725910787827,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),2,Accuracy,0.9648744524201203,0.0041455615956459595,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),2,F1_macro,0.9277221157857435,0.009900388740619152,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),2,MAE,0.5202822641854076,0.017646117249381314,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),2,R2,0.9860532044590513,0.002164588365006569,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),2,RMSE,1.2936867296380372,0.06446263186035786,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),2,bias,0.06629370922455144,0.022022729164040133,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),2,max_abs_err,7.816349307531306,0.3851584259568594,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),3,Accuracy,0.8184438153254652,0.02269631062530919,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),3,F1_macro,0.7087766461472013,0.019938100804815034,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),3,MAE,3.0987925929798843,0.19476055909562362,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),3,R2,0.839588067619103,0.028410058126152455,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),3,RMSE,3.897768790710547,0.19705040776627283,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),3,bias,-0.2962458872831621,0.26763754401135154,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),3,max_abs_err,9.075095730623113,0.5149118761181919,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),4,Accuracy,0.9096049122027298,0.003531688530665817,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),4,F1_macro,0.823242226980031,0.004018591493463048,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),4,MAE,1.2506712009542702,0.06596875383394554,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),4,R2,0.9324504575721333,0.028505982809302746,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),4,RMSE,2.1258946648309136,0.033360609485048175,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),4,bias,-0.026979333629118297,0.05133899566317504,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),4,max_abs_err,10.446696401210408,0.3351903712480675,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),5,Accuracy,0.9726369631666687,0.0017720036111298597,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),5,F1_macro,0.9749908127433684,0.0017053784439303539,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),5,MAE,1.17480107697655,0.07823839780538955,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),5,R2,0.9925537972136658,0.0018367286589492863,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),5,RMSE,2.0314800615908277,0.21773544123693947,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),5,bias,0.10126327220360135,0.07883441857454478,5
+"grouped CV, seeds 47–51 (confirmation)",ENS (ET-Eng-M + XGB-Eng-M),5,max_abs_err,11.815445062522414,1.2959141206370588,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,1,Accuracy,0.9636091457852702,0.0011433530966802553,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,1,F1_macro,0.9614346670696106,0.001433550350040274,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,1,MAE,0.8389794528059662,0.09246531546157749,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,1,R2,0.9776273266847542,0.0029152953502111154,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,1,RMSE,1.9103369151126288,0.15111618241997665,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,1,bias,-0.11739805894510676,0.09871121789192042,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,1,max_abs_err,10.630816297239463,0.18986821597656875,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",Accuracy,0.9512653741041885,0.002244438698094005,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",F1_macro,0.917899438068855,0.002473261384523011,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",MAE,0.9834860329049342,0.04006440365147808,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",R2,0.9681757892266795,0.008689587648718307,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",RMSE,1.9353502330078953,0.04548074373094863,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",bias,0.09463287223310675,0.030417530564614294,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,"1,2,4,5",max_abs_err,10.677239276747432,0.08816557561023163,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,2,Accuracy,0.9590776951561072,0.004034193879203742,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,2,F1_macro,0.9161228313414327,0.010505245043982942,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,2,MAE,0.5209470858618168,0.004308087505705645,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,2,R2,0.985310263637014,0.0006464427122746031,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,2,RMSE,1.3020785192102973,0.018650230486796752,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,2,bias,0.09809271516756266,0.004599566240631289,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,2,max_abs_err,7.6328419443744036,0.13919413198359176,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,3,Accuracy,0.8305847456106505,0.019805187365120047,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,3,F1_macro,0.7259535192225329,0.019816195301412674,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,3,MAE,2.980705032633818,0.1630645755291415,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,3,R2,0.857279522401018,0.024780470528917086,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,3,RMSE,3.7449529831488926,0.1872249346902966,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,3,bias,-0.3428362881436994,0.32557819240394964,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,3,max_abs_err,8.807326763542822,0.6935098577299116,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,4,Accuracy,0.9118102491290131,0.005630892741371283,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,4,F1_macro,0.8212252008286669,0.004638166515464941,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,4,MAE,1.321421340996972,0.04776870350282386,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,4,R2,0.9206963343093928,0.032428195279381206,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,4,RMSE,2.2955020052291304,0.03549003360630181,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,4,bias,0.03325307486188087,0.03475635432759279,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,4,max_abs_err,11.157295009252472,0.46017284732977404,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,5,Accuracy,0.9705644063463638,0.0011373402867232679,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,5,F1_macro,0.9728150530357098,0.0011059478065366566,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,5,MAE,1.2525962519549814,0.09654162956366823,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,5,R2,0.9890692322755571,0.0034618778470697415,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,5,RMSE,2.2334834924795253,0.1272199972961317,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,5,bias,0.3645837578480902,0.10331274041298039,5
+"grouped CV, seeds 47–51 (confirmation)",ET-Eng-M,5,max_abs_err,13.28800385612339,0.6906750184784253,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,1,Accuracy,0.9521434170058292,9.845576433025674e-06,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,1,F1_macro,0.8962538605596263,0.004215104277686557,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,1,MAE,1.3784072359413169,0.0003104395106930875,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,1,R2,0.938556501521488,0.0005606292000147996,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,1,RMSE,3.419020646006504,0.01956794340101338,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,1,bias,0.20413278711782623,0.0002834659448469843,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,1,max_abs_err,25.767892507185177,1.0587317462254506,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",Accuracy,0.9256441808272904,3.151339200138732e-05,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",F1_macro,0.8200211931923216,0.0011367933440084245,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",MAE,1.6029443879148253,0.0030595700292598465,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",R2,0.9159569077260915,0.022913205663800052,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",RMSE,3.509829681885475,0.013191794606472036,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",bias,0.3157713475410466,0.002924989543939398,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,"1,2,4,5",max_abs_err,30.86002200700912,0.2716542711030171,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,2,Accuracy,0.9370306758129191,1.2002488528861446e-05,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,2,F1_macro,0.8452817170358988,3.907826052526046e-05,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,2,MAE,1.0493902029049327,0.0022808378119319283,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,2,R2,0.9553538540760871,0.0004655645607182786,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,2,RMSE,2.6259243973619433,0.0009920402059688672,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,2,bias,0.16035599348284532,0.0033308514280422077,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,2,max_abs_err,22.056383080767354,0.0,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,3,Accuracy,0.3794459041836465,0.005640071002881342,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,3,F1_macro,0.2611998486908937,0.0050369448051021705,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,3,MAE,12.490520411873621,0.09853858493527279,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,3,R2,-1.3947299871473202,0.0663452953937004,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,3,RMSE,15.118837465527713,0.09336144522832826,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,3,bias,-1.3582491187784849,0.07272608001569794,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,3,max_abs_err,33.438207567561484,0.6988297222318606,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,4,Accuracy,0.874250390858925,0.00012680999075803917,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,4,F1_macro,0.5958700150510696,0.0004804056159451421,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,4,MAE,1.7905919812192597,0.01232640285150624,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,4,R2,0.8072686057696987,0.09087805616094075,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,4,RMSE,3.580739659427498,0.024976243718774403,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,4,bias,0.29305637293759235,0.00904650394971119,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,4,max_abs_err,30.4087496234051,0.14161051708157177,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,5,Accuracy,0.9391522396314883,6.9666868535395e-05,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,5,F1_macro,0.942679180122691,8.548949439119963e-07,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,5,MAE,2.193388131593792,0.0019034694607254691,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,5,R2,0.9626486695370922,0.0009743324339196588,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,5,RMSE,4.413634024745953,0.025637151492249228,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,5,bias,0.6055402366259224,0.0022368276577797866,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-24h,5,max_abs_err,45.207062816678864,0.0,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,1,Accuracy,0.7798306203224548,2.129279116563934e-05,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,1,F1_macro,0.5273565863808365,0.0013428645056346633,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,1,MAE,3.3065786438507545,0.0002561817748270196,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,1,R2,0.8164286668707108,0.0010082459937335753,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,1,RMSE,6.138435518475644,0.005856497544057378,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,1,bias,0.21648846116419523,0.00025010553464287173,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,1,max_abs_err,34.311853884256685,0.3242990919671163,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,"1,2,4,5",Accuracy,0.7846476789331691,0.00042018905992434246,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,"1,2,4,5",F1_macro,0.5021013987910266,0.0006911378003200922,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,"1,2,4,5",MAE,3.132895523394656,0.0026320509421919303,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,"1,2,4,5",R2,0.8224211801316954,0.03632254339360384,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,"1,2,4,5",RMSE,5.449018320487241,0.0035495007410106146,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,"1,2,4,5",bias,0.23117188482945283,0.0025172537467793603,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,"1,2,4,5",max_abs_err,38.01534196842442,0.08107477299178002,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,2,Accuracy,0.8783519080516081,0.0011744522766721581,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,2,F1_macro,0.5967575516326884,0.0012358197352066468,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,2,MAE,1.952512724706295,0.0021027765104133576,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,2,R2,0.895674196763131,0.000574800578517187,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,2,RMSE,4.190976503657508,0.0005034020452295724,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,2,bias,0.2019268035079913,0.003084850620830746,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,2,max_abs_err,28.385688188927695,0.0,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,3,Accuracy,0.38863781739267794,0.004725834942305484,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,3,F1_macro,0.28221544427554945,0.001989799807045857,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,3,MAE,13.281180950625025,0.10273911939321725,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,3,R2,-1.6206823412011016,0.05421410297987175,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,3,RMSE,16.268433871190446,0.08774446730821664,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,3,bias,-0.22963138345807205,0.05744692750191899,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,3,max_abs_err,38.741667258264656,1.230870590379919,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,4,Accuracy,0.6786203301899343,0.0009525762113289575,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,4,F1_macro,0.3898102701527716,0.0006922911124870555,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,4,MAE,3.197380555056596,0.009421800862113737,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,4,R2,0.6454220680717861,0.1454736818075265,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,4,RMSE,5.098468916388726,0.0045779365195901655,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,4,bias,0.21151876431142186,0.00636477247595743,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,4,max_abs_err,39.49309980040021,0.0,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,5,Accuracy,0.8017878571686794,7.406857182085158e-05,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,5,F1_macro,0.49448118699780963,5.046583010213325e-05,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,5,MAE,4.075110169964979,0.0009338306676118322,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,5,R2,0.9321597888211539,0.0010194582874938362,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,5,RMSE,6.3681923434270855,0.007321283624301253,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,5,bias,0.29475351033420305,0.0027602259951723094,5
+"grouped CV, seeds 47–51 (confirmation)",Persist-Last,5,max_abs_err,49.870726000113095,0.0,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,1,Accuracy,0.9474372138361844,0.002023061505427665,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,1,F1_macro,0.9421918505972515,0.002404381266909931,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,1,MAE,1.1579934323204566,0.0866212131821683,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,1,R2,0.9613681620723875,0.004502555271068606,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,1,RMSE,2.5084093086658603,0.1665645361091829,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,1,bias,0.053391980866452936,0.13428803965340205,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,1,max_abs_err,16.15286434915091,1.3550364091181855,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,"1,2,4,5",Accuracy,0.9038023170801344,0.0061544331130525196,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,"1,2,4,5",F1_macro,0.8508540052153322,0.009300942874065948,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,"1,2,4,5",MAE,1.4203175097205247,0.03758740084568905,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,"1,2,4,5",R2,0.9490157838710521,0.013093552384146367,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,"1,2,4,5",RMSE,2.599118373938532,0.048814226887442,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,"1,2,4,5",bias,0.15820678452929407,0.08219267439470435,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,"1,2,4,5",max_abs_err,15.974690465285898,0.9573140566110135,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,2,Accuracy,0.9270088590839501,0.017540686532043454,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,2,F1_macro,0.8617229955109084,0.031758602526287656,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,2,MAE,0.7580118751598138,0.018033860036232974,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,2,R2,0.976860256083515,0.0011493942960216952,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,2,RMSE,1.7829341864377661,0.04275783801152868,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,2,bias,0.06667089280976538,0.04338671955088719,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,2,max_abs_err,12.4561645555554,0.9842125854362037,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,3,Accuracy,0.7082906645412186,0.008926837167962116,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,3,F1_macro,0.6005012673957939,0.00738269069211019,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,3,MAE,4.908694225599968,0.16227028054755913,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,3,R2,0.6404397534079662,0.028635561462625546,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,3,RMSE,6.111077249190023,0.2401202859011498,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,3,bias,-0.06939860392479073,0.3571161784429807,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,3,max_abs_err,15.301452255494391,0.8689004625843475,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,4,Accuracy,0.8145942520382737,0.019802488388790746,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,4,F1_macro,0.67054258563049,0.015427473655866497,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,4,MAE,1.8089325514271313,0.09240113067702613,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,4,R2,0.8781584284353631,0.0523088175140696,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,4,RMSE,2.9341435025679443,0.12910913873842117,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,4,bias,0.19324831839745812,0.14606673264160658,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,4,max_abs_err,16.285241152462476,0.8311493222713878,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,5,Accuracy,0.9261689433621296,0.010482029158889556,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,5,F1_macro,0.928958589122679,0.010617689008320502,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,5,MAE,1.9563321799746969,0.14815555923322457,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,5,R2,0.9796762888929429,0.0036186278281601218,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,5,RMSE,3.1709864980825566,0.295656709343576,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,5,bias,0.3195159460434998,0.12818608126561767,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Base-M,5,max_abs_err,19.0044918039748,3.3527428256585288,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,1,Accuracy,0.9679416235610689,0.0008375501621933658,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,1,F1_macro,0.9641403951782468,0.0018527867859472415,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,1,MAE,0.8043365198638872,0.12675835051178905,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,1,R2,0.9869635867094889,0.0033696475101238073,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,1,RMSE,1.5811251832175262,0.1954881675105826,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,1,bias,-0.31885040510181334,0.15526428128522238,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,1,max_abs_err,8.670393649798891,0.49294986603798646,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,"1,2,4,5",Accuracy,0.9494299316169282,0.003146323230864292,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,"1,2,4,5",F1_macro,0.9172105686790119,0.0056602716664637415,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,"1,2,4,5",MAE,1.0063103039786232,0.05852952214919926,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,"1,2,4,5",R2,0.9741810805402562,0.007368727723726562,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,"1,2,4,5",RMSE,1.8705913913259724,0.09826775164460018,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,"1,2,4,5",bias,-0.1334061643453195,0.09098130804231348,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,"1,2,4,5",max_abs_err,10.361399117149563,0.29354897969055127,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,2,Accuracy,0.9668836033320298,0.007280215875382655,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,2,F1_macro,0.9292273277041548,0.020280891427075738,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,2,MAE,0.5571002824660971,0.036557355901074985,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,2,R2,0.9855232494765829,0.003539298309049155,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,2,RMSE,1.3637464870362606,0.11504722865851237,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,2,bias,0.034494703281540216,0.04176134855844226,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,2,max_abs_err,8.782838329501299,0.7067046923384412,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,3,Accuracy,0.770027140619867,0.021186262164257695,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,3,F1_macro,0.658822644565429,0.022745982049904644,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,3,MAE,3.563132111811832,0.34862721559950244,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,3,R2,0.7825310166796378,0.04655997557240347,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,3,RMSE,4.5547723285489115,0.39683435519555776,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,3,bias,-0.24965548642262472,0.2743396351052267,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,3,max_abs_err,11.307046099038025,1.0018160001292546,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,4,Accuracy,0.8905230586371335,0.01105389195050237,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,4,F1_macro,0.8006116967474881,0.00863200593518977,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,4,MAE,1.26493986776616,0.08667480718464542,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,4,R2,0.9365635378829502,0.024966170684294575,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,4,RMSE,2.089178526133245,0.028219218559070385,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,4,bias,-0.08721174212011738,0.08895184116061795,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,4,max_abs_err,10.493808126475015,0.4611557994981642,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,5,Accuracy,0.9723714409374811,0.0022376062285100217,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,5,F1_macro,0.9748628550861579,0.0021691783345688257,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,5,MAE,1.398864545818348,0.1397224928067137,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,5,R2,0.9876739480920025,0.0029645382040704685,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,5,RMSE,2.448315368916858,0.2712938316303196,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,5,bias,-0.16205721344088755,0.24633521829581495,5
+"grouped CV, seeds 47–51 (confirmation)",XGB-Eng-M,5,max_abs_err,13.498556362823049,1.0654313759805931,5

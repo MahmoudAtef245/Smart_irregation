@@ -1,0 +1,382 @@
+protocol,sector,model,baseline,MAE model,MAE baseline,pairs better,pairs,lower mean MAE,better in >= 20,beats,comparison
+"grouped CV, seeds 42–46",1,XGB-Base-M,Persist-Last,1.1372986007298784,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Base-M,Persist-24h,1.1372986007298784,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Base-M,Ridge-Base,1.1372986007298784,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Base-M,Ridge-Eng,1.1372986007298784,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng-M,Persist-Last,0.7923661063807448,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng-M,Persist-24h,0.7923661063807448,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng-M,Ridge-Base,0.7923661063807448,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng-M,Ridge-Eng,0.7923661063807448,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Base,Persist-Last,1.0408659328101992,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Base,Persist-24h,1.0408659328101992,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Base,Ridge-Base,1.0408659328101992,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Base,Ridge-Eng,1.0408659328101992,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng,Persist-Last,0.8054244913849328,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng,Persist-24h,0.8054244913849328,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng,Ridge-Base,0.8054244913849328,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng,Ridge-Eng,0.8054244913849328,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M,Persist-Last,0.7511889262357003,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M,Persist-24h,0.7511889262357003,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M,Ridge-Base,0.7511889262357003,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M,Ridge-Eng,0.7511889262357003,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng,Persist-Last,0.764132123056514,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng,Persist-24h,0.764132123056514,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng,Ridge-Base,0.764132123056514,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,XGB-Eng,Ridge-Eng,0.764132123056514,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,0.7179068005597522,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,0.7179068005597522,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,0.7179068005597522,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,0.7179068005597522,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-Res24,Persist-Last,0.9859097633305745,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-Res24,Persist-24h,0.9859097633305745,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-Res24,Ridge-Base,0.9859097633305745,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-Res24,Ridge-Eng,0.9859097633305745,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-ResLast,Persist-Last,1.0831359791793347,3.3068983123479136,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-ResLast,Persist-24h,1.0831359791793347,1.378652464993253,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-ResLast,Ridge-Base,1.0831359791793347,2.8970943562066607,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-ResLast,Ridge-Eng,1.0831359791793347,1.9244025500935993,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Base-M,Persist-Last,0.7506852585679544,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Base-M,Persist-24h,0.7506852585679544,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Base-M,Ridge-Base,0.7506852585679544,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Base-M,Ridge-Eng,0.7506852585679544,0.9652118485604646,20,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng-M,Persist-Last,0.5382748237959067,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng-M,Persist-24h,0.5382748237959067,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng-M,Ridge-Base,0.5382748237959067,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng-M,Ridge-Eng,0.5382748237959067,0.9652118485604646,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Base,Persist-Last,0.6622494208235119,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Base,Persist-24h,0.6622494208235119,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Base,Ridge-Base,0.6622494208235119,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Base,Ridge-Eng,0.6622494208235119,0.9652118485604646,20,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng,Persist-Last,0.5148079976457366,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng,Persist-24h,0.5148079976457366,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng,Ridge-Base,0.5148079976457366,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng,Ridge-Eng,0.5148079976457366,0.9652118485604646,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M,Persist-Last,0.5029736571274255,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M,Persist-24h,0.5029736571274255,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M,Ridge-Base,0.5029736571274255,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M,Ridge-Eng,0.5029736571274255,0.9652118485604646,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng,Persist-Last,0.546387955868087,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng,Persist-24h,0.546387955868087,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng,Ridge-Base,0.546387955868087,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,XGB-Eng,Ridge-Eng,0.546387955868087,0.9652118485604646,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,0.49203404365853876,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,0.49203404365853876,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,0.49203404365853876,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,0.49203404365853876,0.9652118485604646,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-Res24,Persist-Last,0.7857680295024837,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-Res24,Persist-24h,0.7857680295024837,1.052562697207605,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-Res24,Ridge-Base,0.7857680295024837,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-Res24,Ridge-Eng,0.7857680295024837,0.9652118485604646,20,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-ResLast,Persist-Last,0.7612161027072903,1.9530327616578362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-ResLast,Persist-24h,0.7612161027072903,1.052562697207605,23,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-ResLast,Ridge-Base,0.7612161027072903,1.8625409289049522,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",2,ET-Eng-M-ResLast,Ridge-Eng,0.7612161027072903,0.9652118485604646,20,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Base-M,Persist-Last,5.182505785671267,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Base-M,Persist-24h,5.182505785671267,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Base-M,Ridge-Base,5.182505785671267,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Base-M,Ridge-Eng,5.182505785671267,5.753609892721591,18,25,True,False,False,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng-M,Persist-Last,3.561760094759021,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng-M,Persist-24h,3.561760094759021,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng-M,Ridge-Base,3.561760094759021,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng-M,Ridge-Eng,3.561760094759021,5.753609892721591,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Base,Persist-Last,4.639932165518569,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Base,Persist-24h,4.639932165518569,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Base,Ridge-Base,4.639932165518569,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Base,Ridge-Eng,4.639932165518569,5.753609892721591,18,25,True,False,False,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng,Persist-Last,2.763629291754705,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng,Persist-24h,2.763629291754705,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng,Ridge-Base,2.763629291754705,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng,Ridge-Eng,2.763629291754705,5.753609892721591,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M,Persist-Last,3.0912437457694932,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M,Persist-24h,3.0912437457694932,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M,Ridge-Base,3.0912437457694932,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M,Ridge-Eng,3.0912437457694932,5.753609892721591,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng,Persist-Last,3.5480192445791188,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng,Persist-24h,3.5480192445791188,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng,Ridge-Base,3.5480192445791188,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,XGB-Eng,Ridge-Eng,3.5480192445791188,5.753609892721591,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,3.1377047434001786,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,3.1377047434001786,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,3.1377047434001786,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,3.1377047434001786,5.753609892721591,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-Res24,Persist-Last,6.70981065095511,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-Res24,Persist-24h,6.70981065095511,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-Res24,Ridge-Base,6.70981065095511,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-Res24,Ridge-Eng,6.70981065095511,5.753609892721591,8,25,False,False,False,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-ResLast,Persist-Last,5.107320902836103,13.249969077840271,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-ResLast,Persist-24h,5.107320902836103,12.456824076469125,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-ResLast,Ridge-Base,5.107320902836103,9.428112429851316,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",3,ET-Eng-M-ResLast,Ridge-Eng,5.107320902836103,5.753609892721591,18,25,True,False,False,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Base-M,Persist-Last,1.8423911717232173,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Base-M,Persist-24h,1.8423911717232173,1.7905191842117538,9,25,False,False,False,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Base-M,Ridge-Base,1.8423911717232173,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Base-M,Ridge-Eng,1.8423911717232173,1.9985150177670417,16,25,True,False,False,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng-M,Persist-Last,1.2595129349683207,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng-M,Persist-24h,1.2595129349683207,1.7905191842117538,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng-M,Ridge-Base,1.2595129349683207,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng-M,Ridge-Eng,1.2595129349683207,1.9985150177670417,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Base,Persist-Last,1.583525715071525,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Base,Persist-24h,1.583525715071525,1.7905191842117538,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Base,Ridge-Base,1.583525715071525,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Base,Ridge-Eng,1.583525715071525,1.9985150177670417,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng,Persist-Last,1.3188720685670325,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng,Persist-24h,1.3188720685670325,1.7905191842117538,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng,Ridge-Base,1.3188720685670325,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng,Ridge-Eng,1.3188720685670325,1.9985150177670417,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M,Persist-Last,1.3090722879876064,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M,Persist-24h,1.3090722879876064,1.7905191842117538,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M,Ridge-Base,1.3090722879876064,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M,Ridge-Eng,1.3090722879876064,1.9985150177670417,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng,Persist-Last,1.2657478738552626,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng,Persist-24h,1.2657478738552626,1.7905191842117538,23,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng,Ridge-Base,1.2657478738552626,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,XGB-Eng,Ridge-Eng,1.2657478738552626,1.9985150177670417,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,1.2248433334865108,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,1.2248433334865108,1.7905191842117538,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,1.2248433334865108,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,1.2248433334865108,1.9985150177670417,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-Res24,Persist-Last,1.5753282273376832,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-Res24,Persist-24h,1.5753282273376832,1.7905191842117538,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-Res24,Ridge-Base,1.5753282273376832,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-Res24,Ridge-Eng,1.5753282273376832,1.9985150177670417,23,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-ResLast,Persist-Last,1.5010430866538602,3.1982037136691517,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-ResLast,Persist-24h,1.5010430866538602,1.7905191842117538,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-ResLast,Ridge-Base,1.5010430866538602,3.2150567364943052,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",4,ET-Eng-M-ResLast,Ridge-Eng,1.5010430866538602,1.9985150177670417,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Base-M,Persist-Last,1.856319002654336,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Base-M,Persist-24h,1.856319002654336,2.191532124029579,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Base-M,Ridge-Base,1.856319002654336,3.7884257729843527,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Base-M,Ridge-Eng,1.856319002654336,2.4765933513329976,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng-M,Persist-Last,1.4777462340359677,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng-M,Persist-24h,1.4777462340359677,2.191532124029579,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng-M,Ridge-Base,1.4777462340359677,3.7884257729843527,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng-M,Ridge-Eng,1.4777462340359677,2.4765933513329976,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Base,Persist-Last,1.8624496868211349,4.074105211731821,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Base,Persist-24h,1.8624496868211349,2.191532124029579,19,25,True,False,False,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Base,Ridge-Base,1.8624496868211349,3.7884257729843527,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Base,Ridge-Eng,1.8624496868211349,2.4765933513329976,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng,Persist-Last,1.3455715385065543,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng,Persist-24h,1.3455715385065543,2.191532124029579,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng,Ridge-Base,1.3455715385065543,3.7884257729843527,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng,Ridge-Eng,1.3455715385065543,2.4765933513329976,23,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M,Persist-Last,1.3841071414912063,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M,Persist-24h,1.3841071414912063,2.191532124029579,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M,Ridge-Base,1.3841071414912063,3.7884257729843527,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M,Ridge-Eng,1.3841071414912063,2.4765933513329976,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng,Persist-Last,1.5040587361763453,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng,Persist-24h,1.5040587361763453,2.191532124029579,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng,Ridge-Base,1.5040587361763453,3.7884257729843527,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,XGB-Eng,Ridge-Eng,1.5040587361763453,2.4765933513329976,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,1.2253097301851477,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,1.2253097301851477,2.191532124029579,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,1.2253097301851477,3.7884257729843527,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,1.2253097301851477,2.4765933513329976,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-Res24,Persist-Last,1.6739114384533447,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-Res24,Persist-24h,1.6739114384533447,2.191532124029579,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-Res24,Ridge-Base,1.6739114384533447,3.7884257729843527,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-Res24,Ridge-Eng,1.6739114384533447,2.4765933513329976,20,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-ResLast,Persist-Last,1.5494201476839002,4.074105211731821,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-ResLast,Persist-24h,1.5494201476839002,2.191532124029579,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-ResLast,Ridge-Base,1.5494201476839002,3.7884257729843527,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",5,ET-Eng-M-ResLast,Ridge-Eng,1.5494201476839002,2.4765933513329976,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Base-M,Persist-Last,2.6212911867363182,3.3068983123479136,21,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Base-M,Persist-24h,2.6212911867363182,1.378652464993253,1,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Base-M,Ridge-Base,2.6212911867363182,3.9769108234108694,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Base-M,Ridge-Eng,2.6212911867363182,2.7282949956752915,13,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Eng-M,Persist-Last,2.4646652564591625,3.3068983123479136,21,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Eng-M,Persist-24h,2.4646652564591625,1.378652464993253,1,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Eng-M,Ridge-Base,2.4646652564591625,3.9769108234108694,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,XGB-Eng-M,Ridge-Eng,2.4646652564591625,2.7282949956752915,13,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M,Persist-Last,1.6893230010284745,3.3068983123479136,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M,Persist-24h,1.6893230010284745,1.378652464993253,10,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M,Ridge-Base,1.6893230010284745,3.9769108234108694,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M,Ridge-Eng,1.6893230010284745,2.7282949956752915,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,2.0130641265635267,3.3068983123479136,23,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,2.0130641265635267,1.378652464993253,2,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,2.0130641265635267,3.9769108234108694,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,2.0130641265635267,2.7282949956752915,19,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-Res24,Persist-Last,1.3337963730481217,3.3068983123479136,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-Res24,Persist-24h,1.3337963730481217,1.378652464993253,19,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-Res24,Ridge-Base,1.3337963730481217,3.9769108234108694,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-Res24,Ridge-Eng,1.3337963730481217,2.7282949956752915,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-ResLast,Persist-Last,1.547194586848801,3.3068983123479136,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-ResLast,Persist-24h,1.547194586848801,1.378652464993253,8,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-ResLast,Ridge-Base,1.547194586848801,3.9769108234108694,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",1,ET-Eng-M-ResLast,Ridge-Eng,1.547194586848801,2.7282949956752915,20,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Base-M,Persist-Last,1.100157318047637,1.9530327616578362,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Base-M,Persist-24h,1.100157318047637,1.052562697207605,10,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Base-M,Ridge-Base,1.100157318047637,2.2204718924748668,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Base-M,Ridge-Eng,1.100157318047637,1.3594945003417063,21,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Eng-M,Persist-Last,0.965895006054596,1.9530327616578362,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Eng-M,Persist-24h,0.965895006054596,1.052562697207605,18,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Eng-M,Ridge-Base,0.965895006054596,2.2204718924748668,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,XGB-Eng-M,Ridge-Eng,0.965895006054596,1.3594945003417063,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M,Persist-Last,0.7907491019115863,1.9530327616578362,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M,Persist-24h,0.7907491019115863,1.052562697207605,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M,Ridge-Base,0.7907491019115863,2.2204718924748668,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M,Ridge-Eng,0.7907491019115863,1.3594945003417063,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,0.8099866140401615,1.9530327616578362,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,0.8099866140401615,1.052562697207605,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,0.8099866140401615,2.2204718924748668,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,0.8099866140401615,1.3594945003417063,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-Res24,Persist-Last,1.0031212217196912,1.9530327616578362,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-Res24,Persist-24h,1.0031212217196912,1.052562697207605,20,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-Res24,Ridge-Base,1.0031212217196912,2.2204718924748668,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-Res24,Ridge-Eng,1.0031212217196912,1.3594945003417063,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-ResLast,Persist-Last,1.0462465083170052,1.9530327616578362,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-ResLast,Persist-24h,1.0462465083170052,1.052562697207605,15,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-ResLast,Ridge-Base,1.0462465083170052,2.2204718924748668,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",2,ET-Eng-M-ResLast,Ridge-Eng,1.0462465083170052,1.3594945003417063,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Base-M,Persist-Last,2.5945943616506844,3.1982037136691517,21,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Base-M,Persist-24h,2.5945943616506844,1.7905191842117538,1,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Base-M,Ridge-Base,2.5945943616506844,3.339545154420365,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Base-M,Ridge-Eng,2.5945943616506844,2.0754654291432417,2,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Eng-M,Persist-Last,2.232844085359749,3.1982037136691517,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Eng-M,Persist-24h,2.232844085359749,1.7905191842117538,4,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Eng-M,Ridge-Base,2.232844085359749,3.339545154420365,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,XGB-Eng-M,Ridge-Eng,2.232844085359749,2.0754654291432417,11,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M,Persist-Last,1.936327444974277,3.1982037136691517,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M,Persist-24h,1.936327444974277,1.7905191842117538,11,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M,Ridge-Base,1.936327444974277,3.339545154420365,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M,Ridge-Eng,1.936327444974277,2.0754654291432417,18,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,1.9877721538654611,3.1982037136691517,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,1.9877721538654611,1.7905191842117538,9,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,1.9877721538654611,3.339545154420365,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,1.9877721538654611,2.0754654291432417,14,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-Res24,Persist-Last,1.8105070963513357,3.1982037136691517,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-Res24,Persist-24h,1.8105070963513357,1.7905191842117538,11,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-Res24,Ridge-Base,1.8105070963513357,3.339545154420365,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-Res24,Ridge-Eng,1.8105070963513357,2.0754654291432417,21,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-ResLast,Persist-Last,1.8355455267126064,3.1982037136691517,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-ResLast,Persist-24h,1.8355455267126064,1.7905191842117538,8,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-ResLast,Ridge-Base,1.8355455267126064,3.339545154420365,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",4,ET-Eng-M-ResLast,Ridge-Eng,1.8355455267126064,2.0754654291432417,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Base-M,Persist-Last,3.0959914514820825,4.074105211731821,21,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Base-M,Persist-24h,3.0959914514820825,2.191532124029579,2,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Base-M,Ridge-Base,3.0959914514820825,4.269521832928218,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Base-M,Ridge-Eng,3.0959914514820825,2.9797934387716993,13,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Eng-M,Persist-Last,2.6091574980815944,4.074105211731821,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Eng-M,Persist-24h,2.6091574980815944,2.191532124029579,5,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Eng-M,Ridge-Base,2.6091574980815944,4.269521832928218,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,XGB-Eng-M,Ridge-Eng,2.6091574980815944,2.9797934387716993,17,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M,Persist-Last,2.377270141968885,4.074105211731821,23,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M,Persist-24h,2.377270141968885,2.191532124029579,12,25,False,False,False,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M,Ridge-Base,2.377270141968885,4.269521832928218,23,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M,Ridge-Eng,2.377270141968885,2.9797934387716993,20,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,2.0262841035789063,4.074105211731821,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,2.0262841035789063,2.191532124029579,15,25,True,False,False,model vs baseline
+"purged CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Base,2.0262841035789063,4.269521832928218,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ENS (ET-Eng-M + XGB-Eng-M),Ridge-Eng,2.0262841035789063,2.9797934387716993,24,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-Res24,Persist-Last,1.980356474606134,4.074105211731821,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-Res24,Persist-24h,1.980356474606134,2.191532124029579,22,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-Res24,Ridge-Base,1.980356474606134,4.269521832928218,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-Res24,Ridge-Eng,1.980356474606134,2.9797934387716993,20,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-ResLast,Persist-Last,1.9485720566737375,4.074105211731821,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-ResLast,Persist-24h,1.9485720566737375,2.191532124029579,21,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-ResLast,Ridge-Base,1.9485720566737375,4.269521832928218,25,25,True,True,True,model vs baseline
+"purged CV, seeds 42–46",5,ET-Eng-M-ResLast,Ridge-Eng,1.9485720566737375,2.9797934387716993,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,XGB-Base-M,Persist-Last,1.1579934323204566,3.3065786438507545,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,XGB-Base-M,Persist-24h,1.1579934323204566,1.3784072359413169,22,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,XGB-Eng-M,Persist-Last,0.8043365198638872,3.3065786438507545,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,XGB-Eng-M,Persist-24h,0.8043365198638872,1.3784072359413169,23,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,ET-Eng-M,Persist-Last,0.8389794528059664,3.3065786438507545,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,ET-Eng-M,Persist-24h,0.8389794528059664,1.3784072359413169,23,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,0.7535526543164544,3.3065786438507545,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",1,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,0.7535526543164544,1.3784072359413169,23,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,XGB-Base-M,Persist-Last,0.7580118751598137,1.952512724706295,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,XGB-Base-M,Persist-24h,0.7580118751598137,1.0493902029049325,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,XGB-Eng-M,Persist-Last,0.5571002824660971,1.952512724706295,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,XGB-Eng-M,Persist-24h,0.5571002824660971,1.0493902029049325,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,ET-Eng-M,Persist-Last,0.5209470858618169,1.952512724706295,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,ET-Eng-M,Persist-24h,0.5209470858618169,1.0493902029049325,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,0.5202822641854076,1.952512724706295,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",2,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,0.5202822641854076,1.0493902029049325,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,XGB-Base-M,Persist-Last,4.908694225599969,13.281180950625025,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,XGB-Base-M,Persist-24h,4.908694225599969,12.49052041187362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,XGB-Eng-M,Persist-Last,3.563132111811832,13.281180950625025,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,XGB-Eng-M,Persist-24h,3.563132111811832,12.49052041187362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,ET-Eng-M,Persist-Last,2.9807050326338183,13.281180950625025,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,ET-Eng-M,Persist-24h,2.9807050326338183,12.49052041187362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,3.0987925929798843,13.281180950625025,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",3,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,3.0987925929798843,12.49052041187362,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,XGB-Base-M,Persist-Last,1.8089325514271315,3.197380555056596,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,XGB-Base-M,Persist-24h,1.8089325514271315,1.7905919812192597,13,25,False,False,False,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,XGB-Eng-M,Persist-Last,1.2649398677661603,3.197380555056596,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,XGB-Eng-M,Persist-24h,1.2649398677661603,1.7905919812192597,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,ET-Eng-M,Persist-Last,1.321421340996972,3.197380555056596,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,ET-Eng-M,Persist-24h,1.321421340996972,1.7905919812192597,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,1.25067120095427,3.197380555056596,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",4,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,1.25067120095427,1.7905919812192597,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,XGB-Base-M,Persist-Last,1.9563321799746967,4.0751101699649785,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,XGB-Base-M,Persist-24h,1.9563321799746967,2.193388131593792,21,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,XGB-Eng-M,Persist-Last,1.398864545818348,4.0751101699649785,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,XGB-Eng-M,Persist-24h,1.398864545818348,2.193388131593792,24,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,ET-Eng-M,Persist-Last,1.2525962519549814,4.0751101699649785,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,ET-Eng-M,Persist-24h,1.2525962519549814,2.193388131593792,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,ENS (ET-Eng-M + XGB-Eng-M),Persist-Last,1.17480107697655,4.0751101699649785,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 47–51 (confirmation)",5,ENS (ET-Eng-M + XGB-Eng-M),Persist-24h,1.17480107697655,2.193388131593792,25,25,True,True,True,model vs baseline
+"grouped CV, seeds 42–46",1,ET-Eng-M-Res24,ET-Eng-M,0.9859097633305745,0.7511889262357003,1,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",1,ET-Eng-M-ResLast,ET-Eng-M,1.0831359791793347,0.7511889262357003,0,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",2,ET-Eng-M-Res24,ET-Eng-M,0.7857680295024837,0.5029736571274255,0,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",2,ET-Eng-M-ResLast,ET-Eng-M,0.7612161027072903,0.5029736571274255,0,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",3,ET-Eng-M-Res24,ET-Eng-M,6.70981065095511,3.0912437457694932,0,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",3,ET-Eng-M-ResLast,ET-Eng-M,5.107320902836103,3.0912437457694932,0,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",4,ET-Eng-M-Res24,ET-Eng-M,1.5753282273376832,1.3090722879876064,0,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",4,ET-Eng-M-ResLast,ET-Eng-M,1.5010430866538602,1.3090722879876064,0,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",5,ET-Eng-M-Res24,ET-Eng-M,1.6739114384533447,1.3841071414912063,4,25,False,False,False,arm vs E
+"grouped CV, seeds 42–46",5,ET-Eng-M-ResLast,ET-Eng-M,1.5494201476839002,1.3841071414912063,5,25,False,False,False,arm vs E
+"purged CV, seeds 42–46",1,ET-Eng-M-Res24,ET-Eng-M,1.3337963730481217,1.6893230010284745,20,25,True,True,True,arm vs E
+"purged CV, seeds 42–46",1,ET-Eng-M-ResLast,ET-Eng-M,1.547194586848801,1.6893230010284745,11,25,True,False,False,arm vs E
+"purged CV, seeds 42–46",2,ET-Eng-M-Res24,ET-Eng-M,1.0031212217196912,0.7907491019115863,1,25,False,False,False,arm vs E
+"purged CV, seeds 42–46",2,ET-Eng-M-ResLast,ET-Eng-M,1.0462465083170052,0.7907491019115863,0,25,False,False,False,arm vs E
+"purged CV, seeds 42–46",4,ET-Eng-M-Res24,ET-Eng-M,1.8105070963513357,1.936327444974277,15,25,True,False,False,arm vs E
+"purged CV, seeds 42–46",4,ET-Eng-M-ResLast,ET-Eng-M,1.8355455267126064,1.936327444974277,16,25,True,False,False,arm vs E
+"purged CV, seeds 42–46",5,ET-Eng-M-Res24,ET-Eng-M,1.980356474606134,2.377270141968885,15,25,True,False,False,arm vs E
+"purged CV, seeds 42–46",5,ET-Eng-M-ResLast,ET-Eng-M,1.9485720566737375,2.377270141968885,20,25,True,True,True,arm vs E
+"grouped CV, seeds 42–46",1,ET-Eng-M,ET-Eng-M-Res24,0.7511889262357003,0.9859097633305745,24,25,True,True,True,E vs arm
+"grouped CV, seeds 42–46",2,ET-Eng-M,ET-Eng-M-Res24,0.5029736571274255,0.7857680295024837,25,25,True,True,True,E vs arm
+"grouped CV, seeds 42–46",3,ET-Eng-M,ET-Eng-M-Res24,3.0912437457694932,6.70981065095511,25,25,True,True,True,E vs arm
+"grouped CV, seeds 42–46",4,ET-Eng-M,ET-Eng-M-Res24,1.3090722879876064,1.5753282273376832,25,25,True,True,True,E vs arm
+"grouped CV, seeds 42–46",5,ET-Eng-M,ET-Eng-M-Res24,1.3841071414912063,1.6739114384533447,21,25,True,True,True,E vs arm
+"purged CV, seeds 42–46",1,ET-Eng-M,ET-Eng-M-Res24,1.6893230010284745,1.3337963730481217,5,25,False,False,False,E vs arm
+"purged CV, seeds 42–46",2,ET-Eng-M,ET-Eng-M-Res24,0.7907491019115863,1.0031212217196912,24,25,True,True,True,E vs arm
+"purged CV, seeds 42–46",4,ET-Eng-M,ET-Eng-M-Res24,1.936327444974277,1.8105070963513357,10,25,False,False,False,E vs arm
+"purged CV, seeds 42–46",5,ET-Eng-M,ET-Eng-M-Res24,2.377270141968885,1.980356474606134,10,25,False,False,False,E vs arm
+"grouped CV, seeds 42–46",1,ET-Eng-M-ResLast,ET-Eng-M-Res24,1.0831359791793347,0.9859097633305745,10,25,False,False,False,arm vs arm
+"grouped CV, seeds 42–46",2,ET-Eng-M-ResLast,ET-Eng-M-Res24,0.7612161027072903,0.7857680295024837,17,25,True,False,False,arm vs arm
+"grouped CV, seeds 42–46",3,ET-Eng-M-ResLast,ET-Eng-M-Res24,5.107320902836103,6.70981065095511,24,25,True,True,True,arm vs arm
+"grouped CV, seeds 42–46",4,ET-Eng-M-ResLast,ET-Eng-M-Res24,1.5010430866538602,1.5753282273376832,18,25,True,False,False,arm vs arm
+"grouped CV, seeds 42–46",5,ET-Eng-M-ResLast,ET-Eng-M-Res24,1.5494201476839002,1.6739114384533447,18,25,True,False,False,arm vs arm
+"purged CV, seeds 42–46",1,ET-Eng-M-ResLast,ET-Eng-M-Res24,1.547194586848801,1.3337963730481217,4,25,False,False,False,arm vs arm
+"purged CV, seeds 42–46",2,ET-Eng-M-ResLast,ET-Eng-M-Res24,1.0462465083170052,1.0031212217196912,12,25,False,False,False,arm vs arm
+"purged CV, seeds 42–46",4,ET-Eng-M-ResLast,ET-Eng-M-Res24,1.8355455267126064,1.8105070963513357,11,25,False,False,False,arm vs arm
+"purged CV, seeds 42–46",5,ET-Eng-M-ResLast,ET-Eng-M-Res24,1.9485720566737375,1.980356474606134,19,25,True,False,False,arm vs arm
+"purged CV, seeds 42–46",1,Persist-24h,ET-Eng-M,1.378652464993253,1.6893230010284745,15,25,True,False,False,Persist-24h vs model
+"purged CV, seeds 42–46",1,Persist-24h,ET-Eng-M-Res24,1.378652464993253,1.3337963730481217,6,25,False,False,False,Persist-24h vs model
+"purged CV, seeds 42–46",2,Persist-24h,ET-Eng-M,1.052562697207605,0.7907491019115863,1,25,False,False,False,Persist-24h vs model
+"purged CV, seeds 42–46",2,Persist-24h,ET-Eng-M-Res24,1.052562697207605,1.0031212217196912,5,25,False,False,False,Persist-24h vs model
+"purged CV, seeds 42–46",4,Persist-24h,ET-Eng-M,1.7905191842117538,1.936327444974277,14,25,True,False,False,Persist-24h vs model
+"purged CV, seeds 42–46",4,Persist-24h,ET-Eng-M-Res24,1.7905191842117538,1.8105070963513357,14,25,True,False,False,Persist-24h vs model
+"purged CV, seeds 42–46",5,Persist-24h,ET-Eng-M,2.191532124029579,2.377270141968885,13,25,True,False,False,Persist-24h vs model
+"purged CV, seeds 42–46",5,Persist-24h,ET-Eng-M-Res24,2.191532124029579,1.980356474606134,3,25,False,False,False,Persist-24h vs model
+"grouped CV, seeds 42–46",1,Persist-24h,ET-Eng-M-Res24,1.378652464993253,0.9859097633305745,1,25,False,False,False,Persist-24h vs model
+"grouped CV, seeds 42–46",2,Persist-24h,ET-Eng-M-Res24,1.052562697207605,0.7857680295024837,0,25,False,False,False,Persist-24h vs model
+"grouped CV, seeds 42–46",3,Persist-24h,ET-Eng-M-Res24,12.456824076469125,6.70981065095511,0,25,False,False,False,Persist-24h vs model
+"grouped CV, seeds 42–46",4,Persist-24h,ET-Eng-M-Res24,1.7905191842117538,1.5753282273376832,1,25,False,False,False,Persist-24h vs model
+"grouped CV, seeds 42–46",5,Persist-24h,ET-Eng-M-Res24,2.191532124029579,1.6739114384533447,3,25,False,False,False,Persist-24h vs model
+"purged CV, seeds 47–51 (confirmation)",1,ET-Eng-M-Res24,Persist-24h,1.3265966178596849,1.3784072359413169,19,25,True,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",1,ET-Eng-M-Res24,ET-Eng-M,1.3265966178596849,1.922834937431388,20,25,True,True,True,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",2,ET-Eng-M-Res24,Persist-24h,1.0860853120012206,1.0493902029049325,17,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",2,ET-Eng-M-Res24,ET-Eng-M,1.0860853120012206,0.8266477983451201,3,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",4,ET-Eng-M-Res24,Persist-24h,1.8138158538896423,1.7905919812192597,11,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",4,ET-Eng-M-Res24,ET-Eng-M,1.8138158538896423,1.9307796548920924,13,25,True,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",5,ET-Eng-M-Res24,Persist-24h,1.9446723474571148,2.193388131593792,23,25,True,True,True,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",5,ET-Eng-M-Res24,ET-Eng-M,1.9446723474571148,2.2341975377510446,16,25,True,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",1,ET-Eng-M,Persist-24h,1.922834937431388,1.3784072359413169,10,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",1,ET-Eng-M,ET-Eng-M-Res24,1.922834937431388,1.3265966178596849,5,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",2,ET-Eng-M,Persist-24h,0.8266477983451201,1.0493902029049325,23,25,True,True,True,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",2,ET-Eng-M,ET-Eng-M-Res24,0.8266477983451201,1.0860853120012206,22,25,True,True,True,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",4,ET-Eng-M,Persist-24h,1.9307796548920924,1.7905919812192597,12,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",4,ET-Eng-M,ET-Eng-M-Res24,1.9307796548920924,1.8138158538896423,12,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",5,ET-Eng-M,Persist-24h,2.2341975377510446,2.193388131593792,13,25,False,False,False,model vs baseline
+"purged CV, seeds 47–51 (confirmation)",5,ET-Eng-M,ET-Eng-M-Res24,2.2341975377510446,1.9446723474571148,9,25,False,False,False,model vs baseline

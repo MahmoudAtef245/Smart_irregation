@@ -102,15 +102,14 @@ def fig_mae_r2(cfg: dict) -> None:
             g = sv[(sv["protocol"] == prot) & (sv["metric"] == metric)]
             w = 0.8 / len(MODELS7)
             for i, s in enumerate(secs):
+                neg = []
                 for j, m in enumerate(MODELS7):
                     r = g[(g["sector"] == s) & (g["model"] == m)]
                     if r.empty:
                         continue
                     x, mu, sd = i - 0.4 + (j + 0.5) * w, r["mean"].iloc[0], r["sd"].iloc[0]
-                    lo = 0.0 if metric == "R2" else None
-                    if lo is not None and mu < lo:
-                        ax.annotate(f"{mu:.2f}", (x, lo), xytext=(0, 6), textcoords="offset points", ha="center",
-                                    fontsize=7, color=COLOR[m], arrowprops={"arrowstyle": "->", "color": COLOR[m]})
+                    if metric == "R2" and mu < 0:
+                        neg.append(f"{m} {mu:.2f}".replace("-", "−", 1) if False else f"{m} \u2212{abs(mu):.2f}")
                         continue
                     ax.errorbar(x, mu, yerr=sd, fmt=MARKER[m], ms=3.2, color=COLOR[m], mec="#333333" if
                                 m == NAMES["Ridge-Base"] else COLOR[m], mew=0.4, capsize=1.5, lw=0.8,
@@ -118,10 +117,10 @@ def fig_mae_r2(cfg: dict) -> None:
                 b24 = g[(g["sector"] == s) & (g["model"] == P24)]["mean"].iloc[0]
                 bl = g[(g["sector"] == s) & (g["model"] == PL)]["mean"].iloc[0]
                 if metric == "R2":
-                    neg = [f"{n} {v:.2f}" for n, v in ((P24, b24), (PL, bl)) if v < 0]
+                    neg += [f"{n} \u2212{abs(v):.2f}" for n, v in ((P24, b24), (PL, bl)) if v < 0]
                     if neg:
-                        ax.text(i, 0.03, "below 0:\n" + "\n".join(neg), fontsize=7, color="#555555", ha="center",
-                                va="bottom")
+                        ax.text(i + 0.5, 0.01, "R² below 0 in S" + s + ":\n" + "\n".join(neg), fontsize=7,
+                                color="#555555", ha="left", va="bottom")
                     baseline_lines(ax, i - 0.45, i + 0.45, b24 if b24 >= 0 else np.nan, bl if bl >= 0 else None)
                 else:
                     baseline_lines(ax, i - 0.45, i + 0.45, b24, bl)
@@ -149,8 +148,8 @@ def fig_mae_r2(cfg: dict) -> None:
          f"metric. Left: purged CV (primary protocol; sector 3 not estimable under the purge). Right: grouped CV "
          f"(standard but optimistic). {RES24} is the main model, {ETM} the main comparison model; {ENS} is the "
          f"candidate selected by the pre-registered Phase 7 rule (post hoc). Grey dashed line: {P24}; grey dotted "
-         f"line: {PL} (no training, identical under both protocols). R² values below 0 are shown as arrows with "
-         f"their value. Source: summary_all.csv.")
+         f"line: {PL} (no training, identical under both protocols). R² values below 0 are listed as text in "
+         f"the panel. Source: summary_all.csv.")
 
 
 def fig_effects(cfg: dict) -> None:
@@ -268,8 +267,11 @@ def fig_shap(cfg: dict) -> None:
         ax.set_title(m + (" (tree part: residual over the 24-h mean)" if m == RES24 else ""))
     axes[1].legend(loc="lower right")
     fig.tight_layout()
-    plat = ", ".join(f"{NAMES['E-res' if c == 'E-res-pg' else 'E']}: {p}"
+    plat = "; ".join(f"{NAMES['E-res' if c == 'E-res-pg' else 'E']} on the {p}"
+                     + (" (its laptop refits did not all reproduce their records, so the laptop result is not used)"
+                        if p == "kaggle" else "")
                      for c, p in ident.groupby("config")["platform"].first().items())
+    plat = plat.replace("the kaggle", "Kaggle")
     save(fig, cfg, "shap_importance_res24_and_et_eng_m",
          f"Global SHAP importance (mean |SHAP|) of the 12 most important inputs, purged CV, seed-42 fold models; "
          f"bars: unweighted mean over sectors 1, 2, 4, 5; markers: per sector. Left: {RES24} — the explained output "
@@ -277,7 +279,7 @@ def fig_shap(cfg: dict) -> None:
          f"{ETM}. TreeExplainer on up to 500 test rows per fold (numpy default_rng(42)). Refit note: all "
          f"{len(ident)} fold models were refitted from their recorded hyperparameters and reproduce their recorded "
          f"test predictions exactly (max |refit − record| = {ident['max_abs_diff_vs_recorded'].max():.0e}); "
-         f"platform — {plat}. Source: shap_importance.csv.")
+         f"refitted {plat}. Source: shap_importance.csv.")
 
 
 def fig_purged_vs_grouped(cfg: dict) -> None:
@@ -300,7 +302,7 @@ def fig_purged_vs_grouped(cfg: dict) -> None:
     ax.plot([], [], "o", mfc="white", mec="#333333", label="grouped CV")
     ax.plot([], [], "o", color="#333333", label="purged CV")
     ax.set_ylim(len(MODELS7) - 0.5, -1.1)
-    ax.legend(loc="upper right")
+    ax.legend(loc="center right")
     fig.tight_layout()
     msg = pd.read_csv(cfg["paths"]["tables_dir"] / "phase8_81b_messages.csv")
     kept = msg.loc[msg["quantity"].str.startswith("purged runs: share of the outer training rows"), "value"].iloc[0]
@@ -328,8 +330,8 @@ def fig_per_class(cfg: dict) -> None:
         ax.set_title(f"S{s}")
         ax.set_ylim(0, 1.05)
     axes[0].set_ylabel("F1 of the class")
-    axes[0].legend(loc="lower left")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0))
     save(fig, cfg, "per_class_f1_res24_and_et_eng_m",
          f"Per-class F1 under purged CV (seeds 42–46; fold value, mean over the folds where the class is a label, "
          f"then mean ± SD over seeds), {RES24} vs {ETM}, sectors 1, 2, 4, 5. Classes absent from a sector's target "
@@ -355,7 +357,7 @@ def fig_confusion(cfg: dict) -> None:
                     if np.isfinite(v) and v >= 0.005:
                         ax.text(b, a, f"{100 * v:.0f}", ha="center", va="center", fontsize=7,
                                 color="white" if v > 0.6 else "#222222")
-            ax.set_xticks(range(len(cls)), [c[:3] for c in cls])
+            ax.set_xticks(range(len(cls)), [c[:3] for c in cls], rotation=90 if len(cls) > 4 else 0)
             ax.set_yticks(range(len(cls)), [f"{c[:3]} (n={int(tot.get(c, 0)):,})" for c in cls])
             ax.grid(False)
             ax.set_title(f"{m}, S{s}" if col == 0 else f"S{s}")

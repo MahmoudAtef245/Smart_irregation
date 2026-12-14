@@ -366,7 +366,7 @@ def t_purged_vs_grouped(sv: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, str]
     pv = a.pivot_table(index=["model", "sector"], columns="protocol", values="mean").reset_index()
     pv["rise under the purge (%)"] = 100 * (pv[P_PG] / pv[P_GR] - 1)
     pv["model"] = pd.Categorical(pv["model"], models, ordered=True)
-    pv = pv.sort_values(["model", "sector"])
+    pv = pv.sort_values(["model", "sector"], key=lambda c: c.str.len() * 10 + c.str[0].astype(int) if c.name == "sector" else c)
     msg = pd.read_csv(tables_dir(cfg) / "phase8_81b_messages.csv")
     kept = msg.loc[msg["quantity"].str.startswith("purged runs: share of the outer training rows"), "value"].iloc[0]
     md = ["# Purged vs grouped CV: MAE (% VWC), seeds 42–46, sectors 1, 2, 4, 5\n",

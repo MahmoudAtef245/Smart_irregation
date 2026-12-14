@@ -67,6 +67,30 @@ python -m src.evaluation.phase8_confirm --stage tables
 python -m src.evaluation.phase8_irrigation
 ```
 
+## Step 8.2: paper material (P8-D27 ... P8-D30)
+Outputs: `reports/paper/phase8/` (tables `*.csv` + `*.md`, `PAPER_NUMBERS.md`, `paper_numbers.csv`) and
+`reports/paper/phase8/figures/` (`*.png` at 300 dpi, `*.pdf`, `captions.md`).
+- Kaggle water re-check of step 8.1c, saved for repetition (P8-D27): `notebooks/phase8_conf_water_kernel.ipynb` and
+  `notebooks/phase8_conf_water_kernel-metadata.json`. Upload the private datasets named in the metadata (code zip of
+  commit `84947fb`; the merged `res` record file with a marker file `CONF81C_RECORDS`), then
+  `kaggle kernels push -p <folder holding the two files, the metadata renamed to kernel-metadata.json>`.
+- Refits (P8-D29), laptop first:
+```
+python -m src.evaluation.phase8_refit --stage ridge-water
+python -m src.evaluation.phase8_refit --stage shap --tag laptop
+```
+- A configuration whose laptop SHAP refits do not all reproduce their records (ET-Eng-M, `E-pg`: 18 of 20) is
+  refitted on Kaggle: `notebooks/phase8_shap_kernel.ipynb` with `notebooks/phase8_shap_kernel-metadata.json`
+  (code zip of commit `8865463`; records dataset with `purge/L0/tasks.jsonl` and a marker file `SHAP82_RECORDS`).
+  It runs `python -m src.evaluation.phase8_refit --stage shap --configs E-pg --tag kaggle`; copy its
+  `phase8_82_shap_identity_kaggle.csv` and `phase8_82_shap_kaggle.csv` to `reports/tables/`.
+- Tables, figures and numbers:
+```
+python -m src.evaluation.phase8_paper --shap-tag E-res-pg=laptop,E-pg=kaggle
+python -m src.viz.phase8_figures
+python -m src.evaluation.phase8_paper_numbers
+```
+
 ## Checks at the end of every step
 ```
 python -m src.evaluation.phase7_records_check --since 434c5e3 2a248fd 32e0c9d --all-files --sizes

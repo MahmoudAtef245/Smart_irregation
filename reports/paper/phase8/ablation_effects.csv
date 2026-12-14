@@ -1,0 +1,139 @@
+protocol,effect,x,y,sector,metric,mean_diff,sd_diff,x better in seeds
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,1,MAE,-0.1566259302771555,0.2364904993219533,4/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,1,R2,-0.003946527286072121,0.048920985333448914,3/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,1,F1_macro,0.01742863976648641,0.030653560379669,4/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,2,MAE,-0.13426231199304114,0.10200102568748533,5/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,2,R2,0.0037223994234523382,0.0051750375384554065,4/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,2,F1_macro,0.03178617657625023,0.027868831177563835,5/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,4,MAE,-0.3617502762909356,0.3564212780781016,5/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,4,R2,0.024407036846320507,0.030880555851126236,5/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,4,F1_macro,-0.019744456121622102,0.01997395302569063,1/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,5,MAE,-0.4868339534004874,0.1363702398782543,5/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,5,R2,0.005503189481185511,0.005880679407265239,4/5
+"purged CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,5,F1_macro,0.059655456935058825,0.030235787773989737,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,1,MAE,-0.7753422554306879,0.3498912184407784,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,1,R2,0.0877708310704595,0.0619637065988771,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,1,F1_macro,0.060491177388587024,0.021214098220578355,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,2,MAE,-0.17514590414300973,0.040524262187448395,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,2,R2,0.007282119106586471,0.004265057426656622,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,2,F1_macro,-0.03531528072377874,0.014005113205729733,0/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,4,MAE,-0.2965166403854726,0.168596502926933,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,4,R2,0.014544532060805105,0.016140467436343654,4/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,4,F1_macro,0.046970480976284444,0.006280503552160052,5/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,5,MAE,-0.23188735611270986,0.23478220165826327,4/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,5,R2,0.00331115375703408,0.00868351922950511,4/5
+"purged CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,5,F1_macro,-0.04974166132415436,0.014018812430981041,0/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,1,MAE,-0.9319681857078435,0.20312379553969692,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,1,R2,0.08382430378438739,0.036623522671712636,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,1,F1_macro,0.07791981715507343,0.03515573270604234,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,2,MAE,-0.3094082161360509,0.07491654371022308,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,2,R2,0.01100451853003881,0.005016292561425872,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,2,F1_macro,-0.0035291041475285167,0.03217966321930902,2/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,4,MAE,-0.6582669166764081,0.21760643216750997,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,4,R2,0.03895156890712561,0.01821791542801469,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,4,F1_macro,0.027226024854662346,0.0200155230748565,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,5,MAE,-0.7187213095131972,0.10993820420372588,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,5,R2,0.00881434323821959,0.004698904757031128,5/5
+"purged CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,5,F1_macro,0.009913795610904464,0.01696541024582251,4/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,1,MAE,-0.3555266279803527,0.24428074620183704,5/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,1,R2,0.009619261598122852,0.013608549344740855,4/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,1,F1_macro,-0.02355347164909625,0.0022370725237059906,0/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,2,MAE,0.21237211980810472,0.06750582463487745,0/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,2,R2,-0.016020348767654034,0.006857191293602609,0/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,2,F1_macro,-0.027078988288297644,0.013168870028715465,0/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,4,MAE,-0.1258203486229411,0.01792703367373607,5/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,4,R2,-0.03838635547968716,0.004933548127317637,0/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,4,F1_macro,-0.08216651838115852,0.008381940902013978,0/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,5,MAE,-0.396913667362751,0.21833500765388225,5/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,5,R2,0.004267416519933787,0.007349125853210442,3/5
+"purged CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,5,F1_macro,0.06680307115718556,0.010476782207768029,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,1,MAE,-0.34493249434913376,0.034407433701556765,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,1,R2,0.024558799022694266,0.0019442315092526188,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,1,F1_macro,0.027738690800501797,0.019476826166196032,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,2,MAE,-0.21241043477204763,0.03072287960926544,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,2,R2,0.01002981199603612,0.0024989955685368387,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,2,F1_macro,0.047066568210595426,0.030098863590444568,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,3,MAE,-1.6207456909122464,0.24694043259215592,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,3,R2,0.20093828729720303,0.02511378852502078,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,3,F1_macro,0.058151562980313785,0.01834564181222387,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,4,MAE,-0.5828782367548966,0.1543790088066084,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,4,R2,0.04041947026959727,0.011728188335669736,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,4,F1_macro,0.1379012824080415,0.03439075488767151,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,5,MAE,-0.378572768618368,0.1313779152283418,5/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,5,R2,0.0023023750552053635,0.002554081711380988,4/5
+"grouped CV, seeds 42–46","feature effect, XGB-M (XGB-Eng-M − XGB-Base-M)",XGB-Eng-M,XGB-Base-M,5,F1_macro,0.03575324564981432,0.005985904928198114,5/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,1,MAE,-0.041177180145044276,0.022713527723119763,5/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,1,R2,-0.004538659594125316,0.004716850104743764,1/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,1,F1_macro,-0.00395701369976158,0.003470773853314645,0/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,2,MAE,-0.03530116666848141,0.03621492664550521,4/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,2,R2,-0.00018162913764989684,0.0032209140479767307,3/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,2,F1_macro,-0.002836063665934185,0.017658059241024475,1/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,3,MAE,-0.47051634898952716,0.12670073161309042,5/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,3,R2,0.0676825819289975,0.0156494201495216,5/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,3,F1_macro,0.05699552030754582,0.012242787065030968,5/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,4,MAE,0.04955935301928558,0.09118445255014679,2/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,4,R2,-0.00958206003468225,0.004983258916018171,0/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,4,F1_macro,0.019584327328923744,0.008636937805102022,5/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,5,MAE,-0.0936390925447613,0.07442621149748417,5/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,5,R2,-0.001947826294353372,0.0031460590960301184,2/5
+"grouped CV, seeds 42–46","algorithm effect, monotone, F1 inputs (ET-Eng-M − XGB-Eng-M)",ET-Eng-M,XGB-Eng-M,5,F1_macro,-0.004085500350195015,0.0035982578384766645,1/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,1,MAE,-0.38610967449417805,0.049208846698926244,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,1,R2,0.02002013942856895,0.0056631516608380145,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,1,F1_macro,0.023781677100740216,0.02002858655613797,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,2,MAE,-0.24771160144052903,0.021154647264278643,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,2,R2,0.009848182858386224,0.0008195068049998162,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,2,F1_macro,0.044230504544661244,0.016962837846357413,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,3,MAE,-2.0912620399017734,0.1846247781597612,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,3,R2,0.2686208692262005,0.029743109517181617,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,3,F1_macro,0.11514708328785961,0.014011415103820974,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,4,MAE,-0.5333188837356111,0.11736959506282243,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,4,R2,0.03083741023491502,0.007767675103189458,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,4,F1_macro,0.15748560973696527,0.03893814675206645,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,5,MAE,-0.4722118611631293,0.07944914379022044,5/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,5,R2,0.0003545487608519915,0.004530911746024996,2/5
+"grouped CV, seeds 42–46",total (ET-Eng-M − XGB-Base-M),ET-Eng-M,XGB-Base-M,5,F1_macro,0.03166774529961931,0.008036184121160335,5/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,1,MAE,-0.0542355651492322,0.04041541146636072,4/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,1,R2,0.004194084812881038,0.0049756353018772185,4/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,1,F1_macro,0.003215181750883045,0.006770902916946437,3/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,2,MAE,-0.011834340518311271,0.0023590909811120387,5/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,2,R2,0.001708735021755925,0.0006383596876751225,5/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,2,F1_macro,0.028522574296676484,0.02154230083042518,4/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,3,MAE,0.3276144540147884,0.12944770876160638,0/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,3,R2,-0.020157744408694,0.01487158155167178,1/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,3,F1_macro,-0.014755232263082396,0.013520792745295213,1/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,4,MAE,-0.009799780579426187,0.026808444556189307,3/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,4,R2,0.00025760423575726943,0.002289366435782167,2/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,4,F1_macro,0.0078048939642703765,0.00646826433075731,5/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,5,MAE,0.038535602984652154,0.065995355427892,1/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,5,R2,-0.00032137796892048873,0.0024456888542453443,1/5
+"grouped CV, seeds 42–46","constraint effect, ET (ET-Eng-M − ET-Eng)",ET-Eng-M,ET-Eng,5,F1_macro,-0.003480630159203635,0.0006327755265590135,0/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,1,MAE,0.028233983324230837,0.019161012094602095,0/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,1,R2,-0.0006661701106775331,0.0006138387148727936,1/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,1,F1_macro,0.0007686421501385654,0.0021089625688611425,3/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,2,MAE,-0.008113132072180163,0.031055419967575708,3/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,2,R2,0.0022812494627766355,0.00247720094407931,4/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,2,F1_macro,0.020620142216205582,0.023465969933447038,4/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,3,MAE,0.013740850179902165,0.09429573381453502,3/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,3,R2,0.006118725631718336,0.013043765558870126,4/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,3,F1_macro,-0.001357950265562513,0.026170779286245366,3/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,4,MAE,-0.0062349388869419545,0.02840672239993164,2/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,4,R2,-7.992270927761335e-05,0.0005016766264657368,2/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,4,F1_macro,0.004404033677779773,0.012202711220872457,3/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,5,MAE,-0.02631250214037757,0.14308931581815268,3/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,5,R2,0.0019485040211918657,0.006740737342946837,2/5
+"grouped CV, seeds 42–46","constraint effect, XGB (XGB-Eng-M − XGB-Eng)",XGB-Eng-M,XGB-Eng,5,F1_macro,-0.0013611988266221786,0.002555676100486319,2/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,1,MAE,0.23472083709487385,0.0501643084983929,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,1,R2,-0.007827087016774526,0.005434463563008749,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,1,F1_macro,-0.017631733219541323,0.0052003843613630035,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,2,MAE,0.2827943723750583,0.009900316590399982,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,2,R2,-0.012517919255210707,0.00031127039357393835,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,2,F1_macro,-0.1051583795644784,0.007507997654401099,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,3,MAE,3.6185669051856166,0.29697369760894254,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,3,R2,-0.5750219497496557,0.09192681240794612,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,3,F1_macro,-0.1787177798892079,0.012583875860613866,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,4,MAE,0.2662559393500768,0.011504164638422864,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,4,R2,-0.027355140665259015,0.0020522628019412825,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,4,F1_macro,-0.23025358128981246,0.004028515927287483,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,5,MAE,0.2898042969621379,0.0992645956693857,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,5,R2,-0.01205922210267052,0.004502260164589307,0/5
+"grouped CV, seeds 42–46",residual target over the 24-h mean (ET-Eng-M-Res24 − ET-Eng-M),ET-Eng-M-Res24,ET-Eng-M,5,F1_macro,-0.09220562658984044,0.03847796374523889,0/5

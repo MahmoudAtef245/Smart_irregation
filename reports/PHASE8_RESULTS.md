@@ -353,3 +353,56 @@ The observed effects do not rise with the volume in any sector, and 5–6 of the
 3. **R24 is more stable than ET-Eng-M across seeds** (S1 SD 0.07 vs 0.47).
 4. **Under the grouped CV the order reverses:** ET-Eng-M beats R24 in every sector (step 8.1b). The paper material must state both, with the purged results primary (P8-D17).
 5. **The water response of every model is only loosely supported by the observed data.** The purged models respond weakly. The qualifier of message 5 (P8-D26: observational, not causal) applies, and the dose-response should be presented as a plausibility check only.
+
+## Step 8.2: paper material (2026-12-14)
+
+**Pre-registered** before any 8.2 refit, table or figure in `PHASE8_PLAN.md` §1d (commit `7bb3aaf`):
+- P8-D27: the exact Kaggle kernel of the step 8.1c water re-check, saved in `notebooks/`, and the Linux path fix;
+- P8-D28: framing (ET-Eng-M-Res24 main model, ET-Eng-M next to it, purged results first, caveats, the member's
+  wording of key message 5, limitations and future work);
+- P8-D29: refit rules (exact reproduction, tolerance 1e-9; laptop first, Kaggle if a refit does not reproduce);
+- P8-D30: per-class F1 and confusion of the main model.
+
+The code (`src/evaluation/phase8_refit.py`, `phase8_paper.py`, `src/viz/phase8_figures.py`, the `paper:` block of
+`configs/phase8.yaml`) was committed in `8865463` before the Kaggle SHAP refit. `src/evaluation/phase8_paper_numbers.py`
+and `tests/test_phase8_paper.py` were written after it (they read the finished tables only).
+
+### Outputs
+- `reports/paper/phase8/`: 12 tables as `.md` and 19 data files as `.csv`, `PAPER_NUMBERS.md` (names, main model and caveats, key
+  messages, exploratory RL section, methods, limitations, future work, evidence map) and `paper_numbers.csv`
+  (48 numbers, each with source file and selection).
+- `reports/paper/phase8/figures/`: 10 figures (`.png` at 300 dpi and `.pdf`), descriptive names without numbers,
+  `captions.md` with a colour table (Okabe–Ito; Persist-24h grey and dashed).
+
+### Refits (P8-D29)
+| refit | where | reproduces its records | used |
+|---|---|---|---|
+| Ridge water response, 4 configurations (90 fold models, seed 42) | laptop | 90/90 (max diff 0) | yes |
+| SHAP, ET-Eng-M-Res24 (E-res-pg, seed 42, 20 fold models) | laptop | 20/20 (max diff 0) | yes |
+| SHAP, ET-Eng-M (E-pg, seed 42, 20 fold models) | laptop | **18/20** (S1 fold 2: 0.114; S2 fold 3: 0.016) | **no** |
+| SHAP, ET-Eng-M (same 20 fold models) | Kaggle, code `8865463` | 20/20 (max diff 0) | yes |
+
+- The Kaggle session (`farmguard-phase8-shap82`, private; code dataset `farmguard-phase7-code-8865463`, records
+  dataset `farmguard-phase8-shap-records`) verified all 428 code files against commit `8865463`, all 39 pinned
+  packages and the dataset files; wall time 0.17 h. The output hashes match its log. The kernel is saved as
+  `notebooks/phase8_shap_kernel.ipynb` (identical cells to the pushed kernel) with its metadata.
+- The ET-Eng-M laptop/Kaggle difference is the platform effect seen in step 8.1c (4 of 20 seed-47 refits); seed 42
+  S1 fold 2 was already noted there as differing on the laptop.
+- The water-response figures use only refits already verified on Kaggle (steps 7.2, 7.3, 8.1b, 8.1c) and the Ridge
+  refits above. Predicted vs observed, per-class F1 and confusion come from the records, without refits.
+
+### Findings that are new in step 8.2
+- **SHAP (purged, seed 42):** the 24-h soil-moisture statistics and the season inputs dominate both models. For
+  ET-Eng-M the top inputs are `sm_max_24h`, `sm_mean_24h`, `sm_mean_6h`, `doy_sin` (mean |SHAP| 2.15, 1.89, 1.88,
+  1.43 % VWC). For the tree part of ET-Eng-M-Res24 they are `sm_mean_24h`, `quarter`, `doy_sin`, `sm_min_24h`
+  (0.22, 0.20, 0.18, 0.16); `water_vol_to_24h` is sixth (0.12). The Res24 values are about ten times smaller because
+  o(t) is not attributed (`shap_importance.md`).
+- **Ridge water response:** Ridge is not monotone. Its largest share of rows with a negative response per
+  configuration is 100 % (Ridge-Base, grouped CV, S3), 62.7 % (Ridge-Eng, grouped CV), 58.3 % (Ridge-Eng, purged)
+  and 20.5 % (Ridge-Base, purged) (`water_response.csv`).
+- **Res24 F1-macro in S4:** part of its gap comes from 5 rows (over five seeds) predicted as Danger, a class absent
+  from the S4 target, which then enters the macro average with F1 = 0 (`confusion_purged.csv`). Stated with caveat 4
+  in `PAPER_NUMBERS.md`.
+- Every other number in the paper material repeats a step 8.1b/8.1c result. The test
+  `test_paper_numbers_match_the_rule` checks the four-sector means against `phase8_81c_rule.csv`, and
+  `test_grouped_ablation_matches_phase7_decomposition` checks the ablation against Phase 7.
