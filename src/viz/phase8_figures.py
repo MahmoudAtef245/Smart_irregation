@@ -279,8 +279,8 @@ def fig_shap(cfg: dict) -> None:
          f"bars: unweighted mean over sectors 1, 2, 4, 5; markers: per sector. Left: {RES24} — the explained output "
          f"is its tree part, i.e. the residual over the 24-h mean o(t), which itself is not attributed. Right: "
          f"{ETM}. The left panel explains only the correction on top of the 24-h mean, which is why its scale is "
-         f"about seven to ten times smaller ({ETM} / {RES24}: largest input {r_top:.1f}, sum over all inputs "
-         f"{r_sum:.1f}); the x-axes differ. TreeExplainer on up to 500 test rows per fold (numpy default_rng(42)). Refit note: all "
+         f"7–10 times smaller ({r_top:.1f} for the largest input, {r_sum:.1f} for the sum; {ETM} / {RES24}); "
+         f"the x-axes differ. TreeExplainer on up to 500 test rows per fold (numpy default_rng(42)). Refit note: all "
          f"{len(ident)} fold models were refitted from their recorded hyperparameters and reproduce their recorded "
          f"test predictions exactly (max |refit − record| = {ident['max_abs_diff_vs_recorded'].max():.0e}); "
          f"refitted {plat}. Source: shap_importance.csv.")

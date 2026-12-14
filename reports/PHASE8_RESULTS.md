@@ -451,3 +451,14 @@ with where Ridge responds negatively** (largest share of negative rows per secto
 100 % in S3 (grouped, where it is absent too); in S1 and S2, where the in-season pattern is clearest, Ridge's shares
 are 0–20.3 %. So even the post-hoc result does not make the explanation likely for Ridge here. It is reported
 for the member's decision only.
+
+## Wording fixed by the member after P8-D31 (P8-D32, 2026-12-14)
+- **In-season irrigation timing** (the post-hoc table above) stays in this file only, labelled post hoc; it is not
+  in the paper material.
+- **`PAPER_NUMBERS.md`** has one new discussion point, matching the paper's discussion: a check fixed in advance
+  (P8-D31) supported the drier-soil explanation in 1 of 5 sectors (S3), so the cause of the wrong-signed water
+  responses remains open. Its two numbers are in the evidence map, with `phase8_82_irrigation_timing.csv` as source.
+- **SHAP caption** (`captions.md`) now reads "7–10 times smaller (9.7 for the largest input, 7.3 for the sum)", as in
+  the paper text. The step 8.2 section above says "about ten times smaller"; that was written before the ratio was
+  measured, and the measured ratio replaces it.
+- No new runs.

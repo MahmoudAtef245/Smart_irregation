@@ -364,3 +364,12 @@ fast-forwarded.
 
 ### Next
 Phase 8 stays open only for changes requested while the paper is written. No training runs unless you ask.
+
+## Wording after P8-D31 (P8-D32, 2026-12-14)
+- Recorded as P8-D32 in `PHASE8_PLAN.md` §1e.
+- `PAPER_NUMBERS.md`: a discussion point saying that the pre-registered check supported the drier-soil explanation in
+  1 of 5 sectors (S3), so the cause of the wrong-signed responses remains open (evidence map: `D-timing`,
+  `D-timing-sectors`). The generator stops if the check's outcome ever changes. The in-season result is not in the paper
+  material (a test checks this).
+- `captions.md`: SHAP scale "7–10 times smaller (9.7 for the largest input, 7.3 for the sum)".
+- No figure image changed. PDFs that changed only in their creation date were restored. No new runs.

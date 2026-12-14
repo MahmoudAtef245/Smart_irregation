@@ -186,6 +186,19 @@ def build(cfg: dict) -> tuple[str, pd.DataFrame]:
         sd1[tag] = ev.v(f"C-sd-s1-{tag}", f"SD over seeds of the S1 MAE, {p}: {RES24} / {ETM}",
                         f"{mean(p, RES24, '1', col='sd'):.3f} / {mean(p, ETM, '1', col='sd'):.3f}", S,
                         f"protocol = {p}; sector = 1; metric = MAE; column sd")
+    # ------------------------------------------------------------------ discussion: irrigation timing (P8-D31, P8-D32)
+    it = pd.read_csv(td / "phase8_82_irrigation_timing.csv")
+    itp = it[it["measure"] == "primary"]
+    n_sup = int(itp["sector supports (primary)"].sum())
+    timing_n = ev.v("D-timing", "sectors in which irrigation events start at lower soil moisture than the rows without "
+                    "irrigation (pre-registered check P8-D31, primary measure)", f"{n_sup} of {len(itp)}",
+                    "reports/tables/phase8_82_irrigation_timing.csv",
+                    "measure = primary; column 'sector supports (primary)'")
+    timing_s = ev.v("D-timing-sectors", "sector(s) where the P8-D31 check holds",
+                    ", ".join(f"S{s}" for s in itp.loc[itp["sector supports (primary)"], "sector"]) or "none",
+                    "reports/tables/phase8_82_irrigation_timing.csv", "measure = primary; sector supports = True")
+    if bool(itp["data support (>= 3 of 5 sectors)"].iloc[0]):
+        raise SystemExit("P8-D31 check is supported; the P8-D32 discussion wording no longer applies")
     # ------------------------------------------------------------------ text
     names = pd.DataFrame([(NAMES[k], k, desc) for k, desc in [
         ("E-res", "monotone Extra Trees on F1, residual target over the 24-h mean (arm R24); main model"),
@@ -268,6 +281,13 @@ Caveats, stated wherever {RES24} is presented:
    flags predicted > 2 × observed: {flags}; observed effect ≤ 0 in {notpos} compared bins.)
 6. **Rare classes drive the F1-macro behaviour.** Under the purge, a class with no rows in a fold's training rows
    cannot be predicted from that fold: {rare}.
+
+**Discussion point: cause of the wrong-signed water responses (P8-D31, P8-D32).** Unconstrained models, and Ridge,
+which is not monotone, sometimes lower the prediction when water is added. One possible explanation is that
+irrigation tends to be applied to dry soil, so that a naive model learns that more water means drier soil. A check
+fixed in advance (P8-D31: soil moisture in the row before each irrigation event vs the rows without irrigation;
+supported if it holds in at least 3 of 5 sectors) supported this in **{timing_n} sectors** ({timing_s}). The cause
+of the wrong-signed responses therefore **remains open**.
 
 ## 4. Exploratory section: {RESL}
 

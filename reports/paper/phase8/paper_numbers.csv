@@ -46,4 +46,6 @@ C-f1s4-47,"F1-macro in S4, purged CV, seeds 47–51 (confirmation): ET-Eng-M-Res
 C-f1s4-absent,"S4, purged seeds 42–46: rows ET-Eng-M-Res24 predicts into classes absent from the S4 target (over 5 seeds)",Danger: 5,confusion_purged.csv,model = ET-Eng-M-Res24; sector = 4; pred = a class with no true rows
 C-sd-s1-42,"SD over seeds of the S1 MAE, purged CV, seeds 42–46: ET-Eng-M-Res24 / ET-Eng-M",0.043 / 0.210,summary_all.csv,"protocol = purged CV, seeds 42–46; sector = 1; metric = MAE; column sd"
 C-sd-s1-47,"SD over seeds of the S1 MAE, purged CV, seeds 47–51 (confirmation): ET-Eng-M-Res24 / ET-Eng-M",0.072 / 0.471,summary_all.csv,"protocol = purged CV, seeds 47–51 (confirmation); sector = 1; metric = MAE; column sd"
+D-timing,"sectors in which irrigation events start at lower soil moisture than the rows without irrigation (pre-registered check P8-D31, primary measure)",1 of 5,reports/tables/phase8_82_irrigation_timing.csv,measure = primary; column 'sector supports (primary)'
+D-timing-sectors,sector(s) where the P8-D31 check holds,S3,reports/tables/phase8_82_irrigation_timing.csv,measure = primary; sector supports = True
 X-resl,"MAE, purged CV, seeds 42–46, ET-Eng-M-ResLast",1.594,summary_all.csv,"protocol = purged CV, seeds 42–46; model = ET-Eng-M-ResLast; sector = 1,2,4,5; metric = MAE"

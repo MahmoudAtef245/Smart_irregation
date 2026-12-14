@@ -82,6 +82,13 @@ Caveats, stated wherever ET-Eng-M-Res24 is presented:
 6. **Rare classes drive the F1-macro behaviour.** Under the purge, a class with no rows in a fold's training rows
    cannot be predicted from that fold: S4 Saturation: 5 folds, ET-Eng-M-Res24 F1 of the class 0.00 at most.
 
+**Discussion point: cause of the wrong-signed water responses (P8-D31, P8-D32).** Unconstrained models, and Ridge,
+which is not monotone, sometimes lower the prediction when water is added. One possible explanation is that
+irrigation tends to be applied to dry soil, so that a naive model learns that more water means drier soil. A check
+fixed in advance (P8-D31: soil moisture in the row before each irrigation event vs the rows without irrigation;
+supported if it holds in at least 3 of 5 sectors) supported this in **1 of 5 sectors** (S3). The cause
+of the wrong-signed responses therefore **remains open**.
+
 ## 4. Exploratory section: ET-Eng-M-ResLast
 
 ET-Eng-M-ResLast (residual over the last reading) was proposed together with ET-Eng-M-Res24 after the step 8.1 results. It is
@@ -187,6 +194,8 @@ fresh seeds**. Purged mean MAE of S1, S2, S4, S5: 1.594.
 | C-f1s4-absent | S4, purged seeds 42–46: rows ET-Eng-M-Res24 predicts into classes absent from the S4 target (over 5 seeds) | Danger: 5 | confusion_purged.csv | model = ET-Eng-M-Res24; sector = 4; pred = a class with no true rows |
 | C-sd-s1-42 | SD over seeds of the S1 MAE, purged CV, seeds 42–46: ET-Eng-M-Res24 / ET-Eng-M | 0.043 / 0.210 | summary_all.csv | protocol = purged CV, seeds 42–46; sector = 1; metric = MAE; column sd |
 | C-sd-s1-47 | SD over seeds of the S1 MAE, purged CV, seeds 47–51 (confirmation): ET-Eng-M-Res24 / ET-Eng-M | 0.072 / 0.471 | summary_all.csv | protocol = purged CV, seeds 47–51 (confirmation); sector = 1; metric = MAE; column sd |
+| D-timing | sectors in which irrigation events start at lower soil moisture than the rows without irrigation (pre-registered check P8-D31, primary measure) | 1 of 5 | reports/tables/phase8_82_irrigation_timing.csv | measure = primary; column 'sector supports (primary)' |
+| D-timing-sectors | sector(s) where the P8-D31 check holds | S3 | reports/tables/phase8_82_irrigation_timing.csv | measure = primary; sector supports = True |
 | X-resl | MAE, purged CV, seeds 42–46, ET-Eng-M-ResLast | 1.594 | summary_all.csv | protocol = purged CV, seeds 42–46; model = ET-Eng-M-ResLast; sector = 1,2,4,5; metric = MAE |
 
 All sources are in `reports/paper/phase8/` unless a path is given.

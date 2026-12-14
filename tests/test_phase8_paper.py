@@ -148,3 +148,12 @@ def test_irrigation_timing_rule_needs_both_conditions() -> None:
     tab = pd.DataFrame([{"sector": s, "measure": "primary", "median A - median B": d, "share of A below median B (%)": sh}
                         for s, d, sh in [(1, -1.0, 60.0), (2, -1.0, 40.0), (3, 1.0, 60.0), (4, 0.0, 90.0)]])
     assert list(support(tab)["supports"]) == [True, False, False, False]
+
+
+def test_paper_wording_after_p8_d32() -> None:
+    """P8-D32: caption wording of the SHAP scale and the 1-of-5 discussion point, both from the recorded tables."""
+    cap = (PROJECT_ROOT / CFG["phase8"]["paper"]["fig_dir"] / "captions.md").read_text(encoding="utf-8")
+    assert "7–10 times smaller (9.7 for the largest input, 7.3 for the sum" in cap
+    pn = (PAPER / "PAPER_NUMBERS.md").read_text(encoding="utf-8")
+    assert "supported this in **1 of 5 sectors** (S3)" in pn and "**remains open**" in pn
+    assert "in season" not in pn.lower() and "in-season" not in pn.lower()     # the post-hoc result stays out
