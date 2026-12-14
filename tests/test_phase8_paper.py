@@ -118,3 +118,33 @@ def test_figures_names_palette_and_captions() -> None:
     cap = (d / "captions.md").read_text(encoding="utf-8")
     assert all(f"`{s}`" in cap for s in stems)
     assert "Adamo" not in cap and "Table 3" not in cap                 # P8-D22: no comparison with other studies
+
+
+def _timing_df() -> pd.DataFrame:
+    """Two events (rows 3-4 and 15; more than 60 min apart) on dry soil (10), other rows wet (30); planned water from row 0."""
+    n = 20
+    sm = np.full(n, 30.0)
+    sm[[2, 14]] = 10.0
+    mins = np.zeros(n)
+    mins[[3, 4, 15]] = 10
+    ts = pd.date_range("2025-03-01", periods=n, freq="10min")
+    w = np.array([1.1 * mins[t:t + 144].sum() for t in range(n)])
+    return pd.DataFrame({"ts": ts, "soil_moisture": sm, "sm_mean_24h": sm, "target_mean_24h": sm,
+                         "irrigation_duration_minutes": mins, "water_vol_to_24h": w})
+
+
+def test_irrigation_timing_uses_the_row_before_each_event() -> None:
+    from src.evaluation.phase8_irrigation_timing import support, timing
+    tab = pd.DataFrame(timing(_timing_df(), 1))
+    p = tab[tab["measure"] == "primary"].iloc[0]
+    assert p["n A"] == 2 and p["median A"] == 10.0 and p["median B"] == 30.0
+    assert p["n B"] == 20 - 3 - 2                     # irrigation rows and the rows before events are excluded
+    assert p["share of A below median B (%)"] == 100.0
+    assert bool(support(tab)["supports"].iloc[0])
+
+
+def test_irrigation_timing_rule_needs_both_conditions() -> None:
+    from src.evaluation.phase8_irrigation_timing import support
+    tab = pd.DataFrame([{"sector": s, "measure": "primary", "median A - median B": d, "share of A below median B (%)": sh}
+                        for s, d, sh in [(1, -1.0, 60.0), (2, -1.0, 40.0), (3, 1.0, 60.0), (4, 0.0, 90.0)]])
+    assert list(support(tab)["supports"]) == [True, False, False, False]

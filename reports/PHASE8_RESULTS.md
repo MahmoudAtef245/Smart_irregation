@@ -406,3 +406,48 @@ and `tests/test_phase8_paper.py` were written after it (they read the finished t
 - Every other number in the paper material repeats a step 8.1b/8.1c result. The test
   `test_paper_numbers_match_the_rule` checks the four-sector means against `phase8_81c_rule.csv`, and
   `test_grouped_ablation_matches_phase7_decomposition` checks the ablation against Phase 7.
+
+## After checkpoint 8.2: SHAP caption and irrigation timing (P8-D31, 2026-12-14)
+
+Pre-registered in `PHASE8_PLAN.md` §1e (commit `24d7f85`) before the check was computed. No training, no refit.
+
+### SHAP caption
+The caption of `shap_importance_res24_and_et_eng_m` now says that the left panel explains only the correction on
+top of the 24-h mean, which is why its scale is smaller, and that the x-axes differ. **Measured from
+`shap_importance.csv`, the scale is about seven to ten times smaller, not "about ten":** ET-Eng-M / ET-Eng-M-Res24 =
+9.7 for the largest input and 7.3 for the sum over all inputs. The caption gives both ratios.
+
+### Do irrigation events start at lower soil moisture? (`phase8_82_irrigation_timing.csv`)
+Primary measure: `soil_moisture` in the row before each event vs every row without irrigation.
+
+| sector | events | median before events | median of rows without irrigation | difference | events below that median (%) | supports |
+|---|---|---|---|---|---|---|
+| 1 | 78 | 42.3 | 23.0 | +19.3 | 0.0 | no |
+| 2 | 164 | 41.6 | 18.0 | +23.6 | 0.6 | no |
+| 3 | 60 | 77.5 | 79.0 | −1.5 | 55.0 | yes |
+| 4 | 213 | 80.0 | 79.0 | +1.0 | 33.8 | no |
+| 5 | 95 | 70.9 | 64.0 | +6.9 | 10.5 | no |
+
+**Pre-registered outcome: not supported (1 of 5 sectors; 3 needed).** The secondary measure (`sm_mean_24h`) gives the
+same picture. In four sectors the soil is wetter before events than in the rows without irrigation. Rows with
+planned water also have higher soil moisture than rows without it in S1, S2, S4 and S5 (+29.5, +28.5, +20.0,
++45.0 % VWC; S3: −8.5). **As P8-D31 requires, the Ridge discussion point is left out of `PAPER_NUMBERS.md`.**
+
+**Post hoc, not used by the rule** (`phase8_82_irrigation_timing_in_season_posthoc.csv`). The rows without irrigation
+include the long dry-down after the last event (S1: 5,939 rows; S2: 8,633), when the soil is dry and nothing is
+irrigated. Restricting the comparison to the irrigation season (first to last event start):
+
+| sector | median before events | median of in-season rows without irrigation | events below that median (%) | pattern |
+|---|---|---|---|---|
+| 1 | 42.3 | 51.0 | 89.7 | yes |
+| 2 | 41.6 | 47.0 | 88.4 | yes |
+| 3 | 77.5 | 76.3 | 48.3 | no |
+| 4 | 80.0 | 81.0 | 54.0 | yes (difference −1.0) |
+| 5 | 70.9 | 70.0 | 35.8 | no |
+
+Within the season, events in S1 and S2 clearly start at lower moisture; S4 only marginally. **This does not line up
+with where Ridge responds negatively** (largest share of negative rows per sector, `water_response.csv`): Ridge-Eng
+58.2 % (grouped) and 58.3 % (purged) in S4, 62.7 % in S5 (grouped, where the in-season pattern is absent); Ridge-Base
+100 % in S3 (grouped, where it is absent too); in S1 and S2, where the in-season pattern is clearest, Ridge's shares
+are 0–20.3 %. So even the post-hoc result does not make the explanation likely for Ridge here. It is reported
+for the member's decision only.

@@ -91,6 +91,12 @@ python -m src.viz.phase8_figures
 python -m src.evaluation.phase8_paper_numbers
 ```
 
+- After checkpoint 8.2 (P8-D31): irrigation timing check (descriptive; writes `phase8_82_irrigation_timing.csv`
+  and the labelled post-hoc `phase8_82_irrigation_timing_in_season_posthoc.csv`):
+```
+python -m src.evaluation.phase8_irrigation_timing
+```
+
 ## Checks at the end of every step
 ```
 python -m src.evaluation.phase7_records_check --since 434c5e3 2a248fd 32e0c9d --all-files --sizes

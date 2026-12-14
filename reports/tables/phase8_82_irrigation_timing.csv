@@ -1,0 +1,16 @@
+sector,measure,variable,group A,n A,median A,group B,n B,median B,median A - median B,share of A below median B (%),sector supports (primary),data support (>= 3 of 5 sectors)
+1,primary,soil_moisture,before irrigation events (t0 - 1),78,42.333333333333336,rows without irrigation,9118,23.0,19.333333333333336,0.0,False,False
+1,secondary,sm_mean_24h,before irrigation events (t0 - 1),77,50.49086538461539,rows without irrigation,9081,22.604166666666668,27.886698717948722,0.0,False,False
+1,water input,soil_moisture,rows with planned water (water_vol_to_24h > 0),3313,50.5,rows without planned water,6218,21.0,29.5,0.8149713250830063,False,False
+2,primary,soil_moisture,before irrigation events (t0 - 1),164,41.62352941176471,rows without irrigation,11202,18.0,23.623529411764707,0.6097560975609756,False,False
+2,secondary,sm_mean_24h,before irrigation events (t0 - 1),162,41.39611419342512,rows without irrigation,11176,18.333333333333332,23.062780860091788,0.6172839506172839,False,False
+2,water input,soil_moisture,rows with planned water (water_vol_to_24h > 0),3270,45.5,rows without planned water,8659,17.0,28.5,0.3669724770642202,False,False
+3,primary,soil_moisture,before irrigation events (t0 - 1),60,77.5,rows without irrigation,902,79.0,-1.5,55.00000000000001,True,False
+3,secondary,sm_mean_24h,before irrigation events (t0 - 1),58,75.38579545454544,rows without irrigation,861,75.5296875,-0.1438920454545496,50.0,True,False
+3,water input,soil_moisture,rows with planned water (water_vol_to_24h > 0),1092,79.0,rows without planned water,26,87.5,-8.5,64.01098901098901,True,False
+4,primary,soil_moisture,before irrigation events (t0 - 1),213,80.0,rows without irrigation,11428,79.0,1.0,33.80281690140845,False,False
+4,secondary,sm_mean_24h,before irrigation events (t0 - 1),213,82.9107215007215,rows without irrigation,11407,79.17482517482517,3.73589632589632,24.413145539906104,False,False
+4,water input,soil_moisture,rows with planned water (water_vol_to_24h > 0),9077,81.0,rows without planned water,3599,61.0,20.0,0.5728765010466013,False,False
+5,primary,soil_moisture,before irrigation events (t0 - 1),95,70.86666666666666,rows without irrigation,11492,64.0,6.86666666666666,10.526315789473683,False,False
+5,secondary,sm_mean_24h,before irrigation events (t0 - 1),94,72.04326225045372,rows without irrigation,11463,66.26377952755905,5.77948272289467,12.76595744680851,False,False
+5,water input,soil_moisture,rows with planned water (water_vol_to_24h > 0),6406,71.0,rows without planned water,5408,26.0,45.0,0.5151420543240711,False,False

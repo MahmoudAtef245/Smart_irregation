@@ -335,3 +335,32 @@ Stop here. Step 8.2 (paper material) only after approval. This checkpoint is pus
 ### Next
 Stop here. This checkpoint is pushed after its checks pass (standing rule): `phase7-followup`, then `main`
 fast-forwarded.
+
+## After checkpoint 8.2: SHAP caption and irrigation timing (P8-D31, 2026-12-14)
+
+### What was done
+- **Pre-registered** P8-D31 (`24d7f85`) before computing the check: measure, comparison rows, rule (at least 3 of
+  5 sectors), and what to write in either case.
+- **SHAP caption:** the sentence is added, and the figure itself is unchanged. The measured scale ratio is **7.3–9.7**
+  (sum over all inputs / largest input), so the caption says "about seven to ten times smaller" rather than "about
+  ten", and gives both numbers.
+- **Ridge:** stays in the water table only.
+- **Irrigation timing** (`src/evaluation/phase8_irrigation_timing.py`, 2 tests): **not supported (1 of 5
+  sectors)**. In S1, S2, S4 and S5 the soil is wetter before events than in the rows without irrigation. **The
+  discussion point is left out of `PAPER_NUMBERS.md`**, as you instructed.
+- **Post hoc, labelled, not used:** the comparison rows include the dry-down after the irrigation season. Within the
+  season the pattern holds in S1, S2 and S4 (S4 only marginally: −1.0 % VWC). It does not match the sectors where
+  Ridge responds negatively (S4, S5, S3), so it does not support the explanation for Ridge either. Details:
+  `PHASE8_RESULTS.md`.
+
+### Checks
+- Same checks as at checkpoint 8.2 (records, git diff, sizes, full pytest); results in the commit of this change.
+- No figure image changed (only `captions.md`). Re-rendering changed the PDFs only in their embedded creation date,
+  so they were restored to keep the commit minimal.
+
+### Open question for the member
+1. **In-season result:** keep it in the results only (current state), or mention it in the paper's limitations as
+   "irrigation within the season tends to start at lower moisture in S1 and S2", without linking it to Ridge?
+
+### Next
+Phase 8 stays open only for changes requested while the paper is written. No training runs unless you ask.
